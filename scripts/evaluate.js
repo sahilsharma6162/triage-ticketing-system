@@ -120,7 +120,7 @@ async function runEvaluation() {
     }
 
     // Small delay between calls to respect rate limit parameters
-    await new Promise(resolve => setTimeout(resolve, 300));
+    await new Promise(resolve => setTimeout(resolve, 5000));
   }
 
   // Calculate Metrics

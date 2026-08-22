@@ -148,5 +148,1505 @@
     "title": "General feedback regarding services",
     "description": "We have been using the product for six months. The performance is solid, and we appreciate the team's ongoing maintenance updates.",
     "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_026",
+    "title": "Unable to log into my account after password reset",
+    "description": "I tried resetting my password this morning, but the link sent to my email keeps throwing an expired token error. I've tried requesting a new link three times now with the same result. Can someone please manually reset my access or check why the links are breaking?",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_027",
+    "title": "Dashboard fails to load and shows error code 500",
+    "description": "Every time I click on the analytics tab, the page turns blank and displays Internal Server Error 500. This started happening right after the system maintenance yesterday. My team needs access to these metrics for a client presentation today.",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_028",
+    "title": "Mobile app crashes constantly when opening the camera tab",
+    "description": "I updated the app to version 4.2 last night on my iPhone 13. Now, whenever I tap the camera icon to scan a barcode, the application immediately force closes. I already tried reinstalling but it didn't help.",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_029",
+    "title": "CSV export is dropping special characters and accents",
+    "description": "We rely heavily on international customer names, but downloading the weekly export corrupts accented letters like é and ñ into garbled symbols. It seems like an encoding issue on your end during the file generation. Please fix this UTF-8 handling as soon as possible.",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_030",
+    "title": "SSO login via Okta returning SAML assertion error",
+    "description": "Our organization's single sign-on integration stopped working an hour ago. Employees are getting a SAML Response invalid signature error screen when redirected back from Okta. Did something change with your identity provider certificate?",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_031",
+    "title": "Webhook notifications for new orders are not firing",
+    "description": "Our production server hasn't received any webhook payloads since 02:00 UTC today despite new orders coming through. We verified our endpoint is healthy and returning 200 OK to manual tests. Could you check if your queue worker is backed up?",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_032",
+    "title": "Bluetooth sync fails with desktop app on Windows 11",
+    "description": "The hardware device connects fine to my phone, but the Windows app fails to discover it via Bluetooth. I checked Device Manager and all drivers are up to date. Is there a known issue with the latest Windows 11 build?",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_033",
+    "title": "Two-factor authentication code is never sent to phone",
+    "description": "I am trying to sign in from a new device, but the SMS 2FA code never arrives. I've waited over twenty minutes and clicked resend twice. I am completely locked out of my workspace right now.",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_034",
+    "title": "File upload freezing at 99 percent complete every time",
+    "description": "I am trying to attach a 45MB PDF contract to a project ticket, but the uploader gets stuck right at the very end. I tried clearing my browser cache and switching from Chrome to Firefox, but the issue persists. Please help, this document is time-sensitive.",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_035",
+    "title": "API rate limit being exceeded despite low request volume",
+    "description": "Our backend application is receiving 429 Too Many Requests responses from your REST API. According to our internal logs, we are only making about 50 requests per minute, which is well below our tier limit of 500 RPM. Can you check if our IP address is incorrectly throttled?",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_036",
+    "title": "Dark mode causes text to become invisible in settings",
+    "description": "When I toggle dark mode in the web app, the labels inside the account settings menu remain dark gray against a black background. I literally cannot read what options I am selecting unless I highlight the text with my cursor. Please fix this contrast bug.",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_037",
+    "title": "Notification sound plays repeatedly even when muted in settings",
+    "description": "I turned off all audio alerts in my user profile preferences, but every incoming message still triggers a loud chime sound. It is disrupting my meetings throughout the day. I need this setting to actually respect my selection.",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_038",
+    "title": "Integrations page keeps redirecting back to home page",
+    "description": "I am an account administrator trying to set up the Zapier connection, but clicking on Integrations under Settings just reloads the main dashboard. I tried opening an incognito window and it still happens. Is this permission-based or a routing bug?",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_039",
+    "title": "Reports page is taking over thirty seconds to load",
+    "description": "Loading the monthly sales report takes ages and often times out completely. Other parts of the app load fast, but the reporting module is extremely sluggish. This makes end-of-month reporting almost impossible for us.",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_040",
+    "title": "User permissions not updating after changing role to Admin",
+    "description": "We promoted a team member to Admin yesterday, but she still cannot access billing or user management options. Her profile shows Admin as the assigned role, but her permissions act like a regular User. We tried revoking and re-granting the role, but nothing changed.",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_041",
+    "title": "Printing invoices results in overlapping text on page two",
+    "description": "Whenever I print multi-page invoices to PDF, the footer from page one renders directly over the line items at the top of page two. This makes the generated document look unprofessional to our clients. Please fix the CSS page-break rules.",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_042",
+    "title": "Desktop application using excessive CPU and overheating computer",
+    "description": "The desktop client is taking up over 80% of my CPU even when idle in the system tray. My laptop fan is spinning at maximum speed constantly while the process is running. I had to force quit it to keep working.",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_043",
+    "title": "Search bar returns zero results for exact keyword matches",
+    "description": "I am searching for existing customer records using their exact account IDs, but the global search says No results found. However, if I manually scroll through the master list, the accounts are definitely there. Is the search index broken?",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_044",
+    "title": "Embedded video player fails to load on Safari browser",
+    "description": "Tutorial videos play fine in Chrome, but our team members using Safari on macOS just see a blank grey box with a broken play icon. We confirmed that cross-site tracking controls in Safari are disabled. Can you verify if the video player widget supports WebKit?",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_045",
+    "title": "Automated email sequences sending duplicate messages to leads",
+    "description": "Several of our prospective clients complained today that they received three identical welcome emails within five minutes. Our workflow log shows the trigger fired only once, but your email service dispatched it multiple times. This is damaging our brand reputation.",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_046",
+    "title": "Time zone settings reverting back to UTC after saving",
+    "description": "I keep setting my profile time zone to Eastern Standard Time, but as soon as I log out and log back in, it flips back to UTC. Because of this, all my calendar appointments are showing up offset by five hours. Please fix this preference sync issue.",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_047",
+    "title": "Mobile app push notifications stopped working after update",
+    "description": "I haven't received any push alerts on my Android phone since installing the latest build yesterday morning. Notifications are enabled both in the app settings and in my OS system settings. I missed several urgent team mentions because of this.",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_048",
+    "title": "Database connection timed out error when running queries",
+    "description": "When attempting to run custom SQL queries in the analytics module, I get a generic Database Connection Timed Out screen after 10 seconds. This happens even with tiny datasets of less than 100 rows. Is there a server degradation occurring right now?",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_049",
+    "title": "Custom field data not appearing in Zapier integration output",
+    "description": "We added three custom input fields to our lead capture forms, but the Zapier trigger step doesn't pass those field values along. The standard fields like Name and Email transfer fine, but custom properties are missing completely. Is the API schema updated?",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_050",
+    "title": "Screen share feature displays black screen to other participants",
+    "description": "During video calls, whenever I try to share my primary monitor, other meeting attendees only see a pitch-black box. Audio still works fine, and window-specific sharing works, but full-screen sharing is completely broken. I am on macOS Sonoma.",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_051",
+    "title": "Bulk import tool fails with unexpected system error message",
+    "description": "I am uploading a standard formatted CSV file with 500 contacts, but the process fails at 12% with a vague Unexpected System Error toast. The file follows your sample template exactly and contains no blank rows. Can you check the system logs to tell me what row is failing?",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_052",
+    "title": "Draft posts auto-saving feature is overwriting previous revisions",
+    "description": "The editor auto-save feature deleted half my article because it saved over my existing draft during a brief internet drop. There is no version history button available to restore the previous state. I lost nearly two hours of work.",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_053",
+    "title": "SSL certificate error showing up on custom domain setup",
+    "description": "We connected our custom domain to our account yesterday and set up the CNAME record as instructed. However, visiting the URL shows a dangerous browser security warning about invalid common names. Has the SSL certificate finished provisioning on your side?",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_054",
+    "title": "Sidebar menu collapses automatically and cannot be expanded",
+    "description": "The left navigation sidebar keeps shrinking into collapsed mode every time I open a sub-page. Toggling the pin icon does nothing, making it really annoying to navigate around the workspace. This started happening after today's UI update.",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_055",
+    "title": "Password field auto-fill not triggering password manager extension",
+    "description": "Your sign-in page is blocking password managers like 1Password and Bitwarden from filling in saved credentials. The input fields don't seem to have standard HTML name attributes. It forces us to copy and paste passwords manually every time.",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_056",
+    "title": "Font scaling looks distorted on 4K high DPI displays",
+    "description": "When opening the app on a high-resolution 4K monitor, the icons become tiny while the text overlaps across button boundaries. Disabling Windows display scaling fixes the text but makes the whole app look blurry. Please add proper DPI scaling support.",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_057",
+    "title": "PDF download button does nothing when clicked in Chrome",
+    "description": "Clicking the Download Invoice PDF button on the billing page produces no response whatsoever. No loading spinner appears and no download starts in the browser. I inspected the page console and saw an uncaught TypeError in main.js.",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_058",
+    "title": "Audit logs showing incorrect IP address for user logins",
+    "description": "Our security team noticed that all employee sign-in events in the audit log are showing your proxy server's IP address instead of the actual user's public IP. This breaks our geolocation access policies. Could you pass the original client IP in X-Forwarded-For?",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_059",
+    "title": "In-app audio calling echo issue during group voice chats",
+    "description": "Whenever more than three people join an audio channel, a heavy echo occurs where everyone hears their own voice delayed by a second. Noise suppression is enabled for all users. This renders team voice channels completely unusable.",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_060",
+    "title": "Calendar integration not syncing recurring events properly",
+    "description": "One-off meetings sync instantly to Google Calendar, but recurring weekly meetings do not show up at all. We disconnected and re-authorized the Google account, but the issue persists. Is there a limitation with recurring event sync?",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_061",
+    "title": "Drag and drop board columns frozen and unmovable",
+    "description": "I am trying to reorder the status columns on our Kanban board, but dragging a column header does not move it. The card drag-and-drop works fine, but column rearrangement is totally unresponsive. We tried on multiple browsers with no success.",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_062",
+    "title": "System logout occurs automatically every ten minutes of inactivity",
+    "description": "The app keeps kicking me back to the login screen after just 10 minutes, forcing me to log in dozens of times a day. Our account session timeout is set to 8 hours in organization settings. Why is the system ignoring our configured timeout duration?",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_063",
+    "title": "Multi-factor authentication reset link sent to wrong email",
+    "description": "I requested an MFA device reset through the support form, but the verification link was sent to our general billing alias instead of my registered account email. This is a potential security vulnerability. Please investigate why this happened.",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_064",
+    "title": "Mobile app tablet layout is stretched and missing buttons",
+    "description": "When using the application on an iPad Air, the UI appears zoomed in and cuts off action buttons on the right side of the screen. Rotating the tablet between portrait and landscape mode does not correct the layout. It works fine on phone screens.",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_065",
+    "title": "CSV export date formats defaulting to MM DD YYYY",
+    "description": "Our regional settings are configured for European date formatting, but exported CSV spreadsheets keep outputting dates in US format. This causes data corruption when imported into our local accounting software. Please respect account locale settings.",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_066",
+    "title": "Offline mode fails to save changes after reconnecting online",
+    "description": "I edited several docs while on a flight using offline mode, expecting them to sync once I reconnected to Wi-Fi. However, when I got back online, the app overwrote my local offline edits with the old cloud version. I lost all the edits I made during the flight.",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_067",
+    "title": "Rest API returns 502 Bad Gateway during peak hours",
+    "description": "Every afternoon between 14:00 and 16:00 EST, our automated scripts start receiving 502 Bad Gateway responses from your API endpoints. The error rate reaches up to 30% of calls during this window. It looks like your edge servers are overloaded.",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_068",
+    "title": "Comments on task cards fail to render embedded images",
+    "description": "Whenever a user pastes a screenshot into a task comment, it renders as a broken image icon. Inspecting the image URL returns a 403 Forbidden error from your S3 bucket. Other team members cannot view any attached images either.",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_069",
+    "title": "Filter options disappear after refreshing the project view",
+    "description": "I applied a complex filter to view high-priority tickets, but as soon as the page auto-refreshes or I reload, all filter parameters vanish. It forces me to manually rebuild the filter conditions every ten minutes. Can filters be saved in the URL parameters?",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_070",
+    "title": "Microphone permission prompt not appearing on desktop app",
+    "description": "I installed the native desktop app on my Mac, but it never prompts for OS microphone permissions when I start a call. Because of this, my microphone remains muted and grayed out in the app settings. I cannot grant permission manually in System Preferences either.",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_071",
+    "title": "Custom CSS styles overriding default navigation bar layout",
+    "description": "We added custom CSS to customize our public knowledge base header, but the CSS is leaking into the private admin interface as well. It broke the top menu navigation for all logged-in staff members. Please isolate custom portal CSS from internal app styles.",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_072",
+    "title": "Automated backup file download link returns missing file error",
+    "description": "I received the automated email saying our monthly database backup was ready, but clicking the download link leads to an XML page stating key does not exist. It seems the download link generated by the system points to a non-existent file path. Please send a valid backup download link.",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_073",
+    "title": "Keyboard shortcuts stop working after opening modal windows",
+    "description": "Shortcut keys like Ctrl+S or Esc work fine initially, but after closing any modal dialog box, all hotkeys stop responding until I manually click on the main background page again. Focus focus is losing track of the document body.",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_074",
+    "title": "Email template preview showing raw HTML tags instead of formatting",
+    "description": "When editing custom email templates, the visual preview tab displays raw HTML tags directly in the body text instead of rendering formatted HTML. Sending a test email confirms that the actual email goes out with raw code exposed to clients. Please fix this parser bug.",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_075",
+    "title": "Single sign-on logout does not terminate local session",
+    "description": "When a user logs out through our identity provider, your application fails to terminate the local session. Navigating back in the browser still grants full access to the account without requiring re-authentication. This is a critical security vulnerability for shared computers.",
+    "expectedCategory": "Technical Support"
+  },
+  {
+    "id": "test_076",
+    "title": "Charged twice for my monthly subscription this morning",
+    "description": "I checked my bank account today and noticed two identical charges of $29.99 from your company. I only have one active account and haven't made any recent changes. Please refund the duplicate charge as soon as possible.",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_077",
+    "title": "Need an updated invoice with our company tax ID",
+    "description": "We recently purchased the annual Team Plan, but the automated receipt is missing our VAT number. Our accounting department requires this information for tax compliance. Could you please update invoice #INV-4920 to include VAT ID EU372019482?",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_078",
+    "title": "Cancelled my trial yesterday but was still charged today",
+    "description": "I explicitly went into settings and cancelled my 14-day free trial yesterday afternoon. Wake up this morning to find a $49 charge on my credit card. This is totally unacceptable. I need a full refund immediately.",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_079",
+    "title": "Unable to update credit card details on payment page",
+    "description": "My debit card expired last week so I am trying to add my new card. Every time I hit submit, the page reloads with a generic red error box saying 'Transaction failed'. I called my bank and they said there are no blocks on my end.",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_080",
+    "title": "Promo code SAVE20 did not apply to my order",
+    "description": "I entered the discount code SAVE20 during checkout and the total showed a 20% discount. However, looking at my bank statement, I was billed the full price of $150. Can you please credit the $30 difference back to my card?",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_081",
+    "title": "Requesting a full refund for annual subscription renewal",
+    "description": "My subscription automatically renewed yesterday for $299 without any prior reminder email. I haven't used the service in months and do not plan to use it this year. Please cancel the subscription and issue a full refund.",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_082",
+    "title": "Payment declined even though my card has sufficient funds",
+    "description": "I am trying to pay for the Professional Tier but the system keeps declining my Mastercard. I double checked the billing address and security code, and everything is correct. Is there an issue with your payment gateway?",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_083",
+    "title": "Unexpected charge from your company on my bank statement",
+    "description": "There is a pending charge of $89.00 on my credit card from your site, but I don't recall creating an account here. Could you look up this transaction by card number or assist me in identifying who placed this order? I am concerned my card may be compromised.",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_084",
+    "title": "How do I change my currency from USD to EUR",
+    "description": "We recently relocated our main business operations to Germany. Right now our account is billed in USD, which incurs foreign exchange fees from our local bank. Where in the settings can I switch our billing currency to Euros?",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_085",
+    "title": "Invoice generation failed after upgrading to the Pro plan",
+    "description": "Upgraded our team account to Pro about an hour ago. The payment went through fine according to our bank, but when I click 'Download Invoice', it gives a 404 error page. We need the PDF invoice for our accounts payable files today.",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_086",
+    "title": "Overcharged on prorated plan upgrade this billing cycle",
+    "description": "I upgraded from Basic to Pro halfway through my monthly cycle. According to your pricing page, I should have been charged a prorated amount of roughly $12. Instead, I was charged the full $30 Pro price on top of what I already paid this month. Please review my billing calculation.",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_087",
+    "title": "PayPal option is missing during the final checkout step",
+    "description": "Your pricing page lists PayPal as a supported payment method. However, when I reach the payment screen, only credit card fields are displayed. How can I complete my order using my PayPal account?",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_088",
+    "title": "Received account suspension email due to failed payment notice",
+    "description": "I received an email stating my account will be suspended in 24 hours due to a failed payment. However, my payment method on file is active and valid. Can someone verify why the payment failed so I don't lose access to my work?",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_089",
+    "title": "Where can I download past receipts for tax filing",
+    "description": "It is tax season and I need to download all invoices from the last calendar year. I can see current active billing under settings, but no option to view receipts from previous months. Could you send me a zipped file of all 2023 invoices?",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_090",
+    "title": "Annual discount was not applied to my account renewal",
+    "description": "I switched my plan from monthly to annual to take advantage of the advertised 20% annual discount. When the charge hit my card today, it was for twelve times the regular monthly rate without any discount applied. Please adjust this charge.",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_091",
+    "title": "Need tax exempt status applied to our enterprise account",
+    "description": "We are a registered 501(c)(3) non-profit organization and should be exempt from sales tax. I have attached our tax-exemption certificate to this ticket. Please update our billing account so future invoices do not include state tax.",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_092",
+    "title": "Charged wrong amount after switching to yearly billing plan",
+    "description": "I opted into the yearly plan yesterday. Your checkout showed a total of $120/year, but my credit card statement shows a charge of $180. Why was I charged $60 more than the summary screen indicated?",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_093",
+    "title": "Credit card expiring soon how do I update it",
+    "description": "My credit card on file expires at the end of this month. I don't want my service interrupted when the next bill is due. Can you point me to the exact menu where I can enter my replacement card's expiration date and CVV?",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_094",
+    "title": "Refund request due to extended service outage last week",
+    "description": "Our team was unable to use the platform for three full days last week during your system downtime. Because we pay for guaranteed uptime, we are requesting a credit or partial refund for the impacted period. Please let me know the process for outage credits.",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_095",
+    "title": "Payment went through but account still shows pending status",
+    "description": "I paid $45 for the premium upgrade twenty minutes ago and received a confirmation receipt from Stripe. Despite this, my account dashboard still says 'Payment Pending' and features are locked. Please activate my account manually.",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_096",
+    "title": "Unrecognized line item fee listed on my monthly statement",
+    "description": "I just reviewed invoice #99481 and noticed an extra line item for $15 labeled 'Platform Processing Fee'. I have never been billed for this in the past two years of using your service. What is this fee for and why wasn't I notified of the change?",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_097",
+    "title": "Need to change the billing email address for invoices",
+    "description": "Right now all receipt notifications are going to my personal email address. I need to route all future billing receipts directly to our accounting department at billing@company.com. Is there a place to add a billing contact email separate from the main account owner?",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_098",
+    "title": "Automatic renewal turned on without my knowledge or consent",
+    "description": "I noticed an automatic charge of $99 today. When I signed up, I explicitly turned auto-renew off. Please refund this charge and ensure auto-renew is permanently disabled on my profile.",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_099",
+    "title": "Bank declined transaction claiming potential security risk error",
+    "description": "I am trying to pay my monthly subscription, but my bank blocks the payment saying the transaction looks suspicious. They asked me to verify your processor details. Do you process payments through a international merchant entity?",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_100",
+    "title": "Account downgraded but still charged for the premium tier",
+    "description": "I downgraded my plan from Business to Starter three weeks ago prior to my renewal date. Today I was billed $99 for the Business tier anyway. Please refund the difference and confirm my account reflects the Starter tier.",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_101",
+    "title": "Requesting itemized receipt for recent hardware add-on purchase",
+    "description": "I purchased an add-on hardware unit along with my subscription last week. The invoice I received only lists a lump sum price. I need an itemized receipt breaking down the cost of the hardware, shipping, and digital service for expense reporting.",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_102",
+    "title": "Double billing issue after updating my primary payment method",
+    "description": "Last week I updated my billing info from Visa to Mastercard. Today both cards were charged $39.00 for the exact same billing cycle. Please refund the charge made to my Visa card immediately.",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_103",
+    "title": "Payment gateway timeout error during annual plan renewal process",
+    "description": "While attempting to renew my annual plan, the checkout page hung on 'Processing...' for five minutes before timing out. Now I'm not sure if the payment went through or not, and I don't want to attempt it again and risk a double charge. Can you check my payment status?",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_104",
+    "title": "Accidental purchase of extra user seats need refund immediately",
+    "description": "While adjusting user permissions earlier today, I accidentally added 5 additional user licenses instead of 1. My card was charged $150 instantly. I have already removed the extra seats, so please refund the charge for the unused licenses.",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_105",
+    "title": "Why was I charged sales tax on digital service",
+    "description": "My latest bill includes a $7.50 charge for sales tax. In my state, software-as-a-service products are exempt from state sales tax. Why was this added to my total and can it be removed?",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_106",
+    "title": "Card charged twice after site crash during checkout submission",
+    "description": "I was purchasing the lifetime license and the browser crashed right when I clicked 'Pay Now'. I restarted the browser and submitted it again. Now I see two pending charges of $199 on my account statement. Please cancel one of the charges.",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_107",
+    "title": "Refund taking longer than five business days to process",
+    "description": "A support agent processed a refund of $49 for me six business days ago (Ticket #40291). I still do not see the credit reflected on my bank statement. Could you provide the ARN (Acquirer Reference Number) so my bank can track the deposit?",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_108",
+    "title": "Can I pay for the entire year via wire transfer",
+    "description": "Our corporate purchasing policy does not allow us to put expenses over $1,000 on a corporate credit card. We want to purchase an annual Enterprise plan. Can you issue us a formal invoice with ACH/Wire transfer details?",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_109",
+    "title": "Subscription charge failed due to expired debit card details",
+    "description": "I received a notification that my monthly payment failed because my debit card expired. I have updated my card details in the billing section now. Could you re-try the charge today so my account features aren't restricted?",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_110",
+    "title": "Need copy of invoice sent to finance department directly",
+    "description": "Can you please resend the invoice for payment #INV-8812 to accounting@mycompany.org? I am out of the office and unable to download it from my dashboard right now. Our finance team needs to process it before the end of the month.",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_111",
+    "title": "Upgraded plan today but balance does not reflect credit",
+    "description": "I had 20 days remaining on my Basic subscription when I upgraded to Pro today. The system promised a credit for the remaining unused days of Basic. However, the final charge on my card was for the full Pro amount without applying the credit. Please check this billing mismatch.",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_112",
+    "title": "Billing history tab in my account dashboard is blank",
+    "description": "When I navigate to Account > Billing > History, the page is completely blank. I need to print my invoices for auditing purposes. I've tried clearing my browser cache and trying a different browser, but it's still empty. Can you fix this?",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_113",
+    "title": "Student discount code is not working at payment checkout",
+    "description": "I verified my student email address and received a 50% discount code. When I paste it into the promo box at checkout, it says 'Code Invalid or Expired'. The email was sent to me less than an hour ago. Please help me apply this discount.",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_114",
+    "title": "Charged higher price than advertised on your pricing page",
+    "description": "Your public pricing page lists the Standard Plan at $19/month. However, when I completed sign-up, my receipt showed I was charged $25/month. Why is there a discrepancy between the advertised rate and the billed amount?",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_115",
+    "title": "Requesting refund for unused months remaining on annual plan",
+    "description": "Our company is closing operations and we need to close our account. We paid for a full year upfront 3 months ago. We would like to request a prorated refund for the remaining 9 months of service.",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_116",
+    "title": "Payment confirmation email not received after successful charge processing",
+    "description": "My bank shows that $79 was debited by your service twenty minutes ago. However, I haven't received any confirmation email or invoice receipt from your system. I need the order confirmation email for my expense report.",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_117",
+    "title": "Need to split payment between two separate credit cards",
+    "description": "Is it possible to split our annual renewal fee between two different payment cards? We have a grant card that covers $500 and want to put the remaining balance on our standard company card. Please let me know if your billing department can accommodate this.",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_118",
+    "title": "Account paused but monthly fee was still debited today",
+    "description": "I paused my subscription last month using your 'Pause Account' feature, which stated billing would freeze. Today I received a charge for $15.00 on my account. Why was I charged while my account was paused?",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_119",
+    "title": "3D Secure verification failing during credit card payment step",
+    "description": "Every time I try to complete my payment, the 3D Secure verification modal pops up and hangs on a spinning wheel. I called my card issuer and they confirmed the authorization request is reaching them, but your end drops the connection. How can we resolve this?",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_120",
+    "title": "Invoice address shows old company location need updated copy",
+    "description": "I updated our company address in billing settings yesterday, but when I download the invoice generated today, it still displays our old office address. Could you manually update invoice #INV-7710 with our new address details and re-issue it?",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_121",
+    "title": "Charged for add-on feature that was previously removed",
+    "description": "I turned off the Analytics Add-On from my account settings three weeks ago. My latest monthly statement still includes the $10 charge for this add-on. Please remove the charge and ensure it won't be billed going forward.",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_122",
+    "title": "Unable to delete old payment method from billing settings",
+    "description": "I added a new credit card to my account and set it as primary. Now I am trying to remove my old card, but the 'Delete' button is grayed out. I don't want an outdated card stored on the platform. Can support remove it for me?",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_123",
+    "title": "Payment processing error code 402 keeping me from renewing",
+    "description": "I keep getting 'Error Code 402: Payment Required' whenever I try to renew my plan. My card details are current and there are funds available. Is there an issue with your payment server today?",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_124",
+    "title": "Requesting extension on invoice payment due date this month",
+    "description": "We are currently experiencing a slight delay in our quarterly accounts payable processing. Our invoice #INV-3391 is due tomorrow, but we expect the funds to clear early next week. Can we get a 7-day grace period extension before any service disruption?",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_125",
+    "title": "Charged full price instead of introductory discount rate offered",
+    "description": "I signed up under a promotional banner offering $10/month for the first 3 months. My first bill just hit my card for $30/month. Please fix the billing rate on my account to match the promo offer and refund the extra $20.",
+    "expectedCategory": "Billing & Payments"
+  },
+  {
+    "id": "test_126",
+    "title": "Locked out of account after getting a new phone number",
+    "description": "I recently changed my mobile provider and got a new phone number. Now I can't complete the two-factor authentication prompt to sign into my dashboard. Can someone please help me update the phone number registered to my account?",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_127",
+    "title": "Password reset link keeps expiring before I can open it",
+    "description": "Every time I request a password reset email, the link says it has expired by the time I click it. I've tried this three times in the last hour with the exact same result. Is there a temporary password you can send me instead?",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_128",
+    "title": "Received notification about a suspicious login from an unknown location",
+    "description": "I just got an email stating my account was accessed from Moscow, Russia, but I live in Chicago. I immediately tried to log in and change my password, but I've been locked out. Please secure my account and revoke all active sessions immediately.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_129",
+    "title": "Unable to log in using Google Single Sign On option",
+    "description": "When I click the 'Sign in with Google' button, it flashes a blank popup window and then fails. This started happening right after your system maintenance last night. I need access urgently to complete my client report today.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_130",
+    "title": "Account locked out after entering wrong password three times",
+    "description": "I made a typo while trying to log in this morning and got locked out. The screen says to wait 15 minutes, but it has been over two hours now. Could you please manually unlock my profile so I can try again?",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_131",
+    "title": "Two factor SMS verification code is not arriving on phone",
+    "description": "I am trying to sign into my account, but the 6-digit SMS code never arrives. I've restarted my phone and verified my cellular reception is fine. Other text messages are coming through without any issues, so the problem seems to be on your end.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_132",
+    "title": "Need to update email address without access to old inbox",
+    "description": "My old work email address was permanently deactivated last Friday when I changed jobs. I need to update my login credentials to my personal Gmail account, but the system keeps sending confirmation codes to the dead email. How can I verify my identity and update my email address?",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_133",
+    "title": "Lost access to Authenticator app after upgrading my device",
+    "description": "I transferred to a new phone yesterday, but my Google Authenticator app didn't sync my codes. Now I am completely locked out of my account because 2FA is required. I don't have my emergency backup codes saved anywhere either.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_134",
+    "title": "Unrecognized profile changes made without my permission or knowledge",
+    "description": "Someone changed my account display name and recovery phone number without my permission. I managed to log back in using a cached session on my laptop, but I am terrified my payment details might be compromised. Please help me secure this account right away.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_135",
+    "title": "Cannot bypass two factor prompt after losing emergency backup codes",
+    "description": "My phone crashed completely and I had to factory reset it, losing my authenticator app data. I tried looking for my saved backup codes, but I can't find the file anywhere. Please let me know what identity verification steps are required to restore my access.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_136",
+    "title": "Getting logged out automatically every five minutes during regular use",
+    "description": "Every time I navigate to a new page within the portal, I get redirected to the login screen with a session expired message. This makes it impossible to get any actual work done. I have already cleared my browser cache and cookies, but the issue persists.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_137",
+    "title": "Compromised account is sending spam messages to my contacts",
+    "description": "My colleagues alerted me that my account is sending out weird phishing links to everyone in my contact list. I can't log in to stop it because my password seems to have been changed. Please freeze my account immediately to stop these messages.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_138",
+    "title": "Forgot password and no longer have access to recovery email",
+    "description": "I haven't logged in for several months and forgot my password. The recovery email listed on file is an old Yahoo address that was closed due to inactivity. Is there an alternative way I can verify my identity, such as providing my photo ID?",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_139",
+    "title": "Security question prompt fails despite typing the correct answer",
+    "description": "I am trying to sign in from a new laptop, but the platform is asking for my mother's maiden name. I am 100% positive I am typing the correct answer, but it keeps throwing an error. Can someone manually check this or bypass the prompt for me?",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_140",
+    "title": "Mobile app Face ID login failing after the latest update",
+    "description": "Ever since I updated the mobile app to version 4.2 this morning, Face ID won't work. It scans my face, flashes red, and then forces me to type my full password. Typing a complex password every time I open the app is extremely inconvenient.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_141",
+    "title": "Unable to turn off two factor authentication in account settings",
+    "description": "I am trying to temporarily disable 2FA while traveling abroad so I don't get locked out. However, every time I toggle the switch to off in my security settings, the page reloads and it remains enabled. Please fix this bug or disable 2FA on my profile manually.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_142",
+    "title": "Received unexpected password reset emails that I did not request",
+    "description": "Over the last two hours, I've received five separate password reset emails. I haven't tried to reset my password, so someone else must be trying to breach my account. Can you see where these requests are coming from and block that IP address?",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_143",
+    "title": "Admin account locked after employee left the company abruptly",
+    "description": "Our former IT manager was the primary owner on our enterprise billing account. They left the organization yesterday without handing over the master account credentials or 2FA device. We need to transfer administrative ownership to our HR director as soon as possible.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_144",
+    "title": "Login page CAPTCHA stuck in an endless refresh loop",
+    "description": "I'm trying to sign into my dashboard, but the CAPTCHA widget keeps refreshing endlessly. I click the images, it approves me with a green checkmark, and then immediately asks me to solve another one. I've tried Chrome, Firefox, and Incognito mode, but nothing works.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_145",
+    "title": "Need to remove old recognized devices from my security dashboard",
+    "description": "I traded in my old laptop last week and forgot to log out of my account first. When I go to my account security settings to revoke access for that device, the remove button is grayed out. I need that old MacBook unlinked from my profile immediately for security reasons.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_146",
+    "title": "Account suspended suddenly without any prior notice or explanation",
+    "description": "I tried to log in this morning and received a message saying my account has been suspended for security violations. I haven't done anything wrong and use this platform daily for my small business. Please review my account and restore access immediately, as this is halting my daily operations.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_147",
+    "title": "YubiKey hardware token is not recognized on the login page",
+    "description": "I set up a YubiKey security key on my account last month, but today the browser isn't detecting it. I tap the key when prompted, but nothing happens and the timer eventually expires. I am currently unable to log into my workstation because of this error.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_148",
+    "title": "Blocked from logging into my account while traveling in Japan",
+    "description": "I am currently on a business trip in Tokyo and cannot log in to access my files. The system says my login attempt was blocked due to an unusual location risk. Please whitelist my current location or disable the geo-blocking check for the next week.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_149",
+    "title": "Password reset email arrives in spam folder with broken links",
+    "description": "Whenever I request a password reset, the message ends up in my junk folder. When I open the email, the reset link is displayed as plain unclickable text that leads nowhere when copied. Can you send a direct reset link to my alternate email address instead?",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_150",
+    "title": "Need to disconnect personal Apple ID from corporate company account",
+    "description": "I accidentally linked my personal Apple ID to my enterprise user account during setup. Now I want to remove it so my personal and work data remain completely separate. The system gives me an error message stating that at least one single sign-on method must remain active.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_151",
+    "title": "Desktop browser keeps logging me out every few minutes automatically",
+    "description": "Every time I open a new tab or switch windows, the system logs me out completely. I checked the box to keep me logged in on the sign-in screen, but it seems to ignore that setting entirely. Please look into why my session cookies are expiring so rapidly.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_152",
+    "title": "Requesting emergency account access for a deceased family member",
+    "description": "My father passed away recently, and we need access to his account to manage his affairs. We have all necessary legal documents, including the death certificate and power of attorney. Please let us know the legal protocol to gain access or transfer ownership of his account.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_153",
+    "title": "Security warning says my account credentials were exposed in breach",
+    "description": "I got a security popup stating my email and password were compromised in a third-party data breach. The app urged me to change my password, but every new password I enter gets rejected for not meeting security standards. What are the exact requirements so I can secure my account?",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_154",
+    "title": "Login button is completely unresponsive on Safari for iOS",
+    "description": "I am trying to sign into my account from my iPad using Safari, but tapping the Log In button does nothing. The page doesn't reload, and no error message appears on screen. I was able to log in fine from my desktop computer, so this seems to be a mobile browser bug.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_155",
+    "title": "Unable to reset master vault password after forgetting security phrase",
+    "description": "I lost my written master key phrase and cannot access my password vault anymore. I know my account email and phone number, but the self-service recovery page says my data is encrypted with that master key. Is there any way your support team can manually reset my master password?",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_156",
+    "title": "Authenticator 2FA code is rejected despite accurate clock sync",
+    "description": "My authenticator app is generating 6-digit codes, but the website rejects every single code I enter as invalid. I double-checked my phone's time synchronization settings and ensured everything is set to automatic. I am totally locked out until this authentication issue is resolved.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_157",
+    "title": "Detected unauthorized login attempt from an unrecognized Mac device",
+    "description": "I received an email alert about a successful login from a Mac device in Frankfurt, Germany. I don't own any Apple products and reside in Texas. I need an agent to immediately terminate all active sessions on my profile and force a password reset.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_158",
+    "title": "Unable to complete account deletion due to security check error",
+    "description": "I am attempting to close my account permanently under my privacy rights. However, when I click confirm deletion on the final security screen, an error pops up saying action could not be authorized. Please process the deletion of my account and all associated personal data manually.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_159",
+    "title": "Corporate SAML Single Sign On redirecting to a broken page",
+    "description": "Our entire company is unable to log in this morning using our corporate Okta credentials. Clicking the SAML login link redirects us to a 404 error page on your domain. Our team is completely blocked from working, so please treat this as a high-priority outage.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_160",
+    "title": "Locked out after changing primary username in profile settings",
+    "description": "Yesterday afternoon I updated my primary username from my old handle to a new one. Now neither my old username nor my new username works on the sign-in form. Password reset requests also fail, stating that no matching account was found in your system.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_161",
+    "title": "Verification SMS messages take more than twenty minutes to arrive",
+    "description": "Every time I request an SMS authentication code, it takes 20 to 30 minutes to land in my inbox. By the time the text arrives, the code has already expired and the system rejects it. This loop is preventing me from logging into my portal entirely.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_162",
+    "title": "Need help transferring primary owner privileges to another admin",
+    "description": "I am retiring at the end of the month and need to designate my successor as the primary account holder. I followed the documentation online, but the transfer ownership button is unclickable in my administrative portal. Please assist in transferring full super-admin access to my manager.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_163",
+    "title": "Account flagged for suspicious activity while connecting through VPN",
+    "description": "I turned on my personal NordVPN connection while working from a coffee shop today. Immediately after, my session was terminated and my account was flagged for suspicious behavior. How can I verify my identity so I can resume working on my active projects?",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_164",
+    "title": "Cannot add a secondary phone number for multi factor authentication",
+    "description": "I want to add my landline or work mobile as a secondary backup for 2FA. Every time I type in the secondary phone number and click save, the page displays a generic system error. I need this backup option configured before I go on vacation next week.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_165",
+    "title": "Password policy error message won't clear during account setup",
+    "description": "I am trying to create a new password that includes upper and lowercase letters, numbers, and special symbols. Even though my new password meets all displayed requirements, the red error message stating password complexity standards are not met refuses to clear. I can't complete my security setup.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_166",
+    "title": "Receiving dozens of failed login attempt notifications right now",
+    "description": "My email inbox is currently being flooded with automated emails warning me about failed login attempts. It looks like someone is trying to brute-force their way into my account right this second. Can you temporarily lock my account or block the IP address performing this attack?",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_167",
+    "title": "Remember this device option does not save trusted browser",
+    "description": "Every single time I log in, I check the box that says trust this browser for 30 days. However, every morning I am prompted to enter a new 2FA code all over again. I am using standard Chrome without any aggressive cookie-clearing extensions, so this should not happen.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_168",
+    "title": "Lockout timer fails to reset after waiting twenty four hours",
+    "description": "My account was locked yesterday after I forgot my password, and the prompt said to try again in 24 hours. I waited over 26 hours, but when I tried logging in today, it still says my account is locked. Please manually clear this lockout status so I can recover my account.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_169",
+    "title": "Email verification link returns a 404 error page",
+    "description": "I just signed up for a new account and received the confirmation email. When I click the button to verify my email inside the message, it takes me to a 404 page on your website. Without verifying my email address, I am unable to access any account security features.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_170",
+    "title": "Need to temporarily pause account access while taking medical leave",
+    "description": "I will be going on extended medical leave for the next three months and won't be checking work emails. For security reasons, I would like to temporarily lock or freeze my user profile until I return. Please let me know the process for safely deactivating and later re-enabling my account.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_171",
+    "title": "Failed to register new 2FA hardware key on Android",
+    "description": "I'm trying to add a new security key to my account using my Android phone's NFC reader. The phone scans the key and vibrates, but your website throws a WebAuthn Registration Failed error. I've tried multiple times with the same outcome.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_172",
+    "title": "Alert notification says registered phone number was recently changed",
+    "description": "I received an unexpected text message stating that my account's security phone number was successfully updated. I did not request or make this change, which makes me suspect my account has been hacked. Please reverse this change immediately and secure my profile.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_173",
+    "title": "Login submit button completely unresponsive on mobile app",
+    "description": "I entered my username and password into the iOS app, but tapping the log in button does nothing at all. The fields just stay filled out with no loading spinner or feedback. I've already reinstalled the application twice without any success.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_174",
+    "title": "Unauthorized charges appeared after account was compromised yesterday",
+    "description": "Someone gained access to my account yesterday afternoon and placed three unauthorized orders using my saved credit card. I have managed to reset my password, but I need these fraudulent charges refunded immediately. Please review the unauthorized login IP logs to verify my claim.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_175",
+    "title": "Cannot generate new backup codes from security settings panel",
+    "description": "I am trying to print a new set of emergency recovery codes because I misplaced my old ones. Clicking the button to generate new codes on the security dashboard produces an error stating that security credentials failed to update. Please help me generate a working set of backup codes.",
+    "expectedCategory": "Account Access & Security"
+  },
+  {
+    "id": "test_176",
+    "title": "Add dark mode toggle to the web app",
+    "description": "My eyes are burning working late at night on the dashboard. A simple dark theme option would make a world of difference for our team. Is this anywhere on your product roadmap?",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_177",
+    "title": "Export monthly invoices directly to PDF format",
+    "description": "Right now I have to print to PDF through my browser, which messes up the formatting. Please add a native \"Download PDF\" button on the billing history page. It would save our accounting department so much time every month.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_178",
+    "title": "Bulk edit tags for archived project files",
+    "description": "We have over 500 legacy files that need to be categorized for compliance reasons. Selecting them one by one is going to take days. Having a checkbox multiselect option with a bulk tag action is desperately needed.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_179",
+    "title": "Integration with Slack for real-time notification alerts",
+    "description": "We rely heavily on Slack for our internal team communication. It's annoying having to check email constantly just for platform notifications. An official Slack app or webhook integration would streamline our workflow significantly.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_180",
+    "title": "Option to custom brand customer facing portal",
+    "description": "We want our clients to see our company logo and primary brand colors when they log in. Right now, your branding is everywhere and it looks a bit unprofessional on our end. Can you allow custom CSS or color pickers in the admin settings?",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_181",
+    "title": "Zapier trigger for new user signups",
+    "description": "I need to automatically push new user data into our CRM. Currently there is no Zapier trigger when a member joins our workspace. Please add this integration so we don't have to manually export CSVs every morning.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_182",
+    "title": "Add support for two-factor authentication via authenticator apps",
+    "description": "SMS-based 2FA is just not secure enough for our enterprise security standards. We need TOTP support through apps like Google Authenticator or 1Password. Our IT department is requiring this before we can renew our annual contract.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_183",
+    "title": "Keyboard shortcuts for quick navigation between tasks",
+    "description": "Power users really need keyboard shortcuts to move fast. Pressing 'J' and 'K' to navigate list items or 'Cmd+K' for a command palette would be amazing. Navigating entirely with the trackpad is slowing down our daily triage.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_184",
+    "title": "Ability to duplicate existing email automation templates",
+    "description": "Recreating complex multi-step drip campaigns from scratch is exhausting. We just want a simple \"Duplicate\" button on campaign templates. This feels like a basic feature that should have been included from day one.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_185",
+    "title": "Mobile app widget for quick task creation",
+    "description": "I get ideas on the go and opening the full iOS app takes too long. A home screen widget that lets me type a quick thought into the inbox would be a lifesaver. Please consider adding widgets in your next mobile update!",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_186",
+    "title": "Customizable dashboard widgets for team lead overview",
+    "description": "The current analytics dashboard shows too much clutter that our managers don't need. We would love the ability to drag, drop, and hide specific metrics charts. Giving us a customizable view would help during weekly executive status meetings.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_187",
+    "title": "Auto-save feature for unsubmitted support ticket responses",
+    "description": "My browser crashed mid-sentence and I lost a 15-minute response I was writing. Can you please add an auto-save draft functionality in the reply box? This happens to our support agents all the time and it is frustrating.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_188",
+    "title": "SSO support via Okta for enterprise plans",
+    "description": "We are onboarding 200 new employees this month and manually inviting them is a hassle. Adding Okta SAML Single Sign-On would solve our user management problems instantly. When can we expect enterprise SSO options?",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_189",
+    "title": "Recurring task schedule with custom date rules",
+    "description": "I need tasks to repeat on the last Friday of every month. Right now, the recurring options only allow simple weekly or monthly cadence. Adding custom scheduling logic would make your task manager much more powerful.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_190",
+    "title": "Option to mute specific project notifications in mobile",
+    "description": "My phone won't stop buzzing with notification badges from high-volume side projects. I need a way to mute notifications per-project rather than turning off all mobile alerts. Please let us customize notification preferences at the folder level.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_191",
+    "title": "Multi-currency support for international client invoices",
+    "description": "We are expanding our business into Europe and urgently need to invoice in EUR and GBP. Right now your system defaults everything to USD, which confuses our overseas customers. Multi-currency support is a dealbreaker for us moving forward.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_192",
+    "title": "Export transaction history directly to QuickBooks Online",
+    "description": "Manually uploading CSV files to our accounting software every week is prone to human error. A direct sync integration with QuickBooks Online would save us hours of tedious admin work. Is there any plan to build a native integration?",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_193",
+    "title": "Granular user permissions for external contractor access",
+    "description": "We hire freelancers who only need to view specific files without seeing financial data. Right now permissions are all-or-nothing, which is a major security risk for us. We desperately need custom role creation with granular permissions.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_194",
+    "title": "In-app audio recording for comment attachments",
+    "description": "Sometimes explaining complex bug reports in writing takes way too long. It would be fantastic if team members could record quick 30-second voice notes directly in the task comments. Slack and Notion have this and it boosts productivity.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_195",
+    "title": "Audit log for tracking admin user activity",
+    "description": "Someone deleted an important client workspace yesterday and we have no idea who did it. We need a detailed audit trail feature showing who made administrative changes and when. This is essential for enterprise security and accountability.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_196",
+    "title": "Webhooks for real-time order status change events",
+    "description": "We are trying to build a custom internal fulfillment dashboard. We really need webhooks that fire whenever an order status changes to \"Shipped\" or \"Cancelled\". Right now we have to poll your API constantly which is inefficient.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_197",
+    "title": "CSV import tool for bulk user invitation lists",
+    "description": "Adding 50 users one email address at a time is painfully slow. Please build a simple CSV upload tool so admin leads can invite whole departments at once. It would streamline onboarding significantly.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_198",
+    "title": "Option to hide completed tasks from main board view",
+    "description": "Our team boards are getting extremely cluttered with finished cards. While archiving works, we just want a simple toggle switch to \"Hide Completed Tasks\" from the main view. Please consider adding this UI toggle.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_199",
+    "title": "Customizable email template footer for legal compliance",
+    "description": "We need to include our company registration number and legal disclaimer in all outgoing system emails. Currently, your platform forces a standard generic footer that doesn't comply with local regulations. Allow us to edit the footer HTML directly.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_200",
+    "title": "Search filter by file type in storage section",
+    "description": "Finding a specific PDF among thousands of uploaded images is nearly impossible right now. Adding a quick filter for file types (PDF, PNG, DOCX) in the media library would be super helpful. Please add this filter bar to the search results.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_201",
+    "title": "Ability to reorder subtasks using drag and drop",
+    "description": "Subtasks currently display in the order they were created, with no way to rearrange them. This makes prioritizing steps within a larger task very cumbersome. Drag and drop reordering for subtasks is a basic necessity.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_202",
+    "title": "API endpoint for updating customer profile tags",
+    "description": "We are building an internal script to sync user attributes with our backend. The current v2 API supports reading tags, but there is no PATCH or PUT endpoint to update them programmatically. Adding this endpoint would complete our integration.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_203",
+    "title": "Public read-only link sharing for project boards",
+    "description": "We want to share project progress with stakeholders who don't have account seats. Creating a view-only shareable link would allow us to keep clients updated without buying extra licenses. Other tools offer this natively.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_204",
+    "title": "Time tracking timer built into the desktop app",
+    "description": "Having to log hours manually after the fact leads to inaccurate billing. A start/stop timer right on the task card would make tracking billable hours effortless. Our agency would benefit hugely from this feature.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_205",
+    "title": "Option to set default timezone for team accounts",
+    "description": "Half our remote team is getting notification reminders at 3 AM because the account defaults to UTC. We need an account-wide setting to enforce a single corporate timezone. It's causing real scheduling headaches across teams.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_206",
+    "title": "Rich text editing support in table cell columns",
+    "description": "Currently, grid view cells only accept plain text without line breaks or bullet points. When we copy notes over, all the formatting gets completely stripped. Adding basic markdown or rich text support in cells would be amazing.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_207",
+    "title": "Batch download option for all workspace attachments",
+    "description": "We need to perform an off-site backup of all assets before closing out a client account. Downloading files one by one takes forever when there are hundreds of images. A \"Download All as ZIP\" button is desperately needed.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_208",
+    "title": "Custom domain support for hosted landing pages",
+    "description": "We love the page builder, but hosting landing pages on your generic domain lowers our conversion rate. We really need the ability to connect our own CNAME records and host pages on our subdomains. Is this feature coming soon?",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_209",
+    "title": "Automated daily email summary of pending approvals",
+    "description": "Managers are missing important document approval requests buried in their inbox throughout the day. A single digest email sent every morning at 8 AM listing all pending items would solve this problem entirely. Please add digest options!",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_210",
+    "title": "Color coding options for calendar event categories",
+    "description": "All events on the shared team calendar look identical right now. Being able to assign custom colors based on event type or department would make scanning the schedule much easier. It's a small UI touch that adds huge value.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_211",
+    "title": "Option to disable automatic software updates on desktop",
+    "description": "Auto-updates keep triggering during client presentations and interrupting our screen shares. We need an administrative flag to disable silent background updates across managed company laptops. Let IT control when updates install.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_212",
+    "title": "Kanban board view option for helpdesk tickets",
+    "description": "List views are fine, but our support team visualizes workload much better with columns like \"New\", \"In Progress\", and \"Waiting\". Adding a Kanban toggle for tickets would dramatically improve our daily workflow and response times.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_213",
+    "title": "Ability to mention entire team roles in comments",
+    "description": "Typing individual names to notify the design team takes too much effort when tagging 10 people. We need group mentions like `@design-team` or `@developers` to notify whole departments at once. Slack and GitHub both support this.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_214",
+    "title": "Print friendly CSS stylesheet for reporting views",
+    "description": "Whenever we try to print an analytics report, the navigation bar and side menus cut off half the data. Please add print media queries so the page cleans up nicely when sending to paper or PDF. Our executive board still demands physical printouts.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_215",
+    "title": "Customizable status choices for project workflow stages",
+    "description": "We are forced to use \"To Do\", \"Doing\", and \"Done\", but our workflow requires \"In Review\" and \"Staging\". Not being able to edit task status names makes your tool feel too rigid for our software development lifecycle. Custom statuses please!",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_216",
+    "title": "Sub-folders for organizing large cloud asset libraries",
+    "description": "Having all files flat inside a single folder is getting chaotic as our project grows. We desperately need nested sub-folders to keep marketing collateral structured properly. Please let us create multi-level directory structures.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_217",
+    "title": "Native integration with Google Calendar for two-way sync",
+    "description": "Right now, events only export one way via ICAL feed, which takes hours to refresh. We need real-time, two-way sync with Google Calendar so changes made on either side update instantly. This is crucial for avoiding double bookings.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_218",
+    "title": "Option to archive inactive clients instead of deleting",
+    "description": "We don't want to delete past client records because we need historical revenue reports. However, keeping them active clutters our active client dropdowns. An \"Archive Client\" status would solve this issue perfectly.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_219",
+    "title": "Variable fields for personalizing automated outbound emails",
+    "description": "We need to insert custom contact tags like `{First_Name}` or `{Company_Name}` into automated broadcast messages. Sending non-personalized emails results in low engagement rates. Adding dynamic placeholder merge tags is essential for us.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_220",
+    "title": "Offline mode for mobile app field workers",
+    "description": "Our technicians often work in remote areas without cellular coverage or Wi-Fi access. They need to view job details and collect signatures offline, then sync automatically when back online. Without offline capability, the app is unusable on job sites.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_221",
+    "title": "Support for custom webhook headers in developer settings",
+    "description": "We need to pass custom authorization headers with our outbound webhooks to satisfy our strict API security requirements. Currently, your system only allows standard payloads with no custom header configuration. Please add this feature for tech teams.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_222",
+    "title": "Default template settings for new board creation",
+    "description": "Every time we start a new project, we have to recreate the same 12 custom fields manually. Allowing admins to set a default template for all newly created boards would save us 20 minutes per setup. Please consider this quality-of-life feature.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_223",
+    "title": "A/B testing capabilities for marketing landing pages",
+    "description": "We want to test different headlines and call-to-action buttons to optimize conversion rates. Currently, we have to use third-party tools which adds unnecessary complexity. Built-in split testing would make your landing page builder complete.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_224",
+    "title": "Spell check feature in the internal rich text editor",
+    "description": "The built-in text editor blocks browser-native spell check from working properly. As a result, typos are sneaking into our customer communications. Either support browser spellcheck natively or include an internal spell checker in the toolbar.",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_225",
+    "title": "SSO login support via Azure Active Directory",
+    "description": "Our organization mandates Azure AD for corporate identity management across all software tools. We cannot deploy your application company-wide until Azure AD single sign-on is supported. Is there an enterprise integration option planned for Q3?",
+    "expectedCategory": "Feature Request"
+  },
+  {
+    "id": "test_226",
+    "title": "Question about holiday business hours for upcoming weekend",
+    "description": "Hi there, I was wondering if your support team and retail location will be open this coming Labor Day weekend? I need to drop off an item for servicing but don't want to drive down if you're closed. Please let me know your scheduled hours.",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_227",
+    "title": "Do you offer discounts for non-profit organizations?",
+    "description": "Hello! I represent a local non-profit youth center and we are looking into using your software for our team. Do you currently offer any special pricing or non-profit discounts? If so, what documentation do we need to provide to apply?",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_228",
+    "title": "Inquiry regarding accepted payment methods for online purchases",
+    "description": "Can I pay using PayPal or Apple Pay on your website? I don't see the logos at checkout, but a friend told me it was possible. I'd prefer not to enter my credit card directly if I can avoid it.",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_229",
+    "title": "Looking for information about bulk or wholesale pricing",
+    "description": "We are looking to purchase about 50 units of your base model for an upcoming company event. Is there a wholesale department I can speak with regarding a volume discount? Also, what would the estimated lead time be for an order that size?",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_230",
+    "title": "Requesting more details about your user privacy policy",
+    "description": "I am considering signing up for a premium account, but I have a few concerns about data privacy. Where can I find detailed information about how you store and process customer data? Specifically, do you share user telemetry with third-party advertisers?",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_231",
+    "title": "How do I change the email address on my account?",
+    "description": "I recently changed job roles and no longer have access to my old work email. I need to update my profile with my new address, but the field looks locked. How can I get this updated so I don't miss notifications?",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_232",
+    "title": "Is your service available for international customers in Europe?",
+    "description": "Hi, I'm based in Germany and I was interested in subscribing to your service. Are all features available internationally, or are there geographic restrictions? Also, do you bill in Euros or USD?",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_233",
+    "title": "Inquiry about upcoming product restock dates for model X",
+    "description": "I've been trying to buy the blue variant of Model X for two weeks, but it's constantly out of stock. Do you have an estimated restock date for this item? I'd like to order one before the end of the month if possible.",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_234",
+    "title": "Question regarding parking options at your downtown office location",
+    "description": "I have an in-person meeting scheduled at your main office next Tuesday morning. Is there guest parking available on-site, or should I look for a public garage nearby? Any parking directions would be greatly appreciated.",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_235",
+    "title": "Are you currently hiring for remote customer support roles?",
+    "description": "Hello, I love your product and saw on LinkedIn that you might be expanding your support team. Where can I submit a general application or resume for remote customer success positions? I didn't see an open listing on your careers page.",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_236",
+    "title": "Difference between the Pro and Enterprise subscription tiers",
+    "description": "Your pricing page lists Pro and Enterprise, but the feature comparison table isn't clear on API limits. Could you explain the main functional differences between these two plans? We want to make sure we select the right option for our mid-sized team.",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_237",
+    "title": "Media and press inquiries for upcoming industry article",
+    "description": "I am a tech journalist writing a piece on modern SaaS trends and would love to include a quote from your CEO. Who is the best contact in your PR or media relations department? We are working under a deadline for next Friday.",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_238",
+    "title": "Clarification on your 30-day money-back guarantee policy",
+    "description": "Quick question about your refund policy before I sign up. Does the 30-day guarantee cover all plans, or only the annual subscription? Also, is the refund process automatic if requested within that window?",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_239",
+    "title": "Do you host live product webinars or user training?",
+    "description": "Our team just onboarded last week and we are trying to get everyone up to speed quickly. Do you offer live interactive webinars or group training sessions for new users? If so, where can I find the schedule to sign up?",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_240",
+    "title": "Request for official tax exempt customer status setup",
+    "description": "We are a tax-exempt educational institution in Texas and need to set up our account accordingly before placing an order. Where should I send our state exemption certificate for verification? Once approved, will tax be automatically removed at checkout?",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_241",
+    "title": "Inquiry about sponsoring local community tech events",
+    "description": "Hi team! We are organizing a regional developer conference in October and are looking for corporate sponsors. Does your company have a sponsorship budget or community outreach program for events like this? I'd love to send over our event proposal packet.",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_242",
+    "title": "Can I pause my monthly subscription instead of canceling?",
+    "description": "I will be traveling abroad for the next two months and won't be using the platform during that time. Is there an option to temporarily pause my subscription so I don't lose my saved data? I'd rather not cancel entirely if I can avoid it.",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_243",
+    "title": "General question about compatibility with older operating systems",
+    "description": "Does your desktop app support Windows 8.1, or is Windows 10 required at minimum? I'm running an older machine at home and want to check before installing. Thanks for your help!",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_244",
+    "title": "Where can I find your company brand guidelines and logos?",
+    "description": "We are featuring your product in a partner roundup blog post and need a high-resolution logo. Do you have a press kit or media kit page where we can download official brand assets? Please share the link if available.",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_245",
+    "title": "Is there an affiliate or referral program available?",
+    "description": "I really enjoy using your product and frequently recommend it to colleagues and clients in my network. Do you offer a referral program where I can earn credits or commission for new signups? If yes, how do I generate a personal referral link?",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_246",
+    "title": "Need contact info for your corporate legal department",
+    "description": "Hello, I need to send a formal notice regarding a trademark matter. Could you please provide the direct mailing address or email contact for your legal department? Thank you.",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_247",
+    "title": "Do you plan to add support for dark mode soon?",
+    "description": "Love the app, but working late at night with the bright white interface is tough on the eyes. Are there any plans to add a dark mode toggle in an upcoming update? Just curious if it's on your roadmap!",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_248",
+    "title": "Request for a physical copy of product catalog",
+    "description": "My company still prefers browsing paper catalogs for procurement orders. Is it possible to have a physical product catalog mailed to our purchasing department? Our mailing address is provided below if so.",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_249",
+    "title": "Question about multi-factor authentication setup options",
+    "description": "I noticed security settings permit MFA, but does it support physical security keys like YubiKey? Or is it limited strictly to SMS and authenticator apps? We are looking to enforce strict security across our team accounts.",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_250",
+    "title": "Inquiry regarding gift cards and store credit purchases",
+    "description": "I want to purchase a gift card for a friend's birthday next month. Do you sell digital gift cards on your site, and can they be applied toward monthly subscription fees? I couldn't find a direct link on the homepage.",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_251",
+    "title": "What is the recommended internet speed for smooth streaming?",
+    "description": "I'm experiencing occasional buffering and want to verify system requirements. What is the minimum recommended upload and download speed for using your platform without lag? I want to test my home connection against your standards.",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_252",
+    "title": "Is there a physical retail store in Chicago?",
+    "description": "Hi, I'm visiting Chicago next week and would love to check out your products in person. Do you have a flagship retail store there, or are you online-only? If there are local authorized resellers, that works too.",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_253",
+    "title": "Requesting information on student or teacher discounts",
+    "description": "Hello! I am a high school computer science teacher and would love to use your platform in my classroom. Do you offer educational pricing or free accounts for students and teachers? Any info on educational programs would be great.",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_254",
+    "title": "How do I request a feature for future updates?",
+    "description": "I've been using the app daily for six months and have a few ideas that would really improve the workflow. Is there a public feedback forum or feature request board where users can submit and vote on ideas?",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_255",
+    "title": "Can two users log into the same account simultaneously?",
+    "description": "My co-worker and I share a team account, but we keep getting logged out when the other logs in. Is concurrent login supported on our current plan, or do we need separate seats?",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_256",
+    "title": "Clarification on maximum file upload size limits",
+    "description": "What is the maximum file size allowed when uploading project attachments? We work with heavy video files and want to know if we'll hit a cap. I couldn't find a specific number in the help center docs.",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_257",
+    "title": "Inquiry regarding customized enterprise SLA options",
+    "description": "We are evaluating your service for an enterprise contract and need to know if you offer custom Service Level Agreements with guaranteed uptime. Who from your sales or account executive team can discuss SLA terms with us?",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_258",
+    "title": "Are pet products tested on animals at all?",
+    "description": "Hi, I'm considering purchasing from your pet care line, but I want to make sure your company is 100% cruelty-free. Are any of your products or ingredients tested on animals?",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_259",
+    "title": "Need clarification on annual billing cycle charges",
+    "description": "If I choose the annual plan, am I billed the full amount upfront or in monthly installments? The pricing page says '$10/month billed annually' and I want to be sure before clicking purchase.",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_260",
+    "title": "Do you offer API access on personal plans?",
+    "description": "I want to build a small script to automate my personal data backup. Is API access included in the basic user plan, or is it strictly reserved for developer tiers?",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_261",
+    "title": "Question about recycling and eco-friendly packaging",
+    "description": "I just received my order and was happy to see paper packaging. Are all of your shipping boxes and packing materials recyclable or biodegradable? I am trying to support sustainable businesses.",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_262",
+    "title": "Can I transfer my subscription to another user?",
+    "description": "I am leaving my current company and someone else will be taking over my role. Can I transfer ownership of my account and active subscription to my colleague, or do they need to set up a new account?",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_263",
+    "title": "Inquiry about regional service outages last night",
+    "description": "Was there a system outage around 11 PM EST yesterday? I couldn't access my dashboard for about twenty minutes, but the status page showed all green. Just wanted to report it and check if it was widespread.",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_264",
+    "title": "Information regarding custom branding options for white labeling",
+    "description": "Hello, does your Enterprise plan allow us to remove your logo and apply our own custom branding to the user portal? We want to deliver a seamless white-label experience to our clients.",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_265",
+    "title": "Do you offer phone support for urgent issues?",
+    "description": "I'm looking at your support options and only see email and chat listed. Is there a direct phone number we can call if we experience a critical system issue?",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_266",
+    "title": "Inquiry on accepted currencies for international orders",
+    "description": "I am placing an order from Canada. Will my card be charged in CAD or USD at checkout? I want to avoid unexpected foreign transaction fees from my bank if possible.",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_267",
+    "title": "How can I unsubscribe from promotional marketing emails?",
+    "description": "I keep receiving marketing newsletters twice a week even though I clicked unsubscribe at the bottom of the email. Can someone manually remove my email address from your promotional mailing list?",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_268",
+    "title": "Question regarding upcoming product roadmap and features",
+    "description": "Is there a public roadmap where customers can see planned feature releases for the upcoming quarters? We are deciding whether to renew our contract and want to see what new tools are in development.",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_269",
+    "title": "Do you support single sign-on via Google?",
+    "description": "Our organization uses Google Workspace for authentication. Can our team members sign in using their Google credentials, or do they have to create separate passwords for your platform?",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_270",
+    "title": "General inquiry about lost package insurance coverage",
+    "description": "Before placing a large order, I want to know how shipping insurance works. If a package gets lost or damaged in transit, do you issue a replacement immediately or wait for the carrier investigation to close?",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_271",
+    "title": "Can I schedule a live phone demo with sales?",
+    "description": "My team is interested in purchasing your software for 20 employees. Can someone from your sales department give us a 30-minute phone or Zoom demo next week? Please let me know how to schedule a time.",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_272",
+    "title": "Question about account deletion and data retention",
+    "description": "If I delete my account, how long do you retain my personal data and uploaded files on your servers? I want to ensure my data is completely wiped according to compliance standards.",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_273",
+    "title": "Are there any user limit restrictions on free tier?",
+    "description": "I noticed you offer a free tier for small teams. How many total team members can we add to a single workspace under the free plan before we are required to upgrade?",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_274",
+    "title": "Inquiry about participating in beta testing program",
+    "description": "Hi! I love testing new software features and giving feedback. Do you have an opt-in beta program where active users can test unreleased features before they launch publicly?",
+    "expectedCategory": "General Inquiry"
+  },
+  {
+    "id": "test_275",
+    "title": "Requesting copy of standard Master Services Agreement",
+    "description": "Our legal team requires a copy of your standard Master Services Agreement for review before we can proceed with procurement. Could you please send over a PDF copy or direct link?",
+    "expectedCategory": "General Inquiry"
   }
 ]
