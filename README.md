@@ -153,7 +153,34 @@ npm start
 ---
 
 ## Evaluation Harness Guide
+---
 
+## Evaluation Results
+
+[#evaluation-results](#evaluation-results)
+
+Latest evaluation run against a labeled gold-standard set of 275 support tickets spanning 5 categories, using `gemini-3.6-flash`:
+
+| Metric | Value |
+|---|---|
+| Overall Accuracy | 86.2% (237/275) |
+| Average Confidence | 0.948 |
+| Auto-Routing Rate | 100.0% |
+| Manual Review Rate | 0.0% |
+
+### Per-Category Performance
+
+| Category | Precision | Recall | F1 Score |
+|---|---|---|---|
+| Technical Support | 0.864 | 0.927 | 0.895 |
+| Billing & Payments | 0.771 | 0.982 | 0.864 |
+| Account Access & Security | 0.845 | 0.891 | 0.867 |
+| Feature Request | 0.917 | 1.000 | 0.957 |
+| General Inquiry | 1.000 | 0.509 | 0.675 |
+
+**Note:** General Inquiry shows perfect precision but lower recall — the classifier tends to route ambiguous tickets into more specific-sounding categories (e.g., Billing, Feature Request) rather than the catch-all bucket. Future work includes refining the prompt to better distinguish general/ambiguous tickets from specific-category tickets.
+
+Reproduce this run yourself:
 The evaluation tool benchmarks classifications against `data/test-tickets.json`. Use it to optimize system configurations.
 
 ### Run Standard Metrics Pipeline
