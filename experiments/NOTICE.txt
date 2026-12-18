@@ -2,3 +2,7 @@ Noncommercial research candidate. Source: Tobi Bueck, customer-support-tickets
 https://huggingface.co/datasets/Tobi-Bueck/customer-support-tickets
 DOI 10.57967/hf/6184. CC BY-NC 4.0 https://creativecommons.org/licenses/by-nc/4.0/
 Filtered English rows, removed duplicates, mapped tags and queues to proxy categories, trained linear models. No endorsement implied.
+Supplementary data: Bitext, Bitext-customer-support-llm-chatbot-training-dataset,
+https://huggingface.co/datasets/bitext/Bitext-customer-support-llm-chatbot-training-dataset
+CDLA-Sharing-1.0 https://cdla.dev/sharing-1-0/
+Selected intents, removed placeholders and duplicate instructions, mapped to proxy categories.

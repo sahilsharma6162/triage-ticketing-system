@@ -23,7 +23,8 @@ jobs:
           for f in aa_dataset-tickets-multi-lang-5-2-50-version.csv dataset-tickets-multi-lang-4-20k.csv; do
             curl -fsSL --retry 3 --retry-all-errors "https://huggingface.co/datasets/Tobi-Bueck/customer-support-tickets/resolve/ddf1c81a5475992c4fa6752bf1e8b4e31f07bbeb/$f" -o "$RUNNER_TEMP/$f"
           done
-      - run: python -u experiments/train.py "$RUNNER_TEMP"/{aa_dataset-tickets-multi-lang-5-2-50-version,dataset-tickets-multi-lang-4-20k}.csv
+          curl -fsSL --retry 3 --retry-all-errors "https://huggingface.co/datasets/bitext/Bitext-customer-support-llm-chatbot-training-dataset/resolve/430d1a89bd93bd1fa23c16f29dd53e73f0087443/Bitext_Sample_Customer_Support_Training_Dataset_27K_responses-v11.csv" -o "$RUNNER_TEMP/bitext.csv"
+      - run: python -u experiments/train.py "$RUNNER_TEMP"/{aa_dataset-tickets-multi-lang-5-2-50-version,dataset-tickets-multi-lang-4-20k}.csv "$RUNNER_TEMP/bitext.csv"
       - uses: actions/upload-artifact@v4
         with:
           name: noncommercial-candidate
