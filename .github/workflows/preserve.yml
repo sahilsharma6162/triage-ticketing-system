@@ -19,7 +19,7 @@ jobs:
       actions: read
       contents: write
     steps:
-      - name: Publish only the approved digest at the training commit
+      - name: Publish only the approved digest on the feature release commit
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -29,12 +29,12 @@ jobs:
             echo "$SHA256  $ZIP" | sha256sum -c -
             unzip -tq "$ZIP"
             if gh api "repos/$GH_REPO/git/ref/tags/$TAG" >/dev/null 2>&1; then
-              test "$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq .object.sha)" = "$TRAINING"
+              test "$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq .object.sha)" = "$GITHUB_SHA"
             else
-              gh api -X POST "repos/$GH_REPO/git/refs" -f ref="refs/tags/$TAG" -f sha="$TRAINING"
+              gh api -X POST "repos/$GH_REPO/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA"
             fi
-            gh release create "$TAG" "$ZIP" --verify-tag --latest=false --title "DistilBERT v1 · five ticket categories" --notes "Training run 50312667478. SHA-256 $SHA256. Evaluated on a partly synthetic fixture. See MODEL_CARD.md on feature/placement-triage."
+            gh release create "$TAG" "$ZIP" --verify-tag --latest=false --title "DistilBERT v1 · five ticket categories" --notes "Training commit $TRAINING, run 50312667478. SHA-256 $SHA256. Evaluated on a partly synthetic fixture. See MODEL_CARD.md on feature/placement-triage."
           fi
-          test "$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq .object.sha)" = "$TRAINING"
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq .object.sha)" = "$GITHUB_SHA"
           gh release download "$TAG" -p "$ZIP" -D verified
           echo "$SHA256  verified/$ZIP" | sha256sum -c -

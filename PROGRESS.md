@@ -29,3 +29,5 @@ Release workflow 50330919669 verified ZIP but GitHub denied tag creation on the 
 Ran `npm run baseline` (TF-IDF 176/200 on fold zero, 877/1024 across five folds). Checked dashboard demo script against current retry behavior. Prepared timed walkthrough and `sh scripts/demo.sh` for a new checkout. Ran `sh -n scripts/demo.sh` only. CI and model replay pending.
 
 Security CI 50331171268 failed a CSP assertion on an unbuilt dashboard. Express returned its 404 default policy. Test the health route in the API job and assert the actual root document policy in the built Playwright job. Ran `node --check checks/browser.cjs` and `node --check checks/http.spec.js`. Recheck both jobs.
+
+Owner approved release tag on the feature release commit after the historical tag denial. Training provenance remains fixed. Publish and verify the exact ZIP on GitHub using preserve.yml. Owner also approved temporary audit tools and clean inference on free runners.
