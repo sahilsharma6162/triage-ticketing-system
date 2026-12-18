@@ -80,7 +80,7 @@ docker compose exec ollama ollama pull qwen3:4b
 AI_URL=http://ml:8000 docker compose --profile ai up -d
 ```
 
-Set AI_URL in the private .env for subsequent starts. The optional profile downloads model weights and requires additional memory. The worker sends text to FastAPI. DistilBERT proposes one of five trained labels. Predictions below 0.90 go to Qwen when configured. Qwen can suggest eight categories, including Shipping & Delivery, Returns & Exchanges and Privacy & Data. Qwen suggestions require human review. The numeric zero is a routing sentinel, not a probability. Urgency is rule-based. The threshold is provisional. The default demo uses rules without FastAPI. Setting GEMINI_API_KEY enables an external provider for the legacy path and sends ticket text to it.
+Set AI_URL in the private .env for subsequent starts. The optional profile downloads model weights and requires additional memory. The worker sends text to FastAPI. DistilBERT proposes one of five trained labels. Predictions below 0.90 go to Qwen when configured. Shipping, returns and privacy phrases in ml/review_rules.json also bypass automatic classification even when DistilBERT is confident. The rules are conservative hints and may miss paraphrases. On the offline and bulk paths matching requests go directly to review. Qwen can suggest eight categories, including Shipping & Delivery, Returns & Exchanges and Privacy & Data. Qwen suggestions require human review. The numeric zero is a routing sentinel, not a probability. Urgency is rule-based. The threshold is provisional. The default demo uses rules without FastAPI. Setting GEMINI_API_KEY enables an external provider for the legacy path and sends ticket text to it.
 
 ### Reproduce the experiments
 

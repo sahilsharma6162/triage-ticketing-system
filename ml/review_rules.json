@@ -1,0 +1,5 @@
+{
+  "Privacy & Data": "\\b(?:gdpr|ccpa|privacy|data subject|right to be forgotten|(?:delete|erase|export|remove|download|copy of) (?:all )?(?:my |our )?(?:personal |account )?(?:data|information|records))\\b",
+  "Returns & Exchanges": "\\b(?:return (?:label|policy|window|request|shipping|authorization)|rma|(?:return|exchange|send back|swap) (?:my |our |the |a |an |this |these |your )?(?:order|product|purchase|size|goods|item|shoes|jacket|parcel|package|unit|device|shirt|headphones)|wrong size)\\b",
+  "Shipping & Delivery": "\\b(?:shipping|shipment|courier|parcel|tracking (?:number|code|link)|delivery (?:date|address|status|delay)|track (?:my |the |this )?order|where is my order|(?:order|package) (?:was |is |has |hasn.t )?(?:late|delayed|missing|lost|never arrived|not arrived|delivered|arrived))\\b"
+}

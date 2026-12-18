@@ -1,7 +1,7 @@
 const { Queue, Worker } = require('bullmq');
 const Redis = require('ioredis');
 const db = require('../config/db');
-const { classifyTicket } = require('../services/classifier');
+const { legacyPrediction,validatePrediction } = require('../services/prediction');
 const { routeTicket } = require('../services/router');
 const connection = { host:process.env.REDIS_HOST || '127.0.0.1', port:6379 };
 let cache;
@@ -21,17 +21,14 @@ async function cachedReport(load) {
   return result;
 }
 async function predict(ticket) {
-  if (!process.env.AI_URL) return classifyTicket(ticket.title,ticket.description);
+  if (!process.env.AI_URL) return legacyPrediction(ticket.title,ticket.description);
   const response = await fetch(process.env.AI_URL+'/predict',{
     method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({title:ticket.title,description:ticket.description}),
     signal:AbortSignal.timeout(45000)
   });
   if (!response.ok) throw Error('Prediction unavailable');
-  const prediction = await response.json();
-  if (!prediction.category || !Number.isFinite(prediction.confidence) ||
-      !['low','medium','high'].includes(prediction.urgency)) throw Error('Invalid prediction');
-  return prediction;
+  return validatePrediction(await response.json());
 }
 function start(predictor=predict) {
   const queue = new Queue('triage',{connection});

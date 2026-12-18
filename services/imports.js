@@ -1,12 +1,12 @@
 const { createHash } = require('node:crypto');
-const { classifyTicket } = require('./classifier');
+const { legacyPrediction } = require('./prediction');
 const { routeTicket } = require('./router');
 
 function valid(value, max) {
   return typeof value === 'string' && value.trim() && value.length <= max && !value.includes('\0');
 }
 
-async function importTickets(db, key, items, classify = classifyTicket) {
+async function importTickets(db, key, items, classify = legacyPrediction) {
   if (typeof key !== 'string' || !/^[A-Za-z0-9_.:-]{1,100}$/.test(key)) {
     return { status: 400, error: 'Supply a valid Idempotency-Key header.' };
   }
