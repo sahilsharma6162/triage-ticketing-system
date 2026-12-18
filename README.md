@@ -16,6 +16,8 @@ See the [evaluation record](benchmarks/README.md) for class-level results, datas
 
 The 10-second load test ran against Docker Compose on a GitHub runner, using the offline rules path. It timed HTTP acceptance, excluding background inference. The model experiment uses 824 training and 200 held-out examples from a fixture containing generated text. The dataset has 1,025 records. One lacks a description and is excluded. Titles are trimmed, lowercased and hashed into five groups. Group zero is the holdout. Similar templates can appear in both sets. These results do not estimate production accuracy or sustained capacity.
 
+The [noncommercial evaluation](experiments/README.md) covers 18,825 priority-labeled tickets and eight candidate categories. Its models remain offline because of weak minority-class results.
+
 ## Start the demo
 
 Use Docker with Compose v2. Run from a fresh checkout. This creates a private configuration only if one does not exist.

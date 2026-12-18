@@ -10,19 +10,25 @@ module.exports = async function live(server) {
     try {
       await requireUser(req,{sendStatus:denied},()=>{
         socket.data.user=req.user;
+        socket.data.sid=req.sid;
+        socket.data.expiresAt=req.expiresAt;
         next();
       });
     } catch { denied(); }
   });
   io.on('connection',socket=>{
     const user=socket.data.user;
+    socket.join('session-'+socket.data.sid);
     socket.join(user.role==='customer'?'customer-'+user.id:'staff');
-    const expiry=setTimeout(()=>socket.disconnect(true),900000);
+    const expiry=setTimeout(()=>socket.disconnect(true),Math.max(0,socket.data.expiresAt-Date.now()));
     socket.on('disconnect',()=>clearTimeout(expiry));
   });
   const client=await pool.connect();
   client.on('error',()=>{console.error('Live feed unavailable');client.release(true);});
-  client.on('notification',event=>io.to('staff').to('customer-'+event.payload).emit('change'));
-  await client.query('LISTEN ticket_changed');
+  client.on('notification',event=>{
+    if(event.channel==='session_revoked') io.in('session-'+event.payload).disconnectSockets(true);
+    if(event.channel==='ticket_changed') io.to('staff').to('customer-'+event.payload).emit('change');
+  });
+  await client.query('LISTEN ticket_changed; LISTEN session_revoked');
   return ()=>{io.disconnectSockets(true);client.release(true);};
 };

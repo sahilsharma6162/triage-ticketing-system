@@ -10,3 +10,5 @@ models/
 web/dist/
 
 private-feedback/
+
+candidate/

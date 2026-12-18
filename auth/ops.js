@@ -10,6 +10,11 @@ new prom.Gauge({name:'relay_pending',help:'Unclassified tickets',registers:[regi
 }});
 module.exports=function setup(app){
   app.disable('x-powered-by');
+  app.use((req,res,next)=>{
+    res.set({'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer'});
+    if(req.path.startsWith('/api/')) res.set('Cache-Control','no-store');
+    next();
+  });
   app.use('/api/auth',rateLimit({windowMs:60000,limit:30,standardHeaders:true,legacyHeaders:false}));
   app.use('/api',(req,res,next)=>{
     const end=duration.startTimer();

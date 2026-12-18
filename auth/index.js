@@ -32,7 +32,10 @@ router.post('/refresh',async (req,res) => {
   const old = req.body?.refreshToken;
   if (typeof old !== 'string') return res.sendStatus(401);
   const next = token();
-  const { rows } = await db.query('UPDATE sessions SET token_hash=$1 WHERE token_hash=$2 AND expires_at>now() RETURNING user_id',[digest(next),digest(old)]);
+  const { rows } = await db.query(`
+    WITH rotated AS (
+      UPDATE sessions SET token_hash=$1 WHERE token_hash=$2 AND expires_at>now() RETURNING user_id
+    ) SELECT user_id,pg_notify('session_revoked',$2) FROM rotated`,[digest(next),digest(old)]);
   if (!rows.length) return res.sendStatus(401);
   respond(res,rows[0].user_id,next);
 });
@@ -46,10 +49,13 @@ async function requireUser(req,res,next) {
   if (!rows.length) return res.sendStatus(401);
   req.user = rows[0];
   req.sid = claims.sid;
+  req.expiresAt = claims.exp * 1000;
   next();
 }
 router.post('/logout',requireUser,async (req,res) => {
-  await db.query('DELETE FROM sessions WHERE token_hash=$1',[req.sid]);
+  await db.query(`
+    WITH removed AS (DELETE FROM sessions WHERE token_hash=$1 RETURNING token_hash)
+    SELECT pg_notify('session_revoked',token_hash) FROM removed`,[req.sid]);
   res.sendStatus(204);
 });
 module.exports = { router, requireUser };

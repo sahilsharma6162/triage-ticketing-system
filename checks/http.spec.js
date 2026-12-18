@@ -29,7 +29,9 @@ test('authenticated notifications and customer isolation',async()=>{
     const other=await request(server).get('/api/tickets').auth(two,{type:'bearer'}).expect(200);
     expect(other.body.tickets).toHaveLength(0);
     await request(server).patch('/api/tickets/'+submitted.body.ticket.id).auth(two,{type:'bearer'}).send({}).expect(403);
+    const disconnected=new Promise(ok=>socket.once('disconnect',ok));
     await request(server).post('/api/auth/logout').auth(one,{type:'bearer'}).expect(204);
+    expect(await disconnected).toBe('io server disconnect');
     await request(server).get('/api/me').auth(one,{type:'bearer'}).expect(401);
   }finally{socket.disconnect()}
 },20000);

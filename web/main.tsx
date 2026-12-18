@@ -12,9 +12,11 @@ type Session={accessToken:string,refreshToken:string}
 let session:Session|null=null
 let renewal:Promise<void>|null=null
 async function api(path:string,body?:object,method=body?'POST':'GET',retry=true):Promise<any>{
+  const sent=session
   const response=await fetch('/api/'+path,{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+session?.accessToken},body:body?JSON.stringify(body):undefined})
   if(response.status===401 && retry && session && !path.startsWith('auth/')){
-    renewal??=api('auth/refresh',session,'POST',false).then(data=>{session=data}).finally(()=>{renewal=null})
+    if(sent!==session)return api(path,body,method,false)
+    renewal??=api('auth/refresh',{refreshToken:session.refreshToken},'POST',false).then(data=>{session=data}).finally(()=>{renewal=null})
     await renewal
     return api(path,body,method,false)
   }
@@ -45,11 +47,14 @@ function App(){
     if(!user)return
     const socket=io({auth:cb=>cb({token:session?.accessToken})})
     const load=()=>refresh().catch(e=>setError(e.message))
-    socket.on('change',load)
+    let pending:ReturnType<typeof setTimeout>|undefined
+    socket.on('change',()=>{
+      if(pending===undefined)pending=setTimeout(()=>{pending=undefined;load()},150)
+    })
     socket.on('disconnect',reason=>{if(reason==='io server disconnect')load().then(()=>socket.connect())})
     load()
     const timer=setInterval(load,30000)
-    return ()=>{clearInterval(timer);socket.removeAllListeners();socket.disconnect()}
+    return ()=>{clearInterval(timer);clearTimeout(pending);socket.removeAllListeners();socket.disconnect()}
   },[user])
   const open=tickets.filter(t=>['open','in_progress'].includes(t.status))
   const brand=<div className="flex items-center gap-2 font-bold text-xl tracking-tight"><Layers className="text-indigo-600"/>Relay</div>
