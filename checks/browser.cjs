@@ -7,7 +7,7 @@ async function register(page,email){
   await page.getByText('Create a customer account').click();
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(randomUUID());
-  await page.getByRole('button',{name:'Register'}).click();
+  await page.getByRole('button',{name:'Register',exact:true}).click();
   await page.getByText('My tickets').waitFor();
 }
 async function run(){
@@ -30,6 +30,7 @@ async function run(){
     await customer.getByLabel('Description').fill('Please refund the second card payment.');
     await customer.getByText('Submit ticket').click();
     await customer.getByText('Duplicate invoice').waitFor();
+    await agent.getByPlaceholder('Search latest 100 tickets').fill('Duplicate invoice');
     const ticket=agent.locator('article').filter({hasText:'Duplicate invoice'});
     await ticket.getByText('Review classification').click({timeout:15000});
     await ticket.getByLabel('Correct category').selectOption('Billing & Payments');

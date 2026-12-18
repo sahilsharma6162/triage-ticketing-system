@@ -4,6 +4,7 @@ import {io} from 'socket.io-client'
 import Chart from 'chart.js/auto'
 import {Layers,ArrowRight,LogOut} from 'lucide-react'
 import './style.css'
+import {Badge,Button} from './ui'
 
 type User={id:number,role:string}
 type Ticket={id:number,title:string,description:string,status:string,urgency:string,category:string|null,version:number,agent_id:number|null,routing_decision:string,created_at:string,escalated_at:string|null}
@@ -50,6 +51,7 @@ function App(){
     const timer=setInterval(load,30000)
     return ()=>{clearInterval(timer);socket.removeAllListeners();socket.disconnect()}
   },[user])
+  const open=tickets.filter(t=>['open','in_progress'].includes(t.status))
   const brand=<div className="flex items-center gap-2 font-bold text-xl tracking-tight"><Layers className="text-indigo-600"/>Relay</div>
   const warning=error&&<p role="alert" className="text-red-700 text-sm my-3">{error}</p>
   if(!user)return <main className="min-h-screen grid place-items-center px-5"><form className="panel grid gap-4 w-full max-w-sm" onSubmit={e=>{
@@ -58,17 +60,18 @@ function App(){
   }}>{brand}<h1>{register?'Create account':'Sign in'}</h1>
   <input aria-label="Email" name="email" type="email" placeholder="Email address" required/>
   <input aria-label="Password" name="password" type="password" placeholder="Password · 10+ characters" minLength={10} required/>
-  {warning}<button className="primary" disabled={busy}>{register?'Register':'Continue'}</button>
+  {warning}<Button disabled={busy}>{register?'Register':'Continue'}</Button>
   <button type="button" className="text-sm text-indigo-700" onClick={()=>setRegister(!register)}>{register?'Already registered? Sign in':'Create a customer account'}</button></form></main>
   const staff=user.role!=='customer'
   const visible=tickets.filter(t=>(filter==='All'||(filter==='Review'?t.routing_decision==='manual_review':t.status===filter))&&(t.title+' '+t.description).toLowerCase().includes(query.toLowerCase()))
   return <><header className="border-b border-slate-200 bg-white"><div className="max-w-6xl mx-auto p-5 flex justify-between">{brand}<button className="flex items-center gap-3 text-sm capitalize" onClick={async()=>{try{await api('auth/logout',{})}finally{session=null;location.reload()}}}>{user.role} #{user.id}<LogOut size={17}/></button></div></header>
   <main className="max-w-6xl mx-auto p-5 space-y-6"><h1>{staff?'Support queue':'My tickets'}</h1>{warning}
-  <div className="grid md:grid-cols-[1fr_340px] gap-5 items-start"><section className="space-y-3 min-w-0">
+  {staff&&<div className="grid grid-cols-2 md:grid-cols-4 gap-3">{[['Active',open.length],['Awaiting review',open.filter(t=>t.routing_decision==='manual_review').length],['SLA breached',open.filter(t=>t.escalated_at).length],['Resolved or closed',tickets.length-open.length]].map(([name,count])=><div key={name} className="panel"><div className="label">{name}</div><p className="text-3xl font-semibold mt-2 tabular-nums">{count}</p></div>)}</div>}
+  <div className="grid md:grid-cols-[minmax(0,1fr)_340px] gap-5 items-start"><section className="space-y-3 min-w-0">
   <div className="flex gap-2"><input className="flex-1" placeholder="Search latest 100 tickets" aria-label="Search" value={query} onChange={e=>setQuery(e.target.value)}/><select aria-label="Filter" onChange={e=>setFilter(e.target.value)}>{['All','open','in_progress','resolved','closed','Review'].map(x=><option key={x}>{x}</option>)}</select></div>
   {!visible.length&&<p className="panel text-slate-500">No tickets in this view.</p>}
   {visible.map(t=><article key={t.id} className="panel space-y-2 break-words">
-    <div className="flex gap-3 flex-wrap label"><span>#{t.id}</span>{t.escalated_at&&<span className="text-red-700">SLA breached</span>}<span className="text-indigo-700">{t.status.replace('_',' ')}</span><span className={t.urgency==='high'?'text-red-700':''}>{t.urgency}</span><span>{t.routing_decision.replace('_',' ')}</span></div>
+    <div className="flex gap-3 flex-wrap label"><span>#{t.id}</span>{t.escalated_at&&<span className="text-red-700">SLA breached</span>}<span className="text-indigo-700">{t.status.replace('_',' ')}</span><Badge variant={t.urgency==='high'?'danger':t.urgency==='medium'?'warning':'muted'}>{t.urgency}</Badge><span>{t.routing_decision.replace('_',' ')}</span></div>
     <h2>{t.title}</h2><p className="text-sm text-slate-600">{t.description}</p>
     <p className="text-sm text-slate-500">{t.category||'Awaiting classification'} · {new Date(t.created_at).toLocaleString()}</p>
     {staff&&['open','in_progress'].includes(t.status)&&t.routing_decision!=='pending'&&
@@ -80,7 +83,7 @@ function App(){
     <select name="category" aria-label="Correct category" defaultValue={t.category||''} required><option value="">Select category</option>
     {['Technical Support','Billing & Payments','Account Access & Security','Feature Request','General Inquiry','Shipping & Delivery','Returns & Exchanges','Privacy & Data'].map(x=><option key={x}>{x}</option>)}</select>
     <select aria-label="Correct urgency" name="urgency" defaultValue={t.urgency}>{['low','medium','high'].map(x=><option key={x}>{x}</option>)}</select>
-    <button disabled={busy} className="primary">Confirm review</button></form></details>}
+    <Button disabled={busy}>Confirm review</Button></form></details>}
     {staff&&t.status!=='closed'&&<form className="flex flex-wrap gap-2" key={t.version} onSubmit={e=>{
       e.preventDefault();const fields=Object.fromEntries(new FormData(e.currentTarget))
       run(async()=>{await api('tickets/'+t.id,{...fields,agentId:Number(fields.agentId||user.id),version:t.version},'PATCH');await refresh()})
@@ -88,10 +91,10 @@ function App(){
     {user.role==='admin'&&<input className="w-28" name="agentId" required type="number" min="1" aria-label="Agent ID" placeholder="Agent ID" defaultValue={t.agent_id||''}/>}
     <select name="urgency" aria-label="Urgency" defaultValue={t.urgency}>{['low','medium','high'].map(x=><option key={x}>{x}</option>)}</select>
     <select name="status" aria-label="Status">{[t.status,...(t.status==='open'?['in_progress']:t.status==='in_progress'?['resolved']:['closed','in_progress'])].map(x=><option key={x}>{x}</option>)}</select>
-    <button disabled={busy} className="primary">Update</button></form>}
+    <Button disabled={busy}>Update</Button></form>}
   </article>)}</section>
-  <aside className="space-y-4 row-start-1 md:row-auto md:col-start-2">
-  <form className="panel grid gap-3" onSubmit={e=>{e.preventDefault();const form=e.currentTarget;const fields=Object.fromEntries(new FormData(form));run(async()=>{await api('tickets',fields);form.reset();await refresh()})}}>
+  <aside className="space-y-4 row-start-1 min-w-0 md:row-start-1 md:col-start-2">
+  <form className="panel grid grid-cols-1 gap-3" onSubmit={e=>{e.preventDefault();const form=e.currentTarget;const fields=Object.fromEntries(new FormData(form));run(async()=>{await api('tickets',fields);form.reset();await refresh()})}}>
   <h2>New ticket</h2><input name="title" aria-label="Subject" placeholder="Subject" maxLength={255} required/><textarea name="description" aria-label="Description" placeholder="Describe the issue" rows={4} maxLength={4000} required/>
   <button className="primary flex items-center justify-between" disabled={busy}>Submit ticket<ArrowRight size={16}/></button></form>
   {staff&&tickets.length>0&&<Breakdown tickets={tickets}/>}</aside></div></main></>
