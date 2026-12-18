@@ -54,5 +54,7 @@ jobs:
               print(other)
               assert other['category']==expected and other['provider']=='qwen-review'
           PY
+      - name: Run both models on eight intent families
+        run: MODEL_DIR="$PWD/models" OLLAMA_URL=http://127.0.0.1:11434 OMP_NUM_THREADS=2 python -u ml/hybrid_check.py
       - if: failure()
         run: docker logs --tail 30 ollama || true

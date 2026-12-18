@@ -4,7 +4,7 @@ from pathlib import Path
 import httpx
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
-from policy import LABELS, result
+from policy import LABELS, result, review_hint
 
 app = FastAPI()
 path = Path(os.getenv('MODEL_DIR','/models'))
@@ -24,8 +24,9 @@ def health():
 @app.post('/predict')
 def predict(ticket: Ticket):
     text = ticket.title+' '+ticket.description
+    hint = review_hint(text)
     local = classifier(text,truncation=True,max_length=128)[0] if classifier else None
-    if local and local['score'] >= float(os.getenv('AUTO_THRESHOLD','0.90')):
+    if not hint and local and local['score'] >= float(os.getenv('AUTO_THRESHOLD','0.90')):
         return result(local['label'],local['score'],'distilbert',text)
     if os.getenv('OLLAMA_URL'):
         response = httpx.post(os.environ['OLLAMA_URL']+'/api/generate',timeout=38,json={
@@ -42,4 +43,4 @@ def predict(ticket: Ticket):
         response.raise_for_status()
         label = json.loads(response.json()['response'])['category']
         return result(label,0.0,'qwen-review',text)
-    return result(local['label'] if local else 'General Inquiry',0.0,'manual-review',text)
+    return result(hint or (local['label'] if local else 'General Inquiry'),0.0,'manual-review',text)
