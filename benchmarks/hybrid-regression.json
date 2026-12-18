@@ -1,0 +1,105 @@
+{
+  "routes": {
+    "distilbert": 8,
+    "qwen-review": 8
+  },
+  "matches": 16,
+  "cases": [
+    {
+      "title": "Blank screen",
+      "expected": "Technical Support",
+      "actual": "Technical Support",
+      "provider": "distilbert"
+    },
+    {
+      "title": "Export error",
+      "expected": "Technical Support",
+      "actual": "Technical Support",
+      "provider": "distilbert"
+    },
+    {
+      "title": "Extra charge",
+      "expected": "Billing & Payments",
+      "actual": "Billing & Payments",
+      "provider": "distilbert"
+    },
+    {
+      "title": "Invoice",
+      "expected": "Billing & Payments",
+      "actual": "Billing & Payments",
+      "provider": "distilbert"
+    },
+    {
+      "title": "Sign in",
+      "expected": "Account Access & Security",
+      "actual": "Account Access & Security",
+      "provider": "distilbert"
+    },
+    {
+      "title": "Suspicious activity",
+      "expected": "Account Access & Security",
+      "actual": "Account Access & Security",
+      "provider": "distilbert"
+    },
+    {
+      "title": "New feature",
+      "expected": "Feature Request",
+      "actual": "Feature Request",
+      "provider": "qwen-review"
+    },
+    {
+      "title": "Suggestion",
+      "expected": "Feature Request",
+      "actual": "Feature Request",
+      "provider": "qwen-review"
+    },
+    {
+      "title": "Opening times",
+      "expected": "General Inquiry",
+      "actual": "General Inquiry",
+      "provider": "distilbert"
+    },
+    {
+      "title": "Company information",
+      "expected": "General Inquiry",
+      "actual": "General Inquiry",
+      "provider": "distilbert"
+    },
+    {
+      "title": "Late parcel",
+      "expected": "Shipping & Delivery",
+      "actual": "Shipping & Delivery",
+      "provider": "qwen-review"
+    },
+    {
+      "title": "Logistics",
+      "expected": "Shipping & Delivery",
+      "actual": "Shipping & Delivery",
+      "provider": "qwen-review"
+    },
+    {
+      "title": "Incorrect fit",
+      "expected": "Returns & Exchanges",
+      "actual": "Returns & Exchanges",
+      "provider": "qwen-review"
+    },
+    {
+      "title": "Unwanted purchase",
+      "expected": "Returns & Exchanges",
+      "actual": "Returns & Exchanges",
+      "provider": "qwen-review"
+    },
+    {
+      "title": "Personal records",
+      "expected": "Privacy & Data",
+      "actual": "Privacy & Data",
+      "provider": "qwen-review"
+    },
+    {
+      "title": "GDPR",
+      "expected": "Privacy & Data",
+      "actual": "Privacy & Data",
+      "provider": "qwen-review"
+    }
+  ]
+}

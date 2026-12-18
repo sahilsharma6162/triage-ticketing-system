@@ -2,6 +2,8 @@
 
 Relay is a support desk for customer requests. It accepts a ticket before classification finishes, sends uncertain cases to staff, and records the final decision. Customers can track their own tickets. Agents and administrators can correct predictions and follow a ticket through resolution.
 
+[Live demo and interview guide](benchmarks/demo.md) · [Hybrid routing checks](benchmarks/hybrid.md)
+
 ## Benchmark results
 
 [Generalization report](benchmarks/generalization.md) · The staff desk includes an optional incident priority estimator. Enter all six known measurements under **Estimate incident priority**. No ticket or deadline is changed automatically.
