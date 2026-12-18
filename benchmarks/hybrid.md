@@ -27,3 +27,17 @@ The timing covers individual in-process FastAPI test client requests on a CPU ru
 [Regression run](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50324864537/job/155236981304) used two authored requests per category. Eight requests went through automatic routing and eight required review. The expected and suggested categories matched in all 16 scenarios. All six scenarios for shipping, returns and privacy reached review. These are development cases, unsuitable for estimating eight-class accuracy.
 
 To rerun with the same local weights, start Ollama with qwen3:4b installed. Install the Python dependencies and set MODEL_DIR, OLLAMA_URL and PYTHONPATH=ml. From the repository root run python ml/hybrid_check.py and python experiments/kaggle/hybrid_holdout.py. The original checkpoint was saved as a temporary training artifact. A retrained checkpoint can produce different results.
+
+## Paired verification after security updates
+
+The [release replay on Transformers 5.27.1](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50332489733/job/155263549334) classified each screened fixture ticket through FastAPI and separately ran the frozen DistilBERT model on exactly the same text. The extra prediction was outside the timed interval.
+
+| Evaluation population | DistilBERT alone | Hybrid before human intervention |
+|---|---:|---:|
+| 168 automatic tickets | 159/168 (94.64%) | 159/168 (94.64%) |
+| 27 deferred tickets | 18/27 (66.67%) | 15/27 (55.56%) |
+| All 195 screened tickets | 177/195 (90.77%) | 174/195 (89.23%) |
+
+The automatic paths share the same model. The higher accuracy on this subset reflects selection. Qwen suggested three fewer matching labels overall. Its suggestions remain subject to review. On this run automatic p95 rose to 83.41 ms and deferred p95 to 4,719.92 ms. These are warm sequential service timings on shared CPU runners. The differences from the original run cannot be attributed to the dependency change alone.
+
+End-to-end label accuracy equals (159 + correct independent review decisions) / 195. No independent decisions were available at verification time. Run the paired scoring commands in the README after collecting all 27 decisions. Independent fixture review measures agreement with this benchmark, while production resolution quality requires separate data.

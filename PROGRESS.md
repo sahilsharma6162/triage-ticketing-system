@@ -1,6 +1,14 @@
 # Triage progress · 18 December 2026
 
-## Phase 1 · Preservation
+## Current status
+
+Phases 1, 2, 4 and 5 complete within the agreed scope. Phase 3 awaits independent human decisions only. No AWS deployment. Main unchanged. The release is distilbert-v1. The final [build](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50333277362) passed all four jobs on 1513310. k6 accepted 100/100 in each scenario. Submission p95 was 37.55 ms at 10 virtual users and 164.55 ms for the 100-user burst, slower than the earlier 156.29 ms. The intermediate burst was 185.47 ms. Exact commands in README. No inference time is included in these latency measurements.
+
+Next have an independent person open local private-feedback/review.html and export reviews.json. Run `python3 benchmarks/score_review.py private-feedback/reviews.json` against the unchanged fixture. Only report the result after checking its source. Mock tests passed for form export and scorer input shape. No real judgments received. Check the demo manually before recording. See benchmarks/demo.md, benchmarks/resume.md, MODEL_CARD.md and SECURITY_AUDIT.md.
+
+## Work log
+
+### Phase 1 · Preservation
 
 Started from feature/placement-triage at f6a70b5. Awaiting storage approval. Next verify artifact 17232878213, preserve and replay. Main and AWS untouched.
 
@@ -55,3 +63,5 @@ Kaggle replication 50332755915 job 155264492594 produced 0.87162 on 50,000 incid
 ## Portfolio and verification
 
 Prepared a 150-second script and evidence-scoped bullets in benchmarks/demo.md and benchmarks/resume.md. Prepared the README setup helper and commands. Verified the upgraded Transformers 5.27.1 release replay (50332489670) matched both target metrics. The frozen run 50332755915 returned 177/195 and identified 27 review IDs. Prepared local private-feedback/review.html with titles, descriptions and opaque IDs only. It requires independent decisions and generates reviews.json. Do not count the ground truth as human feedback. Next check the final k6 and paired logs.
+
+Upgraded hybrid run 50332489733 job 155263549334 matched paired counts exactly. Updated benchmarks/hybrid.md with latency increases and full comparison. Verified setup in an isolated shell with synthetic openssl and docker stubs, including mode 0600 and preserving an existing config. Simulated 27 browser form selections and checked export structure in memory using Node, without recording any human decisions. Check the form manually in a browser.

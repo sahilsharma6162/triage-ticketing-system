@@ -17,13 +17,13 @@ See the [evaluation record](benchmarks/README.md) for class-level results, datas
 | Suggestions across all screened tickets | 174/195 matched (89.23%), including 15/27 deferred suggestions | [Before human review](benchmarks/hybrid.md) |
 | Structured incident priority | 87.16% accuracy across 50,000 records, five folds grouped by company | [Kaggle incident evaluation](benchmarks/generalization.md) |
 | TF-IDF nearest centroid on the same holdout | 176/200 correct · 87.72% macro F1 | npm run baseline |
-| DistilBERT on the same automatic subset | 159/168 correct (94.64%) | [Paired replay](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50331875441) |
+| DistilBERT on the same automatic subset | 159/168 correct (94.64%) | [Paired replay](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50332489733) |
 | DistilBERT across all screened tickets | 177/195 correct (90.77%) | Same paired replay |
-| Submission with 10 virtual users | 100/100 accepted · 33.22 ms p95 | [Locked Docker build](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50332489776/job/155263548690) |
-| Burst with 100 virtual users | 100/100 accepted · 185.47 ms submission p95 | Same build, separate burst |
+| Submission with 10 virtual users | 100/100 accepted · 37.55 ms p95 | [Locked Docker build](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50333277362/job/155266294264) |
+| Burst with 100 virtual users | 100/100 accepted · 164.55 ms submission p95 | Same build, separate burst |
 | Duplicate protection | 41 batches replayed without extra rows in PGlite | npm test |
 
-The burst was slower than the [earlier 156.29 ms run](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50325862513). Both used 100 synthetic submissions. Shared runners vary, so these two runs cannot isolate the cause. The latest run met the 200 ms threshold.
+The burst was slower than the [earlier 156.29 ms run](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50325862513). An [intermediate run](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50332489776/job/155263548690) measured 185.47 ms. Each burst used 100 synthetic submissions. Shared runners vary, so these runs cannot isolate the cause. The latest run met the 200 ms threshold.
 
 The 10-second load test ran against Docker Compose on a GitHub runner, using the offline rules path. It timed HTTP acceptance, excluding background inference. The model experiment uses 824 training and 200 held-out examples from a fixture containing generated text. The dataset has 1,025 records. One lacks a description and is excluded. Titles are trimmed, lowercased and hashed into five groups. Group zero is the holdout. Similar templates can appear in both sets. These results do not estimate production accuracy or sustained capacity.
 
@@ -117,6 +117,8 @@ python ml/paired.py private-feedback/predictions.json private-feedback/reviews.j
 ```
 
 Only the independent reviewer should run the second command, using a copy with blind.json and no predictions. The last command requires the completed review file. The paired report also scores a fresh DistilBERT prediction on each automatically routed case.
+
+For the frozen December review form, score the exported decisions directly with `python3 benchmarks/score_review.py private-feedback/reviews.json`. This uses the 27 IDs from [frozen verification](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50332755915/job/155264493182) and the 159 correct automatic decisions from the paired run. It rejects missing, duplicate and unknown responses. Keep the answer key away from the reviewer.
 
 Run the public Kaggle evaluation in a separate Python 3.11 environment from the repository root. It downloads versioned archives and checks their digests.
 
