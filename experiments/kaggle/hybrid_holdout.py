@@ -6,7 +6,9 @@ from collections import Counter
 import numpy as np
 from fastapi.testclient import TestClient
 from sklearn.metrics import f1_score
-from api import app
+from api import app, classifier
+from paired import score
+import hashlib
 from audit import fold
 from quality import clean, components
 from policy import LABELS
@@ -42,12 +44,23 @@ def main():
         assert guess['provider'] in ('distilbert','qwen-review')
         auto=guess['provider']=='distilbert'
         assert (auto and guess['confidence']>=.9) or (not auto and guess['confidence']==0)
-        results.append(dict(expected=row['expectedCategory'],suggested=guess['category'],auto=auto,ms=elapsed))
+        text=row['title']+' '+row['description']
+        base=classifier(text,truncation=True,max_length=128)[0]['label']
+        key=hashlib.sha256(json.dumps([row['title'],row['description']]).encode()).hexdigest()
+        results.append(dict(id=key,base=base,expected=row['expectedCategory'],suggested=guess['category'],auto=auto,ms=elapsed))
     stats=dict(all=summarize(results),automatic=summarize([r for r in results if r['auto']]),
                review=summarize([r for r in results if not r['auto']]),
                macro_f1_original_five=f1_score([r['expected'] for r in results],[r['suggested'] for r in results],labels=LABELS[:5],average='macro',zero_division=0),
                outside_original_five=sum(r['suggested'] not in LABELS[:5] for r in results),
                misses=Counter(r['expected'] for r in results if r['expected']!=r['suggested']))
+    print('paired',json.dumps(score(results)))
+    folder=Path('private-feedback')
+    folder.mkdir(exist_ok=True)
+    with (folder/'predictions.json').open('x') as out:
+        json.dump(results,out)
+    with (folder/'blind.json').open('x') as out:
+        json.dump([dict(id=r['id'],title=t['title'],description=t['description'])
+                   for r,t in zip(results,screened) if not r['auto']],out)
     print('screened',json.dumps(stats))
 
 

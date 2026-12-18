@@ -33,3 +33,5 @@ Security CI 50331171268 failed a CSP assertion on an unbuilt dashboard. Express 
 Owner approved release tag on the feature release commit after the historical tag denial. Training provenance remains fixed. Publish and verify the exact ZIP on GitHub using preserve.yml. Owner also approved temporary audit tools and clean inference on free runners.
 
 HTTP suite passed 6/6 in job 155259864476. Release commit ea60a39. Added read-only full-history, Node, Python and CloudFormation CI checks. See .github/workflows/audit.yml for exact commands. No AWS access or live deployment.
+
+GitHub lists the distilbert-v1 release with the 247037151-byte ZIP. Switched inference and grouped checks to the digest-verified release. Run `sh scripts/fetch-model.sh`, then the offline replay from MODEL_CARD.md. Added paired and blind scoring tests. The hybrid check uses the commands in .github/workflows/kaggle.yml. No training triggered.

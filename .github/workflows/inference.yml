@@ -12,16 +12,12 @@ jobs:
     timeout-minutes: 14
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: distilbert-five-labels
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          run-id: 50312667478
-          path: models
+      - run: sh scripts/fetch-model.sh
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install -r ml/requirements.txt
+      - run: HF_HUB_OFFLINE=1 OMP_NUM_THREADS=2 python ml/replay.py models/distilbert-five-labels.zip
       - name: Verify model through FastAPI
         run: |
           MODEL_DIR="$PWD/models" PYTHONPATH=ml python - <<'PY'
