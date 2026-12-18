@@ -1,0 +1,40 @@
+name: Preserve verified DistilBERT
+on:
+  push:
+    branches: [feature/placement-triage]
+    paths: [.github/workflows/preserve.yml]
+permissions: {}
+env:
+  TAG: distilbert-v1
+  ZIP: distilbert-five-labels.zip
+  TRAINING: 177c519c98724f7b7026bc3dee1f8f1d4295280a
+  SHA256: e8d7e51933eacf294ffa4d160090808b42e05aca24ab4be81ded8aa7a5354982
+  GH_REPO: ${{ github.repository }}
+jobs:
+  preserve:
+    if: github.repository == 'sahilsharma6162/triage-ticketing-system'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Publish only the approved digest at the training commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh api "repos/$GH_REPO/actions/artifacts/17232878213/zip" > "$ZIP"
+            echo "$SHA256  $ZIP" | sha256sum -c -
+            unzip -tq "$ZIP"
+            if gh api "repos/$GH_REPO/git/ref/tags/$TAG" >/dev/null 2>&1; then
+              test "$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq .object.sha)" = "$TRAINING"
+            else
+              gh api -X POST "repos/$GH_REPO/git/refs" -f ref="refs/tags/$TAG" -f sha="$TRAINING"
+            fi
+            gh release create "$TAG" "$ZIP" --verify-tag --latest=false --title "DistilBERT v1 · five ticket categories" --notes "Training run 50312667478. SHA-256 $SHA256. Evaluated on a partly synthetic fixture. See MODEL_CARD.md on feature/placement-triage."
+          fi
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq .object.sha)" = "$TRAINING"
+          gh release download "$TAG" -p "$ZIP" -D verified
+          echo "$SHA256  verified/$ZIP" | sha256sum -c -

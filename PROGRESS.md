@@ -1,0 +1,21 @@
+# Triage progress · 18 December 2026
+
+## Phase 1 · Preservation
+
+Started from feature/placement-triage at f6a70b5. Awaiting storage approval. Next verify artifact 17232878213, preserve and replay. Main and AWS untouched.
+
+Verified GitHub training tree, artifact metadata and local split. See MODEL_CARD.md for hashes, provenance and historical results. Ran `shasum -a 256 data/test-tickets.json` and `python3 ml/audit.py` (824 train, 200 test). Added offline replay with pinned archive and fixture digests. Next verify the downloaded ZIP and run the replay command in MODEL_CARD.md. Storage and publication still pending.
+
+## Phase 2 · Local work while Phase 1 downloads
+
+Security review and local hardening recorded in SECURITY_AUDIT.md. Ran `npm test` (15 passed) and `DB_PASSWORD=dummy JWT_SECRET=dummy docker compose --profile ai --profile monitoring config --format json` (only 127.0.0.1 ports 3000 and 3001). Integration checks and external scans pending. No AWS calls.
+
+## Phase 3 and 4 preparation
+
+Added paired scoring and separate blinded review export. Ran `PYTHONPATH=ml python3 -m unittest ml/test_paired.py` (passed). No human judgments available. After running the hybrid benchmark in a clean checkout, have an independent reviewer label private-feedback/blind.json without seeing the ground truth. Score an ID-to-category JSON map with `python3 ml/paired.py private-feedback/predictions.json private-feedback/reviews.json`. New k6 and full inference pending.
+
+Ran `ruby scripts/check-stack.rb` locally. Template parses and checks for no public IP, no inbound rules, IMDSv2 and encrypted disk passed. CloudFormation schema lint outstanding. No deployment.
+
+## Phase 1 · Archive recovered
+
+Local ignored ZIP passed `shasum -a 256 models/distilbert-five-labels.zip`, `unzip -tq models/distilbert-five-labels.zip` and `unzip -p models/distilbert-five-labels.zip model.safetensors | shasum -a 256`. Stored metrics JSON equals benchmarks/distilbert.json. Local replay verified both hashes then stopped at missing torch. Owner approved GitHub Release and training tag. Added a digest-locked publish and redownload workflow. Next confirm release and clean inference. Phase 2–4 drafts remain local until separately committed.
