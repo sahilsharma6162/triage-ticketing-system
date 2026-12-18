@@ -45,3 +45,13 @@ Lock refresh 50332133256 passed and committed 058f196. Verified local lock blobs
 Release distilbert-v1 verified independently on disk, in publication CI and in clean replay 50331875501 (200 holdout, accuracy 0.905 and macro F1 0.903206022352968). Also 16/16 authored integration suggestions matched, split 8 direct and 8 deferred. Confirm the GitHub Release digest by hand against MODEL_CARD.md. Feature release tag and original training commit are distinct. Future training outputs stay candidates until separately approved for publication.
 
 Paired inference 50331875441 measured 159/168 for both automatic classifiers, 177/195 for DistilBERT alone and 174/195 including Qwen suggestions. Human accuracy remains unknown. Repeat grouped Kaggle and frozen checks using the release. Emit deferred fixture IDs to enable an offline independent review without exposing labels to reviewers.
+
+## Security and deployment checks complete
+
+Seven jobs passed in 50332489599, including history and dependency checks, cfn-lint and Ruby policy checks. No deployment. See SECURITY_AUDIT.md for scope and commands. Build 50332489776 passed 4/4. Both k6 runs accepted 100/100 synthetic submissions. Ten-user p95 was 33.22 ms. The 100-user burst p95 rose to 185.47 ms from 156.29 ms. It passed the unchanged 200 ms threshold. Reproduce with README Linux Docker commands. Review runner variance before making performance claims.
+
+Kaggle replication 50332755915 job 155264492594 produced 0.87162 on 50,000 incidents against historical 0.87164. Both round to 87.16%. See benchmarks/generalization.md. Never replace the deployed estimator from this audit.
+
+## Portfolio and verification
+
+Prepared a 150-second script and evidence-scoped bullets in benchmarks/demo.md and benchmarks/resume.md. Prepared the README setup helper and commands. Verified the upgraded Transformers 5.27.1 release replay (50332489670) matched both target metrics. The frozen run 50332755915 returned 177/195 and identified 27 review IDs. Prepared local private-feedback/review.html with titles, descriptions and opaque IDs only. It requires independent decisions and generates reviews.json. Do not count the ground truth as human feedback. Next check the final k6 and paired logs.

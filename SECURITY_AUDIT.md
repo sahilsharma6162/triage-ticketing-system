@@ -1,4 +1,4 @@
-# Security audit · 18 December 2026 · in progress
+# Security audit · 18 December 2026
 
 ## Local findings
 
@@ -6,11 +6,13 @@
 - Previously the JSON parser ran before the authentication limiter. Moved it after the controls and capped uncompressed JSON at 128 KiB. Existing 30 auth requests per minute per IP remain. Added 600 API requests per minute per IP. Counters are process-local. Revisit shared counters and trusted proxy topology before scaling.
 - Added CSP, Permissions-Policy, an exact API origin allowlist and Socket.IO handshake checks. ALLOWED_ORIGINS defaults to the two local port 3000 origins. Clients without Origin still need normal authentication. The API remains HTTP on loopback. Configure TLS before any public access.
 - Rendered all Compose profiles with dummy values. Only API and Grafana publish loopback ports. PostgreSQL, Redis, Ollama and FastAPI publish none. Containers on the shared network can still connect.
-- Added local origin tests and integration cases covering cross-role requests, CORS and invalid bodies. Local unit tests passed. CI integration results pending.
+- Added local origin tests and integration cases covering cross-role requests, CORS and invalid bodies. Local unit tests passed. All six HTTP tests passed.
 
-## Verification still required
+## Final verification
 
-Full-history Gitleaks on a complete remote checkout, dependency scans for all Node projects and Python environments, live rate-limit checks and CI. Local Git history does not include the remote feature commits. No clearance for deployment.
+[All seven audit jobs passed](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50332489599) on dba760e. Gitleaks scanned the full fetched history with redaction. npm audit returned zero known vulnerabilities in each of the four dependency trees. The runtime resolved Transformers 5.27.1 and torch 2.16.0+cpu. pip-audit reported no known vulnerabilities for the upstream versions. [Four build jobs](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50332489776) passed, including authenticated API checks, customer denials, worker recovery, rate limiting, mobile and desktop review.
+
+No AWS resources were created. Offline CloudFormation lint and local policy checks do not verify account-specific quotas, routes or IAM permissions. Before any release to live users, review the subnet and outbound access, configure HTTPS and trusted origins, and repeat dependency scans. These checks do not cover operating-system packages or constitute a penetration test.
 
 ## First CI pass
 

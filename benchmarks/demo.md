@@ -18,7 +18,7 @@ The pending record stays in PostgreSQL. The dispatcher periodically checks for p
 
 **Can classification happen twice?**
 
-Yes. A crash after inference can trigger another call. Deterministic job IDs reduce duplicate work. A conditional update writes only if the record remains pending. Batch import keys protect database writes. Single-ticket creation does not guarantee client retry deduplication.
+Yes. A crash after inference can trigger another call. Deterministic job IDs reduce duplicate work. A conditional update writes only if the record remains pending. Batch import keys protect database writes. Single-ticket retries reuse a customer-scoped Idempotency-Key while the same draft stays open.
 
 **What if two agents edit the same ticket?**
 
@@ -43,3 +43,17 @@ Submission p95 measures when the client gets an acknowledgment. Model timing cov
 - The fixture includes generated examples. Regression scenarios are authored checks.
 - A shared-session k6 burst does not establish sustained production capacity.
 - AWS deployment files are prepared only. The tested system runs in Docker Compose.
+
+## Two-minute thirty-second recording script
+
+**0:00–0:20 · Customer and agent windows.** “A customer needs help with an invoice. I’ll show what happens from the moment they submit the request until an agent checks a decision.” Show the AI service health and name the active profile.
+
+**0:20–0:50 · Customer window.** Submit “Extra charge” with “My card was billed twice for this month.” “The API stores the ticket before returning 202. Redis carries the ticket ID, and a BullMQ worker loads the text from PostgreSQL. That lets the customer continue while the classifier runs.” Show the actual route and confidence. If deferred, explain the observed reason.
+
+**0:50–1:20 · Review path.** Submit “Missing parcel” with “My invoice was paid but the package never arrived.” “This ticket mentions payment and shipping. Shipping falls outside the five categories DistilBERT learned. The worker asks Qwen for a suggestion and leaves the decision to an agent.”
+
+**1:20–1:55 · Agent window.** Search for the parcel ticket. Select Shipping & Delivery, confirm urgency, and save. “I can check the suggestion against what the customer wrote. The system records who decided, the prior category and the ticket version.” Expand activity and move the case to in progress.
+
+**1:55–2:15 · Both windows.** “The customer view changed without a manual refresh. Socket.IO signals an update, then each dashboard fetches the tickets that user is allowed to see.” Show the queue summary and the customer view.
+
+**2:15–2:30 · Evaluation.** “On a screened set of 195 partly synthetic tickets, 168 were automatically routed. Of those, 159 matched their labels. The other 27 went to review. We still need real review outcomes to measure the whole workflow.”

@@ -2,7 +2,7 @@
 
 Relay is a support desk for customer requests. It accepts a ticket before classification finishes, sends uncertain cases to staff, and records the final decision. Customers can track their own tickets. Agents and administrators can correct predictions and follow a ticket through resolution.
 
-[Live demo and interview guide](benchmarks/demo.md) · [Hybrid routing checks](benchmarks/hybrid.md)
+[Model card](MODEL_CARD.md) · [Security audit](SECURITY_AUDIT.md) · [Live demo and interview guide](benchmarks/demo.md) · [Hybrid routing checks](benchmarks/hybrid.md)
 
 ## Benchmark results
 
@@ -12,28 +12,31 @@ See the [evaluation record](benchmarks/README.md) for class-level results, datas
 
 | Experiment | Result | Evidence |
 |---|---|---|
-| DistilBERT, five categories | 181/200 correct · 90.32% macro F1 | [Training run](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50312667478) |
+| DistilBERT, five categories | 181/200 correct · 90.50% accuracy · 90.32% macro F1 | [Training run](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50312667478) |
+| Hybrid automatic decisions | 159/168 correct (94.64%) at 168/195 coverage (86.15%) | [Screened repository tickets](benchmarks/hybrid-screened.json) |
+| Suggestions across all screened tickets | 174/195 matched (89.23%), including 15/27 deferred suggestions | [Before human review](benchmarks/hybrid.md) |
+| Structured incident priority | 87.16% accuracy across 50,000 records, five folds grouped by company | [Kaggle incident evaluation](benchmarks/generalization.md) |
 | TF-IDF nearest centroid on the same holdout | 176/200 correct · 87.72% macro F1 | npm run baseline |
-| Submission latency with 10 virtual users | 100/100 accepted · 64.03 ms p95 | [k6 run](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50313240275/job/155196617263) |
-| Burst with 100 virtual users | 100/100 accepted · 147.14 ms submission p95 | [Combined run](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50314808930/job/155202011664) |
+| DistilBERT on the same automatic subset | 159/168 correct (94.64%) | [Paired replay](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50331875441) |
+| DistilBERT across all screened tickets | 177/195 correct (90.77%) | Same paired replay |
+| Submission with 10 virtual users | 100/100 accepted · 33.22 ms p95 | [Locked Docker build](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50332489776/job/155263548690) |
+| Burst with 100 virtual users | 100/100 accepted · 185.47 ms submission p95 | Same build, separate burst |
 | Duplicate protection | 41 batches replayed without extra rows in PGlite | npm test |
+
+The burst was slower than the [earlier 156.29 ms run](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50325862513). Both used 100 synthetic submissions. Shared runners vary, so these two runs cannot isolate the cause. The latest run met the 200 ms threshold.
 
 The 10-second load test ran against Docker Compose on a GitHub runner, using the offline rules path. It timed HTTP acceptance, excluding background inference. The model experiment uses 824 training and 200 held-out examples from a fixture containing generated text. The dataset has 1,025 records. One lacks a description and is excluded. Titles are trimmed, lowercased and hashed into five groups. Group zero is the holdout. Similar templates can appear in both sets. These results do not estimate production accuracy or sustained capacity.
 
 The [noncommercial evaluation](experiments/README.md) covers 18,825 priority-labeled tickets and eight candidate categories. Its models remain offline because of weak minority-class results.
+
+The screened set removes five potential template overlaps from the 200-ticket holdout after training. The 27 deferred cases require independent human decisions before end-to-end accuracy can be reported. The incident model uses structured fields unavailable from text alone.
 
 ## Start the demo
 
 Use Docker with Compose v2. Run from a fresh checkout. This creates a private configuration only if one does not exist.
 
 ```sh
-if [ ! -e .env ]; then
-  (umask 077
-   for key in JWT_SECRET DB_PASSWORD GRAFANA_PASSWORD; do
-     printf '%s=%s\n' "$key" "$(openssl rand -hex 32)"
-   done > .env)
-fi
-docker compose up --build -d
+sh scripts/demo.sh
 ```
 
 Open [Relay](http://127.0.0.1:3000) and [Swagger UI](http://127.0.0.1:3000/docs/). The default configuration needs no AI key. Use synthetic tickets only. Docker initializes an empty volume automatically. **Never run db/schema.sql against an existing database. It drops the tickets table.** Back up existing data and run `docker compose exec api node scripts/migrate.js` for additive migrations. Keep the database password stable across restarts.
@@ -74,9 +77,10 @@ flowchart TD
 
 ## Enable local AI
 
-Unpack the [temporary model artifact](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50312667478/artifacts/17232878213) directly into models/ so models/config.json exists. The artifact is retained for seven days. Rebuild from the fixture after expiry.
+Download the [verified release](https://github.com/sahilsharma6162/triage-ticketing-system/releases/tag/distilbert-v1) with the helper below. It checks the archive digest and compares all extracted files. Use a fresh models directory for this version. See [model provenance](MODEL_CARD.md).
 
 ```sh
+sh scripts/fetch-model.sh
 docker compose --profile ai build ml
 docker compose --profile ai up -d ollama
 docker compose exec ollama ollama pull qwen3:4b
@@ -95,13 +99,41 @@ python3 -m venv .venv
 . .venv/bin/activate
 pip install torch -r ml/requirements.txt pytest
 python -m pytest -q ml
-python ml/train.py data/test-tickets.json models
+sh scripts/fetch-model.sh
+python ml/audit.py
+HF_HUB_OFFLINE=1 OMP_NUM_THREADS=2 python ml/replay.py models/distilbert-five-labels.zip
 ```
 
 Use Node 22 and Python 3.11. Training uses three epochs with a fixed seed and saves metrics.json next to the weights. Exact results may vary by hardware. Review feedback is kept in PostgreSQL. It is excluded from training until reviewed for quality and privacy. Keep evaluation fixtures separate from production data.
 
+### Additional measurements
+
+For the CPU replay, first prepare the verified model as described above. For paired scoring, run an Ollama server on loopback with qwen3:4b loaded. Use a fresh checkout so private-feedback outputs are never overwritten.
+
+```sh
+MODEL_DIR="$PWD/models" OLLAMA_URL=http://127.0.0.1:11434 PYTHONPATH=ml OMP_NUM_THREADS=2 python experiments/kaggle/hybrid_holdout.py
+python ml/blind_review.py
+python ml/paired.py private-feedback/predictions.json private-feedback/reviews.json
+```
+
+Only the independent reviewer should run the second command, using a copy with blind.json and no predictions. The last command requires the completed review file. The paired report also scores a fresh DistilBERT prediction on each automatically routed case.
+
+Run the public Kaggle evaluation in a separate Python 3.11 environment from the repository root. It downloads versioned archives and checks their digests.
+
+```sh
+pip install scikit-learn==1.7.2
+OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 python experiments/kaggle/generalize.py
+```
+
+For submission latency use an isolated Linux host with a fresh demo stack and synthetic data. Each run creates records. Wait for /ready. Both runs use one shared test account per run. Read http_req_duration{phase:submit} in the k6 output.
+
+```sh
+docker run --rm --network host -i grafana/k6:latest run - < ops/load.js
+docker run --rm --network host -e BURST=1 -i grafana/k6:latest run - < ops/load.js
+```
+
 ## Verification and deployment
 
-GitHub Actions exercises PostgreSQL 16, Redis, session rotation, queue failure recovery, Jest and Supertest, web compilation, FastAPI, Compose, k6 and a browser workflow. The training and inference workflows target the feature branch separately. The historical inference check references a temporary artifact. Update that reference when reproducing it.
+GitHub Actions exercises PostgreSQL 16, Redis, session rotation, queue failure recovery, Jest and Supertest, web compilation, FastAPI, Compose, k6 and a browser workflow. The training and inference workflows target the feature branch separately. Inference and screened evaluation download the pinned release. A separate approval is required before publishing any new checkpoint.
 
 [Private AWS deployment files](deploy/aws/README.md) are provided for review. No cloud deployment is enabled. Before public use, add TLS, restrict diagnostics, review privacy and data retention, configure backups, calibrate on independent labels and validate capacity. The current system is a single-organization demo.

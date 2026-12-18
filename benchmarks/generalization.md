@@ -31,3 +31,7 @@ After evaluation the estimator was refit on all 50,000 records. Five numerical f
 ## Reproduction
 
 Run python -m unittest discover -s experiments/kaggle, then python experiments/kaggle/generalize.py with Python 3.11 and scikit-learn 1.7.2. The separate recheck.py requires the original saved weights in models/. The temporary artifact expires after seven days. Reproducing the historical score requires those exact weights. See the repository README for rebuilding a new checkpoint.
+
+## December 18 replication
+
+The [fresh grouped run](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50332755915/job/155264492594) scored 43,581 of 50,000 incidents correctly across 25 companies (87.162% accuracy, 85.3252% macro F1). The historical output in grouped.json reports 43,582 correct and 85.3239% macro F1. Accuracy rounds to 87.16% in both runs. The cause of the one-count difference is unresolved. The deployed estimator was left unchanged. The repeat used scikit-learn 1.7.2, NumPy 2.4.6, SciPy 1.17.1 and two OpenBLAS threads.
