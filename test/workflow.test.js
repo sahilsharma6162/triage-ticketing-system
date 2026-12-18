@@ -6,7 +6,7 @@ const { update } = require('../services/workflow');
 test('agents claim work, reject stale versions and audit transitions', async t => {
   const db = new PGlite();
   t.after(() => db.close());
-  for (const path of ['schema','migrations/001_imports','migrations/002_workflow']) await db.exec(readFileSync('db/'+path+'.sql','utf8'));
+  for (const path of ['schema','migrations/001_imports','migrations/002_workflow','migrations/003_jobs','migrations/004_live','migrations/005_reviews']) await db.exec(readFileSync('db/'+path+'.sql','utf8'));
   await db.exec(`INSERT INTO users(email,password_hash,role) VALUES ('a','x','agent'),('b','x','agent');
     INSERT INTO tickets(title,description,routing_decision,routed_to) VALUES ('a','b','manual_review','manual_queue')`);
   const change = async (version,status,id=1,role='agent') => (await update(db,{role,id},1,{version,status,agentId:id,urgency:'high'})).status;

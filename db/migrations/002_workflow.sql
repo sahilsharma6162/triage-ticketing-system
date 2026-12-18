@@ -27,7 +27,3 @@ CREATE TABLE IF NOT EXISTS ticket_events (
  occurred_at timestamptz NOT NULL DEFAULT now(),
  PRIMARY KEY(ticket_id,version)
 );
-CREATE OR REPLACE VIEW open_queue AS
- SELECT *, created_at + CASE urgency WHEN 'high' THEN interval '4 hours'
- WHEN 'medium' THEN interval '24 hours' ELSE interval '72 hours' END AS due_at
- FROM tickets WHERE status IN ('open','in_progress');

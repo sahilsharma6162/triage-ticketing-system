@@ -16,7 +16,6 @@ before(async () => {
   await db.exec(migration);
   await db.exec(readFileSync("db/migrations/002_workflow.sql","utf8"));
   await db.exec(migration);
-  await db.exec(migration);
 });
 after(() => db.close());
 

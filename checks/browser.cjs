@@ -1,0 +1,47 @@
+const { chromium } = require('playwright');
+const { execFileSync } = require('node:child_process');
+const { randomUUID } = require('node:crypto');
+const base='http://127.0.0.1:3000';
+async function register(page,email){
+  await page.goto(base);
+  await page.getByText('Create a customer account').click();
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password').fill(randomUUID());
+  await page.getByRole('button',{name:'Register'}).click();
+  await page.getByText('My tickets').waitFor();
+}
+async function run(){
+  const browser=await chromium.launch();
+  try{
+    const customer=await browser.newPage({viewport:{width:390,height:844}});
+    const agent=await browser.newPage();
+    await agent.goto(base);
+    const password=randomUUID();
+    const staff=randomUUID()+'@example.org';
+    const res=await agent.request.post(base+'/api/auth/register',{data:{email:staff,password}});
+    if(res.status()!==201)throw Error('Agent registration failed');
+    execFileSync('docker',['compose','exec','-T','db','psql','-U','postgres','-d','ticket_triage','-c',"UPDATE users SET role='agent' WHERE email='"+staff+"'"]);
+    await agent.getByLabel('Email').fill(staff);
+    await agent.getByLabel('Password').fill(password);
+    await agent.getByRole('button',{name:'Continue'}).click();
+    await agent.getByText('Support queue').waitFor();
+    await register(customer,randomUUID()+'@example.org');
+    await customer.getByLabel('Subject').fill('Duplicate invoice');
+    await customer.getByLabel('Description').fill('Please refund the second card payment.');
+    await customer.getByText('Submit ticket').click();
+    await customer.getByText('Duplicate invoice').waitFor();
+    const ticket=agent.locator('article').filter({hasText:'Duplicate invoice'});
+    await ticket.getByText('Review classification').click({timeout:15000});
+    await ticket.getByLabel('Correct category').selectOption('Billing & Payments');
+    await ticket.getByLabel('Correct urgency').selectOption('high');
+    await ticket.getByText('Confirm review').click();
+    await ticket.getByText('human reviewed').waitFor();
+    await ticket.getByLabel('Status',{exact:true}).selectOption('in_progress');
+    await ticket.getByRole('button',{name:'Update'}).click();
+    await customer.getByText('in progress').waitFor({timeout:15000});
+    if(await customer.evaluate(()=>document.documentElement.scrollWidth>innerWidth)) throw Error('Mobile overflow');
+    await agent.screenshot({path:'desk.png'});
+    await customer.screenshot({path:'mobile.png'});
+  }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1});
