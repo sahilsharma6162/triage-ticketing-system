@@ -23,6 +23,6 @@ router.post('/tickets/bulk', async (req, res) => {
   res.status(status).json(result);
 });
 
-router.get('/reports/triage', async (req, res) => res.json(await report(db)));
+router.get('/reports/triage', async (req, res) => res.json(await require('../auth/jobs').cachedReport(()=>report(db))));
 
 module.exports = router;

@@ -1,6 +1,6 @@
 const db = require('../config/db');
-const { classifyTicket } = require('../services/classifier');
-const { routeTicket } = require('../services/router');
+
+
 
 /**
  * Handle POST /api/tickets
@@ -17,51 +17,10 @@ async function createTicket(req, res, next) {
       return res.status(400).json({ error: 'Field "description" is required and must be a non-empty string.' });
     }
 
-    // 1. Run classifier
-    const classification = await classifyTicket(title, description);
-
-    // 2. Perform Routing Decision
-    const routing = routeTicket(classification);
-
-    // 3. Save into Postgres database
-    const queryText = `
-      INSERT INTO tickets (title, description, category, confidence, routing_decision, routed_to, customer_id)
-      VALUES ($1, $2, $3, $4, $5, $6, $7)
-      RETURNING *;
-    `;
-    const params = [
-      title.trim(),
-      description.trim(),
-      classification.category,
-      classification.confidence,
-      routing.routingDecision,
-      routing.routedTo, req.user.id
-    ];
-
-    const result = await db.query(queryText, params);
-    const createdTicket = result.rows[0];
-
-    // 4. Respond
-    return res.status(201).json({
-      message: 'Ticket triaged and recorded successfully.',
-      ticket: {
-        id: createdTicket.id,
-        title: createdTicket.title,
-        description: createdTicket.description,
-        created_at: createdTicket.created_at
-      },
-      classification: {
-        category: createdTicket.category,
-        confidence: createdTicket.confidence,
-        reasoning: classification.reasoning,
-        provider: classification.provider
-      },
-      routing: {
-        decision: createdTicket.routing_decision,
-        routed_to: createdTicket.routed_to
-      }
-    });
-
+    const { rows } = await db.query(`
+      INSERT INTO tickets(title,description,customer_id,routing_decision,routed_to)
+      VALUES ($1,$2,$3,'pending','pending') RETURNING *`,[title.trim(),description.trim(),req.user.id]);
+    return res.status(202).json({ticket:rows[0]});
   } catch (error) {
     console.error('[-] Error creating ticket:', error);
     return next(error);

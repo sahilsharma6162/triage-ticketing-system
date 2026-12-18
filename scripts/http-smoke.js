@@ -7,6 +7,7 @@ const db = require('../config/db');
 
 async function run() {
   const server = app.listen(0, '127.0.0.1');
+  let stop;
   try {
     await once(server, 'listening');
     const base = 'http://127.0.0.1:' + server.address().port + '/api';
@@ -34,7 +35,30 @@ async function run() {
     assert.equal((await post('Different')).status, 409);
     const result = await fetch(base + '/reports/triage',{headers});
     assert.equal((await result.json()).total, 1);
+    const submit = async title => {
+      const r=await fetch(base+'/tickets',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({title,description:'Refund this payment please'})});
+      assert.equal(r.status,202);
+      return (await r.json()).ticket.id;
+    };
+    const good=await submit('Refund');
+    const bad=await submit('Fail');
+    let attempts=0;
+    stop=require('../auth/jobs').start(async t=>{
+      if(t.id===bad){attempts++;throw Error('Injected failure');}
+      return {category:'Billing & Payments',confidence:0.9,provider:'test'};
+    });
+    for(let i=0;i<60;i++){
+      const pending=await db.query("SELECT id FROM tickets WHERE routing_decision='pending'");
+      if(!pending.rows.length) break;
+      await new Promise(r=>setTimeout(r,250));
+    }
+    const status=async id=>(await db.query('SELECT routing_decision FROM tickets WHERE id=$1',[id])).rows[0].routing_decision;
+    assert.equal(await status(good),'auto_routed');
+    assert.equal(await status(bad),'manual_review');
+    assert.equal(attempts,3);
   } finally {
+    if(stop) await stop();
+    require('../auth/jobs').closeCache();
     server.close();
     await db.pool.end();
   }
