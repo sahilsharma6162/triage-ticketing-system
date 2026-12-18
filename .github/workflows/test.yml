@@ -62,9 +62,9 @@ jobs:
       - run: docker compose build api && docker compose --profile monitoring up -d --no-build db redis api prometheus grafana
       - run: docker compose up -d --build worker
       - run: |
-          curl -fsS --retry 15 --retry-connrefused --retry-delay 2 http://127.0.0.1:3000/ready
+          curl -fsS --retry 15 --retry-all-errors --retry-delay 2 http://127.0.0.1:3000/ready
           curl -fsS http://127.0.0.1:3000/ | grep 'Relay'
-          curl -fsS --retry 15 --retry-connrefused --retry-delay 2 http://127.0.0.1:3001/api/health
+          curl -fsS --retry 15 --retry-all-errors --retry-delay 2 http://127.0.0.1:3001/api/health
           docker run --rm --network host -i grafana/k6:latest run - < ops/load.js
           docker run --rm --network host -e BURST=1 -i grafana/k6:latest run - < ops/load.js
           sleep 5
