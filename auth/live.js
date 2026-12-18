@@ -3,7 +3,9 @@ const { pool } = require('../config/db');
 const { requireUser } = require('./index');
 
 module.exports = async function live(server) {
-  const io = new Server(server);
+  const io = new Server(server,{
+    allowRequest:(req,done)=>done(null,require('./origins').accepts(req.headers.origin))
+  });
   io.use(async (socket,next)=>{
     const req={get:()=> 'Bearer '+socket.handshake.auth.token};
     const denied=()=>next(new Error('Unauthorized'));

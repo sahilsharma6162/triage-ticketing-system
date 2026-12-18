@@ -3,9 +3,8 @@ const ticketRoutes = require('./routes/ticketRoutes');
 
 const app = express();
 
-// Standard parsers
-app.use(express.json());
 require("./auth/ops")(app);
+app.use(express.json({limit:'128kb',inflate:false}));
 
 // Log requests
 app.use((req, res, next) => {

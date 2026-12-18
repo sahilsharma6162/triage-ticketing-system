@@ -12,9 +12,13 @@ module.exports=function setup(app){
   app.disable('x-powered-by');
   app.use((req,res,next)=>{
     res.set({'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer'});
+    res.set('Permissions-Policy','camera=(), microphone=(), geolocation=()');
+    res.set('Content-Security-Policy',"default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'");
     if(req.path.startsWith('/api/')) res.set('Cache-Control','no-store');
     next();
   });
+  app.use('/api',require('./origins').origins);
+  app.use('/api',rateLimit({windowMs:60000,limit:600,standardHeaders:true,legacyHeaders:false}));
   app.use('/api/auth',rateLimit({windowMs:60000,limit:30,standardHeaders:true,legacyHeaders:false}));
   app.use('/api',(req,res,next)=>{
     const end=duration.startTimer();

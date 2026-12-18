@@ -19,3 +19,7 @@ Ran `ruby scripts/check-stack.rb` locally. Template parses and checks for no pub
 ## Phase 1 · Archive recovered
 
 Local ignored ZIP passed `shasum -a 256 models/distilbert-five-labels.zip`, `unzip -tq models/distilbert-five-labels.zip` and `unzip -p models/distilbert-five-labels.zip model.safetensors | shasum -a 256`. Stored metrics JSON equals benchmarks/distilbert.json. Local replay verified both hashes then stopped at missing torch. Owner approved GitHub Release and training tag. Added a digest-locked publish and redownload workflow. Next confirm release and clean inference. Phase 2–4 drafts remain local until separately committed.
+
+## Security implementation
+
+Release workflow 50330919669 verified ZIP but GitHub denied tag creation on the old commit (403). Awaiting approval to tag the feature release commit instead. Local `sh scripts/fetch-model.sh` checked and extracted the existing ZIP, verifying each file. Added rate-limit test and submitted Phase 2 server changes for CI.

@@ -14,7 +14,7 @@ function respond(res, id, refreshToken) {
 
 router.post(['/register','/login'], async (req,res) => {
   const { email, password } = req.body || {};
-  if (typeof email !== 'string' || email.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)
+  if (typeof email !== 'string' || email.includes('\0') || email.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)
       || typeof password !== 'string' || password.length < 10 || Buffer.byteLength(password)>72) return res.sendStatus(400);
   const address = email.toLowerCase();
   if (req.path === '/register') {
@@ -30,7 +30,7 @@ router.post(['/register','/login'], async (req,res) => {
 
 router.post('/refresh',async (req,res) => {
   const old = req.body?.refreshToken;
-  if (typeof old !== 'string') return res.sendStatus(401);
+  if (typeof old !== 'string' || !/^[a-f0-9]{64}$/.test(old)) return res.sendStatus(401);
   const next = token();
   const { rows } = await db.query(`
     WITH rotated AS (

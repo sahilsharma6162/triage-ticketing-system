@@ -70,3 +70,27 @@ test('concurrent retries create one ticket per customer',async()=>{
   const other=await send(two).expect(202);
   expect(ids.has(other.body.ticket.id)).toBe(false);
 },20000);
+test('browser policy, malformed input and customer permissions',async()=>{
+  await request(server).options('/api/tickets').set('Origin','https://outside.invalid').expect(403);
+  await request(server).options('/api/tickets').set('Origin','http://localhost:3000')
+    .expect('Access-Control-Allow-Origin','http://localhost:3000').expect(204);
+  await request(server).get('/').expect('Content-Security-Policy',/frame-ancestors 'none'/);
+  await request(server).post('/api/auth/login').send({email:'a\0@b.org',password:randomUUID()}).expect(400);
+  await request(server).post('/api/tickets').send({title:'a'.repeat(140000)}).expect(413);
+  const token=await login();
+  for(const path of ['tickets/1/review','tickets/bulk'])
+    await request(server).post('/api/'+path).auth(token,{type:'bearer'}).send({}).expect(403);
+  for(const path of ['queue','tickets/1/history','reports/triage'])
+    await request(server).get('/api/'+path).auth(token,{type:'bearer'}).expect(403);
+});
+test('auth requests are rate limited before password verification',async()=>{
+  for(let i=0;i<31;i++){
+    const response=await request(server).post('/api/auth/login').send({});
+    if(response.status===429){
+      expect(response.headers['retry-after']).toBeDefined();
+      return;
+    }
+    expect(response.status).toBe(400);
+  }
+  throw Error('Missing auth rate limit');
+});
