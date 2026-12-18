@@ -1,0 +1,9 @@
+{
+  "name":"triage-desk","private":true,"type":"module",
+  "scripts":{"build":"tsc --noEmit && vite build"},
+  "dependencies":{
+    "react":"^19.1.0","react-dom":"^19.1.0","chart.js":"^4.4.8","socket.io-client":"^4.8.1",
+    "shadcn":"^4.0.0","lucide-react":"^0.510.0","tailwindcss":"^4.1.0","@tailwindcss/vite":"^4.1.0"
+  },
+  "devDependencies":{"vite":"^7.0.0","typescript":"^5.8.0","@types/react":"^19.1.0","@types/react-dom":"^19.1.0"}
+}

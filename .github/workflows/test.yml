@@ -29,7 +29,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run baseline
-      - run: psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -f db/schema.sql -f db/migrations/001_imports.sql -f db/migrations/002_workflow.sql -f db/migrations/003_jobs.sql
+      - run: psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -f db/schema.sql -f db/migrations/001_imports.sql -f db/migrations/002_workflow.sql -f db/migrations/003_jobs.sql -f db/migrations/004_live.sql
       - run: JWT_SECRET=$(openssl rand -hex 32) node scripts/http-smoke.js
   ml:
     runs-on: ubuntu-latest
@@ -40,3 +40,11 @@ jobs:
           python-version: '3.11'
       - run: pip install fastapi httpx pytest
       - run: python -m pytest -q ml
+  dashboard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --prefix web && npm run build --prefix web

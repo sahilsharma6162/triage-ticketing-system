@@ -17,6 +17,8 @@ app.get('/health', (req, res) => {
   res.status(200).json({ status: 'OK', timestamp: new Date() });
 });
 
+app.use(express.static(require("node:path").join(__dirname,"web/dist")));
+app.get("/api/me",require("./auth").requireUser,(req,res)=>res.json(req.user));
 // REST Root Router registration
 const auth = require('./auth');
 app.use('/api/auth',auth.router);

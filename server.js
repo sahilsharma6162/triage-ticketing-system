@@ -8,12 +8,14 @@ const server = app.listen(PORT, process.env.HOST || '127.0.0.1', () => {
   console.log(`[+] Smart Ticket Triage System Running at: http://localhost:${PORT}`);
 });
 
+const live = require("./auth/live")(server).catch(()=>null);
 // Graceful Shut-Down
 process.on('SIGTERM', gracefulShutdown);
 process.on('SIGINT', gracefulShutdown);
 
-function gracefulShutdown() {
+async function gracefulShutdown() {
   console.log('\n[*] Signal received. Shutting down server gracefully...');
+  (await live)?.();
   server.close(() => {
     console.log('[*] Server shut down.');
     db.pool.end(() => {

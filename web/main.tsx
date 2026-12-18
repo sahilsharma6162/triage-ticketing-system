@@ -1,0 +1,89 @@
+import React,{useState,useEffect,useRef} from 'react'
+import {createRoot} from 'react-dom/client'
+import {io} from 'socket.io-client'
+import Chart from 'chart.js/auto'
+import {Layers,ArrowRight,LogOut} from 'lucide-react'
+import './style.css'
+
+type User={id:number,role:string}
+type Ticket={id:number,title:string,description:string,status:string,urgency:string,category:string|null,version:number,agent_id:number|null,routing_decision:string,created_at:string}
+type Session={accessToken:string,refreshToken:string}
+let session:Session|null=null
+let renewal:Promise<void>|null=null
+async function api(path:string,body?:object,method=body?'POST':'GET',retry=true):Promise<any>{
+  const response=await fetch('/api/'+path,{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+session?.accessToken},body:body?JSON.stringify(body):undefined})
+  if(response.status===401 && retry && session && !path.startsWith('auth/')){
+    renewal??=api('auth/refresh',session,'POST',false).then(data=>{session=data}).finally(()=>{renewal=null})
+    await renewal
+    return api(path,body,method,false)
+  }
+  if(!response.ok) throw Error(response.status===409?'Conflict. Refresh the ticket or check your email address.':response.status===401?'Check credentials or sign in again.':'Request failed ('+response.status+')')
+  return response.headers.get('content-type')?.includes('json')?response.json():null
+}
+
+function Breakdown({tickets}:{tickets:Ticket[]}){
+  const ref=useRef<HTMLCanvasElement>(null)
+  useEffect(()=>{
+    const labels=[...new Set(tickets.map(t=>t.category||'Pending'))]
+    const chart=new Chart(ref.current!,{type:'bar',data:{labels,datasets:[{data:labels.map(l=>tickets.filter(t=>(t.category||'Pending')===l).length),backgroundColor:'#5145ce',borderRadius:4}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{precision:0}}}}})
+    return ()=>chart.destroy()
+  },[tickets])
+  return <div className="panel"><h2>Category mix</h2><div className="h-56"><canvas ref={ref} aria-label="Ticket counts by category"/></div></div>
+}
+
+function App(){
+  const [user,setUser]=useState<User|null>(null),[tickets,setTickets]=useState<Ticket[]>([])
+  const [error,setError]=useState(''),[register,setRegister]=useState(false),[busy,setBusy]=useState(false)
+  const [query,setQuery]=useState(''),[filter,setFilter]=useState('All')
+  async function run(action:()=>Promise<void>){
+    setBusy(true);setError('')
+    try{await action()}catch(e){setError((e as Error).message)}finally{setBusy(false)}
+  }
+  async function refresh(){setTickets((await api('tickets?limit=100')).tickets)}
+  useEffect(()=>{
+    if(!user)return
+    const socket=io({auth:cb=>cb({token:session?.accessToken})})
+    const load=()=>refresh().catch(e=>setError(e.message))
+    socket.on('change',load)
+    socket.on('disconnect',reason=>{if(reason==='io server disconnect')load().then(()=>socket.connect())})
+    load()
+    const timer=setInterval(load,30000)
+    return ()=>{clearInterval(timer);socket.removeAllListeners();socket.disconnect()}
+  },[user])
+  const brand=<div className="flex items-center gap-2 font-bold text-xl tracking-tight"><Layers className="text-indigo-600"/>Relay</div>
+  const warning=error&&<p role="alert" className="text-red-700 text-sm my-3">{error}</p>
+  if(!user)return <main className="min-h-screen grid place-items-center px-5"><form className="panel grid gap-4 w-full max-w-sm" onSubmit={e=>{
+    e.preventDefault();const body=Object.fromEntries(new FormData(e.currentTarget))
+    run(async()=>{if(register)await api('auth/register',body);session=await api('auth/login',body);setUser(await api('me'))})
+  }}>{brand}<h1>{register?'Create account':'Sign in'}</h1>
+  <input aria-label="Email" name="email" type="email" placeholder="Email address" required/>
+  <input aria-label="Password" name="password" type="password" placeholder="Password · 10+ characters" minLength={10} required/>
+  {warning}<button className="primary" disabled={busy}>{register?'Register':'Continue'}</button>
+  <button type="button" className="text-sm text-indigo-700" onClick={()=>setRegister(!register)}>{register?'Already registered? Sign in':'Create a customer account'}</button></form></main>
+  const staff=user.role!=='customer'
+  const visible=tickets.filter(t=>(filter==='All'||(filter==='Review'?t.routing_decision==='manual_review':t.status===filter))&&(t.title+' '+t.description).toLowerCase().includes(query.toLowerCase()))
+  return <><header className="border-b border-slate-200 bg-white"><div className="max-w-6xl mx-auto p-5 flex justify-between">{brand}<button className="flex items-center gap-3 text-sm capitalize" onClick={async()=>{try{await api('auth/logout',{})}finally{session=null;location.reload()}}}>{user.role} #{user.id}<LogOut size={17}/></button></div></header>
+  <main className="max-w-6xl mx-auto p-5 space-y-6"><h1>{staff?'Support queue':'My tickets'}</h1>{warning}
+  <div className="grid md:grid-cols-[1fr_340px] gap-5 items-start"><section className="space-y-3 min-w-0">
+  <div className="flex gap-2"><input className="flex-1" placeholder="Search latest 100 tickets" aria-label="Search" value={query} onChange={e=>setQuery(e.target.value)}/><select aria-label="Filter" onChange={e=>setFilter(e.target.value)}>{['All','open','in_progress','resolved','closed','Review'].map(x=><option key={x}>{x}</option>)}</select></div>
+  {!visible.length&&<p className="panel text-slate-500">No tickets in this view.</p>}
+  {visible.map(t=><article key={t.id} className="panel space-y-2 break-words">
+    <div className="flex gap-3 flex-wrap label"><span>#{t.id}</span><span className="text-indigo-700">{t.status.replace('_',' ')}</span><span className={t.urgency==='high'?'text-red-700':''}>{t.urgency}</span><span>{t.routing_decision.replace('_',' ')}</span></div>
+    <h2>{t.title}</h2><p className="text-sm text-slate-600">{t.description}</p>
+    <p className="text-sm text-slate-500">{t.category||'Awaiting classification'} · {new Date(t.created_at).toLocaleString()}</p>
+    {staff&&t.status!=='closed'&&<form className="flex flex-wrap gap-2" key={t.version} onSubmit={e=>{
+      e.preventDefault();const fields=Object.fromEntries(new FormData(e.currentTarget))
+      run(async()=>{await api('tickets/'+t.id,{...fields,agentId:Number(fields.agentId||user.id),version:t.version},'PATCH');await refresh()})
+    }}>
+    {user.role==='admin'&&<input className="w-28" name="agentId" required type="number" min="1" aria-label="Agent ID" placeholder="Agent ID" defaultValue={t.agent_id||''}/>}
+    <select name="urgency" aria-label="Urgency" defaultValue={t.urgency}>{['low','medium','high'].map(x=><option key={x}>{x}</option>)}</select>
+    <select name="status" aria-label="Status">{[t.status,...(t.status==='open'?['in_progress']:t.status==='in_progress'?['resolved']:['closed','in_progress'])].map(x=><option key={x}>{x}</option>)}</select>
+    <button disabled={busy} className="primary">Update</button></form>}
+  </article>)}</section>
+  <aside className="space-y-4 row-start-1 md:row-auto md:col-start-2">
+  <form className="panel grid gap-3" onSubmit={e=>{e.preventDefault();const form=e.currentTarget;const fields=Object.fromEntries(new FormData(form));run(async()=>{await api('tickets',fields);form.reset();await refresh()})}}>
+  <h2>New ticket</h2><input name="title" aria-label="Subject" placeholder="Subject" maxLength={255} required/><textarea name="description" aria-label="Description" placeholder="Describe the issue" rows={4} maxLength={4000} required/>
+  <button className="primary flex items-center justify-between" disabled={busy}>Submit ticket<ArrowRight size={16}/></button></form>
+  {staff&&tickets.length>0&&<Breakdown tickets={tickets}/>}</aside></div></main></>
+}
+createRoot(document.getElementById('root')!).render(<App/>)
