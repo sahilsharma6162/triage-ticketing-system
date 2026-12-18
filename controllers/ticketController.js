@@ -25,8 +25,8 @@ async function createTicket(req, res, next) {
 
     // 3. Save into Postgres database
     const queryText = `
-      INSERT INTO tickets (title, description, category, confidence, routing_decision, routed_to)
-      VALUES ($1, $2, $3, $4, $5, $6)
+      INSERT INTO tickets (title, description, category, confidence, routing_decision, routed_to, customer_id)
+      VALUES ($1, $2, $3, $4, $5, $6, $7)
       RETURNING *;
     `;
     const params = [
@@ -35,7 +35,7 @@ async function createTicket(req, res, next) {
       classification.category,
       classification.confidence,
       routing.routingDecision,
-      routing.routedTo
+      routing.routedTo, req.user.id
     ];
 
     const result = await db.query(queryText, params);
@@ -80,6 +80,10 @@ async function getTickets(req, res, next) {
     const params = [];
     let paramCounter = 1;
 
+    if (req.user.role === 'customer') {
+      queryTemplate += ` AND customer_id = $${paramCounter++}`;
+      params.push(req.user.id);
+    }
     if (category) {
       queryTemplate += ` AND category = $${paramCounter++}`;
       params.push(category);
@@ -97,7 +101,8 @@ async function getTickets(req, res, next) {
 
     queryTemplate += ' ORDER BY created_at DESC';
 
-    const limitVal = parseInt(limit || '50', 10);
+    const limitVal = Number(limit ?? 50);
+    if (!Number.isInteger(limitVal) || limitVal < 1 || limitVal > 100) return res.sendStatus(400);
     queryTemplate += ` LIMIT $${paramCounter++}`;
     params.push(limitVal);
 

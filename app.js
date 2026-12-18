@@ -18,7 +18,9 @@ app.get('/health', (req, res) => {
 });
 
 // REST Root Router registration
-app.use('/api', ticketRoutes);
+const auth = require('./auth');
+app.use('/api/auth',auth.router);
+app.use('/api',auth.requireUser,ticketRoutes);
 
 // Global Error Handler
 app.use((err, req, res, next) => {

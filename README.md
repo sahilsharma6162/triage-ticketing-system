@@ -6,6 +6,12 @@ A core highlight is the **Evaluation Harness**, allowing system developers to an
 
 ---
 
+## Feature branch startup
+
+Set DB_PASSWORD and JWT_SECRET in a private .env file using separate random values from `openssl rand -hex 32`. Run `docker compose up --build` for a new isolated PostgreSQL database and the API. Redis and Ollama are optional infrastructure profiles only. Workers and model serving are pending.
+
+For native setup apply both migrations in numeric order. POST JSON with email and password (10+ characters, maximum 72 bytes) to /api/auth/register and then /api/auth/login. All ticket and reporting examples require an Authorization header with Bearer followed by the accessToken. POST refreshToken to /api/auth/refresh to rotate both tokens. POST /api/auth/logout with the bearer header to revoke. Registration creates customers only. A database operator assigns agent and admin roles. Staff can access bulk imports, reports and GET /api/queue. PATCH /api/tickets/:id takes version, agentId, status and urgency. Agents may only claim unassigned tickets or update their own.
+
 ## Backend reliability and offline evaluation
 
 Run `npm ci`, `npm test` and `npm run baseline` with Node 22+. The tests use in-memory PostgreSQL (PGlite) and disable Gemini. The CI workflow also targets a disposable PostgreSQL 16 instance and exercises HTTP requests. Only run the HTTP smoke script on an empty, disposable database.
@@ -19,7 +25,7 @@ The fixture includes generated examples. Record test_1008 lacks a description an
 
 ### Bulk imports and reports
 
-For an existing tickets database, apply only `psql -d ticket_triage -v ON_ERROR_STOP=1 -f db/migrations/001_imports.sql`. For a new empty database, first initialize with `db/schema.sql`. **The original schema script drops the tickets table. Never run it against stored data.**
+For an existing tickets database, apply `psql -d ticket_triage -v ON_ERROR_STOP=1 -f db/migrations/001_imports.sql -f db/migrations/002_workflow.sql`. For a new empty database, first initialize with `db/schema.sql`. **The original schema script drops the tickets table. Never run it against stored data.**
 
 ```sh
 curl -i http://127.0.0.1:3000/api/tickets/bulk \
@@ -81,7 +87,7 @@ Ensure PostgreSQL is active. Create the target database and execute the schema:
 createdb ticket_triage
 
 # Load Schema
-psql -d ticket_triage -v ON_ERROR_STOP=1 -f db/schema.sql -f db/migrations/001_imports.sql
+psql -d ticket_triage -v ON_ERROR_STOP=1 -f db/schema.sql -f db/migrations/001_imports.sql -f db/migrations/002_workflow.sql
 ```
 
 ### 3. Environment Setup

@@ -1,0 +1,42 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      POSTGRES_DB: ticket_triage
+    volumes:
+      - records:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/000.sql:ro
+      - ./db/migrations/001_imports.sql:/docker-entrypoint-initdb.d/001.sql:ro
+      - ./db/migrations/002_workflow.sql:/docker-entrypoint-initdb.d/002.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "ticket_triage"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      HOST: 0.0.0.0
+      DB_HOST: db
+      DB_USER: postgres
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    ports: ["127.0.0.1:3000:3000"]
+  redis:
+    profiles: ["queue"]
+    image: redis:7-alpine
+    command: ["redis-server","--appendonly","yes","--maxmemory-policy","noeviction"]
+    volumes: ["jobs:/data"]
+  ollama:
+    profiles: ["ai"]
+    image: ollama/ollama
+    volumes: ["models:/root/.ollama"]
+volumes:
+  records:
+  jobs:
+  models:
