@@ -9,3 +9,6 @@ dist/
 .venv/
 
 private-feedback/
+
+candidate/
+experiments/__pycache__/

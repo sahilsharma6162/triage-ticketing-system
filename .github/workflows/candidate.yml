@@ -1,0 +1,31 @@
+name: Noncommercial candidate evaluation
+on:
+  push:
+    branches: [feature/placement-triage]
+    paths: ['.github/workflows/candidate.yml']
+permissions:
+  contents: read
+jobs:
+  experiment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install scikit-learn==1.7.2
+      - name: Download pinned inputs to temporary storage
+        run: |
+          for f in aa_dataset-tickets-multi-lang-5-2-50-version.csv dataset-tickets-multi-lang-4-20k.csv; do
+            curl -fsSL --retry 3 --retry-all-errors "https://huggingface.co/datasets/Tobi-Bueck/customer-support-tickets/resolve/ddf1c81a5475992c4fa6752bf1e8b4e31f07bbeb/$f" -o "$RUNNER_TEMP/$f"
+          done
+      - run: python -u experiments/train.py "$RUNNER_TEMP"/{aa_dataset-tickets-multi-lang-5-2-50-version,dataset-tickets-multi-lang-4-20k}.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: noncommercial-candidate
+          path: candidate/
+          retention-days: 7
