@@ -25,3 +25,30 @@ jobs:
           path: |
             audit.json
           retention-days: 7
+  frozen:
+    if: contains(github.event.head_commit.message, '[frozen-check]')
+    permissions:
+      actions: read
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: distilbert-five-labels
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 50312667478
+          path: models
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install -r ml/requirements.txt
+      - run: python experiments/kaggle/recheck.py
+        env:
+          OMP_NUM_THREADS: '2'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frozen-evaluation
+          path: frozen.json
+          retention-days: 7
