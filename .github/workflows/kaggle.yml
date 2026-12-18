@@ -11,4 +11,15 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - run: python3 experiments/kaggle/source.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install scikit-learn==1.7.2
+      - run: python -u experiments/kaggle/train.py
+        env:
+          OPENBLAS_NUM_THREADS: "2"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kaggle-evaluation
+          path: audit.json
+          retention-days: 7
