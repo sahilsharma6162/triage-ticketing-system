@@ -18,6 +18,6 @@ def test_review(monkeypatch):
 def test_qwen(monkeypatch):
     monkeypatch.setattr(api,'classifier',lambda *a,**k:[dict(label='General Inquiry',score=.6)])
     monkeypatch.setenv('OLLAMA_URL','http://example.invalid')
-    monkeypatch.setattr(api.httpx,'post',lambda *a,**k: SimpleNamespace(raise_for_status=lambda:None,json=lambda:{'response':'"Privacy & Data"'}))
+    monkeypatch.setattr(api.httpx,'post',lambda *a,**k: SimpleNamespace(raise_for_status=lambda:None,json=lambda:{'response':'{"category":"Privacy & Data"}'}))
     data=client.post('/predict',json=ticket).json()
     assert data['category']=='Privacy & Data' and data['confidence']==0

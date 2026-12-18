@@ -1,84 +1,40 @@
 const db = require('../config/db');
 
-
-
-/**
- * Handle POST /api/tickets
- * Receives support ticket, runs triage, databases the ticket, routes it.
- */
-async function createTicket(req, res, next) {
-  try {
-    const { title, description } = req.body || {};
-
-    if (title?.length > 255 || !title || typeof title !== 'string' || title.trim() === '') {
-      return res.status(400).json({ error: 'Field "title" is required and must be a non-empty string.' });
-    }
-    if (description?.length > 4000 || !description || typeof description !== 'string' || description.trim() === '') {
-      return res.status(400).json({ error: 'Field "description" is required and must be a non-empty string.' });
-    }
-
-    const { rows } = await db.query(`
-      INSERT INTO tickets(title,description,customer_id,routing_decision,routed_to)
-      VALUES ($1,$2,$3,'pending','pending') RETURNING *`,[title.trim(),description.trim(),req.user.id]);
-    return res.status(202).json({ticket:rows[0]});
-  } catch (error) {
-    console.error('[-] Error creating ticket:', error);
-    return next(error);
+async function createTicket(req, res) {
+  const { title, description } = req.body || {};
+  const valid = (value,max) => typeof value === 'string' && value.trim() && value.length<=max && !value.includes('\0');
+  if (!valid(title,255) || !valid(description,4000)) {
+    return res.status(400).json({error:'Supply a subject (1–255 characters) and description (1–4000 characters).'});
   }
+  const { rows } = await db.query(`
+    INSERT INTO tickets(title,description,customer_id,routing_decision,routed_to)
+    VALUES ($1,$2,$3,'pending','pending') RETURNING *`,[title.trim(),description.trim(),req.user.id]);
+  res.status(202).json({ticket:rows[0]});
 }
 
-/**
- * Handle GET /api/tickets
- * Query filters: category, routing_decision, min_confidence, limit
- */
-async function getTickets(req, res, next) {
-  try {
-    const { category, routing_decision, min_confidence, limit } = req.query;
-
-    let queryTemplate = 'SELECT * FROM tickets WHERE 1=1';
-    const params = [];
-    let paramCounter = 1;
-
-    if (req.user.role === 'customer') {
-      queryTemplate += ` AND customer_id = $${paramCounter++}`;
-      params.push(req.user.id);
-    }
-    if (category) {
-      queryTemplate += ` AND category = $${paramCounter++}`;
-      params.push(category);
-    }
-
-    if (routing_decision) {
-      queryTemplate += ` AND routing_decision = $${paramCounter++}`;
-      params.push(routing_decision);
-    }
-
-    if (min_confidence) {
-      queryTemplate += ` AND confidence >= $${paramCounter++}`;
-      params.push(parseFloat(min_confidence));
-    }
-
-    queryTemplate += ' ORDER BY created_at DESC';
-
-    const limitVal = Number(limit ?? 50);
-    if (!Number.isInteger(limitVal) || limitVal < 1 || limitVal > 100) return res.sendStatus(400);
-    queryTemplate += ` LIMIT $${paramCounter++}`;
-    params.push(limitVal);
-
-    const result = await db.query(queryTemplate, params);
-    
-    return res.status(200).json({
-      count: result.rows.length,
-      tickets: result.rows
-    });
-
-  } catch (error) {
-    console.error('[-] Error fetching tickets:', error);
-    return next(error);
+async function getTickets(req, res) {
+  const { category, routing_decision, min_confidence, limit='50', before, q, status, urgency } = req.query;
+  if (Object.values(req.query).some(v=>typeof v!=='string'||v.length>255||v.includes('\0'))) return res.sendStatus(400);
+  if (!/^\d+$/.test(limit) || +limit<1 || +limit>100) return res.sendStatus(400);
+  const where = ['true'];
+  const args = [];
+  const bind = value => '$'+args.push(value);
+  if (req.user.role==='customer') where.push('customer_id='+bind(req.user.id));
+  for (const [field,value] of Object.entries({category,routing_decision,status,urgency})) {
+    if(value) where.push(field+'='+bind(value));
   }
+  if (min_confidence!==undefined) {
+    if (!min_confidence.trim() || !Number.isFinite(+min_confidence) || +min_confidence<0 || +min_confidence>1) return res.sendStatus(400);
+    where.push('confidence>='+bind(+min_confidence));
+  }
+  if (before!==undefined) {
+    if(!/^\d+$/.test(before) || +before<1 || +before>2147483647) return res.sendStatus(400);
+    where.push('id<'+bind(+before));
+  }
+  if (q?.trim()) where.push("strpos(lower(title || ' ' || description),lower("+bind(q.trim())+'))>0');
+  const {rows}=await db.query('SELECT * FROM tickets WHERE '+where.join(' AND ')+' ORDER BY id DESC LIMIT '+bind(+limit+1),args);
+  const tickets=rows.slice(0,+limit);
+  res.json({count:tickets.length,tickets,nextBefore:rows.length>+limit?tickets.at(-1).id:null});
 }
 
-module.exports = {
-  createTicket,
-  getTickets
-};
+module.exports={createTicket,getTickets};

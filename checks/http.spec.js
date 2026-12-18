@@ -38,3 +38,18 @@ test('readiness, metrics and docs',async()=>{
   await request(server).get('/metrics').expect(200,/relay_pending/);
   await request(server).get('/docs/').expect(200);
 });
+test('cursor pagination, validation and literal text search',async()=>{
+  const token=await login();
+  const post=title=>request(server).post('/api/tickets').auth(token,{type:'bearer'}).send({title,description:'Some description'}).expect(202);
+  await post('One');
+  await post('100% complete');
+  const get=path=>request(server).get('/api/tickets?'+path).auth(token,{type:'bearer'});
+  const first=await get('limit=1').expect(200);
+  expect(first.body.tickets[0].title).toBe('100% complete');
+  const second=await get('limit=1&before='+first.body.nextBefore).expect(200);
+  expect(second.body.tickets[0].title).toBe('One');
+  expect(second.body.nextBefore).toBeNull();
+  expect((await get('q=%25').expect(200)).body.count).toBe(1);
+  await get('min_confidence=invalid').expect(400);
+  await get('before=-1').expect(400);
+});

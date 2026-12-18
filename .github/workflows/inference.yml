@@ -46,7 +46,13 @@ jobs:
           from fastapi.testclient import TestClient
           data=TestClient(app).post('/predict',json={'title':'Invoice','description':'Double payment'}).json()
           print(data)
-          assert data['provider']=='qwen-review' and data['confidence']==0
+          assert data['provider']=='qwen-review' and data['confidence']==0 and data['category']=='Billing & Payments'
+          for title,description,expected in [
+              ('Password reset','I cannot log in after changing my password','Account Access & Security'),
+              ('Parcel','My package has been delayed for ten days','Shipping & Delivery')]:
+              other=TestClient(app).post('/predict',json={'title':title,'description':description}).json()
+              print(other)
+              assert other['category']==expected and other['provider']=='qwen-review'
           PY
       - if: failure()
         run: docker logs --tail 30 ollama || true

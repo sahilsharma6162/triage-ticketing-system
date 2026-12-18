@@ -1,6 +1,6 @@
 import http from 'k6/http';
 import {check,sleep} from 'k6';
-export const options={vus:10,duration:'10s',thresholds:{checks:['rate==1'],'http_req_duration{phase:submit}':['p(95)<200']}};
+export const options={...( __ENV.BURST ? {vus:100,iterations:100}:{vus:10,duration:'10s'}),thresholds:{checks:['rate==1'],'http_req_duration{phase:submit}':['p(95)<200']}};
 const base='http://127.0.0.1:3000/api';
 export function setup(){
   const body=JSON.stringify({email:'load'+Date.now()+'@example.org',password:'isolated-test-only'});
