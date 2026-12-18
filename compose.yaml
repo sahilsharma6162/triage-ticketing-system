@@ -48,6 +48,12 @@ services:
     image: redis:7-alpine
     command: ["redis-server","--appendonly","yes","--maxmemory-policy","noeviction"]
     volumes: ["jobs:/data"]
+  ml:
+    profiles: ["ai"]
+    build: ./ml
+    environment:
+      OLLAMA_URL: http://ollama:11434
+    volumes: ["./models:/models:ro"]
   ollama:
     profiles: ["ai"]
     image: ollama/ollama
