@@ -25,6 +25,14 @@ async function run(){
     await agent.getByLabel('Password').fill(password);
     await agent.getByRole('button',{name:'Continue'}).click();
     await agent.getByText('Support queue').waitFor();
+    await agent.getByText('Estimate incident priority').click();
+    await agent.getByLabel('Customers affected').fill('17');
+    await agent.getByLabel('Downtime (minutes)').fill('12');
+    await agent.getByLabel('Error rate (%)').fill('3');
+    for(const label of ['Payments affected','Security incident','Data loss']) await agent.getByLabel(label).selectOption('0');
+    await agent.getByRole('button',{name:'Estimate priority'}).click();
+    await agent.getByText(/Suggested priority/).waitFor();
+    await agent.getByText('Estimate incident priority').click();
     await register(customer,randomUUID()+'@example.org');
     await customer.getByLabel('Subject').fill('Duplicate invoice');
     await customer.getByLabel('Description').fill('Please refund the second card payment.');

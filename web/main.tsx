@@ -34,6 +34,35 @@ function Breakdown({tickets}:{tickets:Ticket[]}){
   return <div className="panel"><h2>Category mix</h2><div className="h-56"><canvas ref={ref} aria-label="Ticket counts by category"/></div></div>
 }
 
+function ImpactAdvisor(){
+  const [suggestion,setSuggestion]=useState('')
+  const [pending,setPending]=useState(false)
+  const seq=useRef(0)
+  return <details className="panel">
+    <summary className="cursor-pointer font-semibold">Estimate incident priority</summary>
+    <p className="text-sm text-slate-600 mt-2">For service incidents with known impact. This estimate never changes a ticket.</p>
+    <form className="grid grid-cols-1 gap-3 mt-4" onChange={()=>{seq.current++;setSuggestion('');setPending(false)}} onSubmit={async e=>{
+      e.preventDefault()
+      const current=++seq.current
+      const data=new FormData(e.currentTarget)
+      const fields=Object.fromEntries(Array.from(data,([k,v])=>[k,Number(v)]))
+      setPending(true)
+      try{
+        const response=await api('priority/estimate',fields)
+        if(current===seq.current)setSuggestion(response.advice)
+      }catch(e){if(current===seq.current)setSuggestion((e as Error).message)}
+      finally{if(current===seq.current)setPending(false)}
+    }}>
+      {([['customers_affected','Customers affected',10000000,1],['downtime_min','Downtime (minutes)',525600,1],['error_rate_pct','Error rate (%)',100,0.01]] as const).map(([key,label,max,step])=>
+        <label className="grid gap-1 text-sm" key={key}>{label}<input type="number" min="0" max={max} step={step} required name={key}/></label>)}
+      {[['payment_impact_flag','Payments affected'],['security_incident_flag','Security incident'],['data_loss_flag','Data loss']].map(([key,label])=>
+        <label key={key} className="grid gap-1 text-sm">{label}<select name={key} required defaultValue=""><option value="">Select</option><option value="0">No</option><option value="1">Yes</option></select></label>)}
+      <Button disabled={pending}>Estimate priority</Button>
+      {suggestion&&<output className="rounded-lg bg-indigo-50 text-indigo-950 p-3 text-sm">{suggestion}</output>}
+    </form>
+  </details>
+}
+
 function App(){
   const [user,setUser]=useState<User|null>(null),[tickets,setTickets]=useState<Ticket[]>([])
   const [error,setError]=useState(''),[register,setRegister]=useState(false),[busy,setBusy]=useState(false)
@@ -102,6 +131,7 @@ function App(){
   <form className="panel grid grid-cols-1 gap-3" onSubmit={e=>{e.preventDefault();const form=e.currentTarget;const fields=Object.fromEntries(new FormData(form));run(async()=>{await api('tickets',fields);form.reset();await refresh()})}}>
   <h2>New ticket</h2><input name="title" aria-label="Subject" placeholder="Subject" maxLength={255} required/><textarea name="description" aria-label="Description" placeholder="Describe the issue" rows={4} maxLength={4000} required/>
   <button className="primary flex items-center justify-between" disabled={busy}>Submit ticket<ArrowRight size={16}/></button></form>
+  {staff&&<ImpactAdvisor/>}
   {staff&&tickets.length>0&&<Breakdown tickets={tickets}/>}</aside></div></main></>
 }
 createRoot(document.getElementById('root')!).render(<App/>)

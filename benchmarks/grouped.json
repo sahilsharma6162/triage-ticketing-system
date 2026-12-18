@@ -1,0 +1,328 @@
+{
+  "grouped": {
+    "relay_text_baseline": {
+      "n": 1024,
+      "classes": {
+        "Account Access & Security": 205,
+        "Billing & Payments": 205,
+        "Technical Support": 205,
+        "Feature Request": 205,
+        "General Inquiry": 204
+      },
+      "groups": 934,
+      "largest_group": 5,
+      "folds": [
+        {
+          "test": 209,
+          "groups": 187,
+          "macro_f1": 0.8558916320061065
+        },
+        {
+          "test": 201,
+          "groups": 187,
+          "macro_f1": 0.8880542587303151
+        },
+        {
+          "test": 206,
+          "groups": 186,
+          "macro_f1": 0.8902116425513343
+        },
+        {
+          "test": 198,
+          "groups": 186,
+          "macro_f1": 0.8969408583358845
+        },
+        {
+          "test": 210,
+          "groups": 188,
+          "macro_f1": 0.898041036482897
+        }
+      ],
+      "accuracy": 0.8857421875,
+      "majority_accuracy": 0.18359375,
+      "macro_f1": 0.8859058666088963,
+      "shuffled_macro_f1": 0.18780485182363896,
+      "recall": {
+        "Account Access & Security": 0.8731707317073171,
+        "Billing & Payments": 0.9365853658536586,
+        "Feature Request": 0.926829268292683,
+        "General Inquiry": 0.8774509803921569,
+        "Technical Support": 0.8146341463414634
+      }
+    },
+    "tickets": {
+      "ref": "suraj520/customer-support-ticket-dataset",
+      "version": 1,
+      "license": "CC0: Public Domain",
+      "sha256": "b06a9cde84da65db388bd964d75f88ee1eed96607cf75d0c35f09c3f11bf8bea",
+      "raw": 8469,
+      "excluded": {},
+      "distinct_pairs": 8316,
+      "duplicates_or_conflicts": 153,
+      "ticket_type": {
+        "conflicts": 88,
+        "n": 8228,
+        "classes": {
+          "refund request": 1702,
+          "technical issue": 1691,
+          "product inquiry": 1599,
+          "billing inquiry": 1600,
+          "cancellation request": 1636
+        },
+        "groups": 16,
+        "largest_group": 5628,
+        "folds": [
+          {
+            "test": 164,
+            "groups": 1,
+            "macro_f1": 0.08022408963585434
+          },
+          {
+            "test": 6172,
+            "groups": 4,
+            "macro_f1": 0.18193105612741461
+          },
+          {
+            "test": 679,
+            "groups": 4,
+            "macro_f1": 0.1619407464758097
+          },
+          {
+            "test": 685,
+            "groups": 4,
+            "macro_f1": 0.20000997793867065
+          },
+          {
+            "test": 528,
+            "groups": 3,
+            "macro_f1": 0.15756224067676947
+          }
+        ],
+        "accuracy": 0.19385026737967914,
+        "majority_accuracy": 0.1922702965483714,
+        "macro_f1": 0.18491177442526954,
+        "shuffled_macro_f1": 0.19826460153303413,
+        "recall": {
+          "billing inquiry": 0.269375,
+          "cancellation request": 0.10024449877750612,
+          "product inquiry": 0.2858036272670419,
+          "refund request": 0.22502937720329025,
+          "technical issue": 0.09461856889414548
+        }
+      },
+      "priority": {
+        "conflicts": 78,
+        "n": 8238,
+        "classes": {
+          "high": 4115,
+          "low": 1995,
+          "medium": 2128
+        },
+        "groups": 16,
+        "largest_group": 5638,
+        "folds": [
+          {
+            "test": 164,
+            "groups": 1,
+            "macro_f1": 0.24328746555461248
+          },
+          {
+            "test": 6150,
+            "groups": 4,
+            "macro_f1": 0.27793542628069295
+          },
+          {
+            "test": 514,
+            "groups": 3,
+            "macro_f1": 0.31849250405951435
+          },
+          {
+            "test": 735,
+            "groups": 4,
+            "macro_f1": 0.2772391306449982
+          },
+          {
+            "test": 675,
+            "groups": 4,
+            "macro_f1": 0.3321090321996461
+          }
+        ],
+        "accuracy": 0.310512260257344,
+        "majority_accuracy": 0.49951444525370237,
+        "macro_f1": 0.3005422911253322,
+        "shuffled_macro_f1": 0.3087416126313432,
+        "recall": {
+          "high": 0.2668286755771567,
+          "low": 0.5047619047619047,
+          "medium": 0.21287593984962405
+        }
+      }
+    },
+    "impact": {
+      "ref": "albertobircoci/support-ticket-priority-dataset-50k",
+      "version": 1,
+      "license": "CC0: Public Domain",
+      "sha256": "1188b1650f7efd442f5173dd9d8d42d7cc07c9aa61c656937be482f2dbf54b3f",
+      "raw": 50000,
+      "excluded": {
+        "conflicting_ids": 0
+      },
+      "n": 50000,
+      "classes": {
+        "low": 25000,
+        "medium": 17500,
+        "high": 7500
+      },
+      "groups": 25,
+      "largest_group": 2867,
+      "folds": [
+        {
+          "test": 10049,
+          "groups": 5,
+          "macro_f1": 0.8847809743422257
+        },
+        {
+          "test": 9826,
+          "groups": 5,
+          "macro_f1": 0.8826712945062222
+        },
+        {
+          "test": 10046,
+          "groups": 5,
+          "macro_f1": 0.8363830918459176
+        },
+        {
+          "test": 10058,
+          "groups": 5,
+          "macro_f1": 0.8387519717658781
+        },
+        {
+          "test": 10021,
+          "groups": 5,
+          "macro_f1": 0.8201598798711682
+        }
+      ],
+      "accuracy": 0.87164,
+      "majority_accuracy": 0.5,
+      "macro_f1": 0.8532390829999573,
+      "shuffled_macro_f1": 0.3593055936313862,
+      "recall": {
+        "high": 0.8746666666666667,
+        "low": 0.91608,
+        "medium": 0.8068571428571428
+      }
+    }
+  },
+  "frozen": {
+    "groups": 934,
+    "excluded": [
+      "test_0307",
+      "test_0368",
+      "test_0428",
+      "test_0793",
+      "test_0958"
+    ],
+    "original": {
+      "total": 200,
+      "correct": 181,
+      "above_threshold": 179,
+      "correct_above_threshold": 169,
+      "metrics": {
+        "Account Access & Security": {
+          "precision": 0.7708333333333334,
+          "recall": 0.925,
+          "f1-score": 0.8409090909090909,
+          "support": 40
+        },
+        "Billing & Payments": {
+          "precision": 0.95,
+          "recall": 0.9743589743589743,
+          "f1-score": 0.9620253164556962,
+          "support": 39
+        },
+        "Feature Request": {
+          "precision": 0.9210526315789473,
+          "recall": 0.9722222222222222,
+          "f1-score": 0.9459459459459459,
+          "support": 36
+        },
+        "General Inquiry": {
+          "precision": 1,
+          "recall": 0.9148936170212766,
+          "f1-score": 0.9555555555555556,
+          "support": 47
+        },
+        "Technical Support": {
+          "precision": 0.9032258064516129,
+          "recall": 0.7368421052631579,
+          "f1-score": 0.8115942028985508,
+          "support": 38
+        },
+        "accuracy": 0.905,
+        "macro avg": {
+          "precision": 0.9090223542727787,
+          "recall": 0.9046633837731262,
+          "f1-score": 0.903206022352968,
+          "support": 200
+        },
+        "weighted avg": {
+          "precision": 0.9118190435766835,
+          "recall": 0.905,
+          "f1-score": 0.9048054792672295,
+          "support": 200
+        }
+      }
+    },
+    "filtered": {
+      "total": 195,
+      "correct": 177,
+      "above_threshold": 174,
+      "correct_above_threshold": 165,
+      "metrics": {
+        "Account Access & Security": {
+          "precision": 0.782608695652174,
+          "recall": 0.9230769230769231,
+          "f1-score": 0.8470588235294118,
+          "support": 39
+        },
+        "Billing & Payments": {
+          "precision": 0.9473684210526315,
+          "recall": 0.972972972972973,
+          "f1-score": 0.96,
+          "support": 37
+        },
+        "Feature Request": {
+          "precision": 0.918918918918919,
+          "recall": 0.9714285714285714,
+          "f1-score": 0.9444444444444444,
+          "support": 35
+        },
+        "General Inquiry": {
+          "precision": 1,
+          "recall": 0.9347826086956522,
+          "f1-score": 0.9662921348314607,
+          "support": 46
+        },
+        "Technical Support": {
+          "precision": 0.9032258064516129,
+          "recall": 0.7368421052631579,
+          "f1-score": 0.8115942028985508,
+          "support": 38
+        },
+        "accuracy": 0.9076923076923077,
+        "macro avg": {
+          "precision": 0.9104243684150675,
+          "recall": 0.9078206362874555,
+          "f1-score": 0.9058779211407735,
+          "support": 195
+        },
+        "weighted avg": {
+          "precision": 0.9131236590600287,
+          "recall": 0.9076923076923077,
+          "f1-score": 0.9071839363363833,
+          "support": 195
+        }
+      }
+    }
+  }
+}

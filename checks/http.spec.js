@@ -23,6 +23,7 @@ test('authenticated notifications and customer isolation',async()=>{
   const socket=io('http://127.0.0.1:'+server.address().port,{auth:{token:one},transports:['websocket']});
   try{
     await new Promise((ok,fail)=>{socket.once('connect',ok);socket.once('connect_error',fail)});
+    await request(server).post('/api/priority/estimate').auth(one,{type:'bearer'}).send({}).expect(403);
     const received=new Promise(ok=>socket.once('change',ok));
     const submitted=await request(server).post('/api/tickets').auth(one,{type:'bearer'}).send({title:'Test',description:'Private issue'}).expect(202);
     await received;

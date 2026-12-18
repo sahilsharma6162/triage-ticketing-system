@@ -497,6 +497,76 @@
           }
         }
       }
+    },
+    "/api/priority/estimate": {
+      "post": {
+        "summary": "Estimate priority from incident measurements without modifying tickets",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "customers_affected",
+                  "downtime_min",
+                  "error_rate_pct",
+                  "payment_impact_flag",
+                  "security_incident_flag",
+                  "data_loss_flag"
+                ],
+                "properties": {
+                  "customers_affected": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "downtime_min": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "error_rate_pct": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "payment_impact_flag": {
+                    "type": "integer",
+                    "enum": [
+                      0,
+                      1
+                    ]
+                  },
+                  "security_incident_flag": {
+                    "type": "integer",
+                    "enum": [
+                      0,
+                      1
+                    ]
+                  },
+                  "data_loss_flag": {
+                    "type": "integer",
+                    "enum": [
+                      0,
+                      1
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Advisory estimate or manual review"
+          },
+          "400": {
+            "description": "Invalid measurements"
+          },
+          "403": {
+            "description": "Staff only"
+          }
+        }
+      }
     }
   },
   "security": [

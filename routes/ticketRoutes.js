@@ -14,6 +14,10 @@ router.patch('/tickets/:id', async (req,res) => {
   res.status(result.status).json(result);
 });
 router.use((req,res,next) => req.user.role === 'customer' ? res.sendStatus(403) : next());
+router.post('/priority/estimate',(req,res)=>{
+  const {status,...result}=require('../services/impact').estimate(req.body);
+  res.status(status).json(result);
+});
 router.post('/tickets/:id/review',async(req,res)=>{
   const result=await require('../services/review').review(db,req.user,Number(req.params.id),req.body);
   res.status(result.status).json(result);

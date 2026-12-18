@@ -4,6 +4,8 @@ Relay is a support desk for customer requests. It accepts a ticket before classi
 
 ## Benchmark results
 
+[Generalization report](benchmarks/generalization.md) · The staff desk includes an optional incident priority estimator. Enter all six known measurements under **Estimate incident priority**. No ticket or deadline is changed automatically.
+
 See the [evaluation record](benchmarks/README.md) for class-level results, dataset fingerprint and test limitations.
 
 | Experiment | Result | Evidence |
