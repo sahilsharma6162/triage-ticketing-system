@@ -35,3 +35,5 @@ Owner approved release tag on the feature release commit after the historical ta
 HTTP suite passed 6/6 in job 155259864476. Release commit ea60a39. Added read-only full-history, Node, Python and CloudFormation CI checks. See .github/workflows/audit.yml for exact commands. No AWS access or live deployment.
 
 GitHub lists the distilbert-v1 release with the 247037151-byte ZIP. Switched inference and grouped checks to the digest-verified release. Run `sh scripts/fetch-model.sh`, then the offline replay from MODEL_CARD.md. Added paired and blind scoring tests. The hybrid check uses the commands in .github/workflows/kaggle.yml. No training triggered.
+
+Release redownload and SHA passed in 50331679709. Security 50331740594 passed Gitleaks, web audit and cfn-lint. Root had 3 findings, auth 2, checks 18 including transitive dependents. pip-audit failed resolving the CPU build on PyPI. Normalize only the torch local build suffix for advisory lookup. Test patched dependency overrides and generate lockfiles in a free runner with scripts disabled and a clean-audit gate. Earlier CI 50331445043 passed all four jobs.

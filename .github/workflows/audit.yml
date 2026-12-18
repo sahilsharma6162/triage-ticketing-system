@@ -45,7 +45,7 @@ jobs:
           python -m venv /tmp/runtime
           /tmp/runtime/bin/pip install torch --index-url https://download.pytorch.org/whl/cpu
           /tmp/runtime/bin/pip install -r ml/requirements.txt
-          /tmp/runtime/bin/pip freeze > /tmp/runtime.txt
+          /tmp/runtime/bin/pip freeze | sed '/^torch==/s/+cpu$//' > /tmp/runtime.txt
           pip-audit --no-deps --disable-pip -r /tmp/runtime.txt --strict
   template:
     runs-on: ubuntu-latest
