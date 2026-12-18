@@ -91,3 +91,14 @@ if __name__=='__main__':
     for key,value in result.items():
         print('study',key,json.dumps(value))
     Path('audit.json').write_text(json.dumps(result,indent=2))
+
+    # Fit the advisory estimator only after all out-of-fold predictions have been scored.
+    xt=features(np.array(x))
+    scaler=StandardScaler().fit(xt)
+    model=LogisticRegression(C=1,max_iter=600,class_weight='balanced').fit(scaler.transform(xt),y)
+    checks=[[0,0,0,0,0,0],[17,3,12,0,0,0],[400,23,60,1,0,0],[1,0,0,0,1,1],[50,5,15,0,0,0]]
+    exported=dict(labels=model.classes_.tolist(),coef=(model.coef_/scaler.scale_).tolist(),
+        intercept=(model.intercept_-model.coef_@(scaler.mean_/scaler.scale_)).tolist(),
+        cases=[dict(values=v,logits=p.tolist()) for v,p in zip(checks,model.decision_function(scaler.transform(features(np.array(checks))))])
+    for k,v in exported.items():
+        print('advisory',k,json.dumps(v))
