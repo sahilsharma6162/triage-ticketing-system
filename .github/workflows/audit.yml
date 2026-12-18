@@ -1,0 +1,58 @@
+name: Security and template checks
+on:
+  push:
+    branches: [feature/placement-triage]
+    paths: ['.github/workflows/audit.yml', '**/package*.json', '**/requirements*.txt', 'deploy/aws/**']
+permissions:
+  contents: read
+jobs:
+  history:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: docker run --rm -v "$PWD:/repo:ro" -w /repo ghcr.io/gitleaks/gitleaks:v8.24.3 git --redact --log-opts=--all .
+  node:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: ['.', auth, web, checks]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - working-directory: ${{ matrix.dir }}
+        run: |
+          if [ ! -f package-lock.json ]; then npm install --package-lock-only --ignore-scripts --no-audit; fi
+          npm audit
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install pip-audit
+          python -m venv /tmp/runtime
+          /tmp/runtime/bin/pip install torch --index-url https://download.pytorch.org/whl/cpu
+          /tmp/runtime/bin/pip install -r ml/requirements.txt
+          /tmp/runtime/bin/pip freeze > /tmp/runtime.txt
+          pip-audit --no-deps --disable-pip -r /tmp/runtime.txt --strict
+  template:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          ruby scripts/check-stack.rb
+          pipx run --spec cfn-lint cfn-lint deploy/aws/stack.yaml

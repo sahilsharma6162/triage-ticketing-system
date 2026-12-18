@@ -31,3 +31,5 @@ Ran `npm run baseline` (TF-IDF 176/200 on fold zero, 877/1024 across five folds)
 Security CI 50331171268 failed a CSP assertion on an unbuilt dashboard. Express returned its 404 default policy. Test the health route in the API job and assert the actual root document policy in the built Playwright job. Ran `node --check checks/browser.cjs` and `node --check checks/http.spec.js`. Recheck both jobs.
 
 Owner approved release tag on the feature release commit after the historical tag denial. Training provenance remains fixed. Publish and verify the exact ZIP on GitHub using preserve.yml. Owner also approved temporary audit tools and clean inference on free runners.
+
+HTTP suite passed 6/6 in job 155259864476. Release commit ea60a39. Added read-only full-history, Node, Python and CloudFormation CI checks. See .github/workflows/audit.yml for exact commands. No AWS access or live deployment.
