@@ -74,7 +74,7 @@ test('browser policy, malformed input and customer permissions',async()=>{
   await request(server).options('/api/tickets').set('Origin','https://outside.invalid').expect(403);
   await request(server).options('/api/tickets').set('Origin','http://localhost:3000')
     .expect('Access-Control-Allow-Origin','http://localhost:3000').expect(204);
-  await request(server).get('/').expect('Content-Security-Policy',/frame-ancestors 'none'/);
+  await request(server).get('/health').expect(200).expect('Content-Security-Policy',/frame-ancestors 'none'/);
   await request(server).post('/api/auth/login').send({email:'a\0@b.org',password:randomUUID()}).expect(400);
   await request(server).post('/api/tickets').send({title:'a'.repeat(140000)}).expect(413);
   const token=await login();

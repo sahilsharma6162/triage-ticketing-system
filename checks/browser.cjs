@@ -3,7 +3,9 @@ const { execFileSync } = require('node:child_process');
 const { randomUUID } = require('node:crypto');
 const base='http://127.0.0.1:3000';
 async function register(page,email){
-  await page.goto(base);
+  const response=await page.goto(base);
+  if(!response.ok() || !response.headers()['content-security-policy']?.includes("frame-ancestors 'none'"))
+    throw Error('Dashboard security policy missing');
   await page.getByText('Create a customer account').click();
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(randomUUID());
