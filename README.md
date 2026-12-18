@@ -6,6 +6,32 @@ A core highlight is the **Evaluation Harness**, allowing system developers to an
 
 ---
 
+## Backend reliability and offline evaluation
+
+Run `npm ci`, `npm test` and `npm run baseline` with Node 22+. The tests use in-memory PostgreSQL (PGlite) and disable Gemini. The CI workflow also targets a disposable PostgreSQL 16 instance and exercises HTTP requests. Only run the HTTP smoke script on an empty, disposable database.
+
+| Offline method | Correct / 1,024 | Accuracy | Macro F1 |
+| --- | ---: | ---: | ---: |
+| Keyword rules | 518 | 50.59% | 47.51% |
+| TF-IDF nearest centroid | 877 | 85.64% | 85.63% |
+
+The fixture includes generated examples. Record test_1008 lacks a description and is excluded from both offline methods. Five folds are assigned by hashing normalized titles, keeping identical titles together. Each fold uses vocabulary and centroids learned only from the other four. Similar templates may still overlap. This experiment measures category predictions only. The centroid model is offline and the live API uses Gemini or rules. No production accuracy or latency is implied.
+
+### Bulk imports and reports
+
+For an existing tickets database, apply only `psql -d ticket_triage -v ON_ERROR_STOP=1 -f db/migrations/001_imports.sql`. For a new empty database, first initialize with `db/schema.sql`. **The original schema script drops the tickets table. Never run it against stored data.**
+
+```sh
+curl -i http://127.0.0.1:3000/api/tickets/bulk \
+  -H 'Content-Type: application/json' -H 'Idempotency-Key: demo-001' \
+  -d '{"tickets":[{"title":"Refund","description":"Please refund my last invoice."}]}'
+curl http://127.0.0.1:3000/api/reports/triage
+```
+
+Use 1–25 tickets per request within the 100 KB JSON limit. The key and all rows commit in a single SQL statement. The first request returns 201. Replaying the same ordered, trimmed titles and descriptions returns 200. Different content under the same key returns 409. Concurrent callers can duplicate model calls but only one batch persists. Keys are global and retained indefinitely. Classification runs in groups of four per request. Gemini errors force manual review. Without a configured API key, the rules demo can auto-route and should only be used with test data.
+
+The server defaults to loopback. Before public deployment add authentication, tenant-scoped access, rate limits, provider timeouts and retention controls. Use a separate database for evaluation writes because reports include all tickets.
+
 ## Architecture Overview
 
 ```mermaid
@@ -55,7 +81,7 @@ Ensure PostgreSQL is active. Create the target database and execute the schema:
 createdb ticket_triage
 
 # Load Schema
-psql -d ticket_triage -f db/schema.sql
+psql -d ticket_triage -v ON_ERROR_STOP=1 -f db/schema.sql -f db/migrations/001_imports.sql
 ```
 
 ### 3. Environment Setup
@@ -155,11 +181,11 @@ npm start
 ## Evaluation Harness Guide
 ---
 
-## Evaluation Results
+## Historical Gemini results on the previous 275-ticket fixture
 
 [#evaluation-results](#evaluation-results)
 
-Latest evaluation run against a labeled gold-standard set of 275 support tickets spanning 5 categories, using `gemini-3.6-flash`:
+Previously recorded run against a labeled gold-standard set of 275 support tickets spanning 5 categories, using `gemini-3.6-flash`:
 
 | Metric | Value |
 |---|---|
@@ -180,7 +206,7 @@ Latest evaluation run against a labeled gold-standard set of 275 support tickets
 
 **Note:** General Inquiry shows perfect precision but lower recall — the classifier tends to route ambiguous tickets into more specific-sounding categories (e.g., Billing, Feature Request) rather than the catch-all bucket. Future work includes refining the prompt to better distinguish general/ambiguous tickets from specific-category tickets.
 
-Reproduce this run yourself:
+The current dataset is larger. Running the command below starts a new evaluation and may incur Gemini charges.
 The evaluation tool benchmarks classifications against `data/test-tickets.json`. Use it to optimize system configurations.
 
 ### Run Standard Metrics Pipeline

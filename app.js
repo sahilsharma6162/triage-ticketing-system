@@ -8,7 +8,7 @@ app.use(express.json());
 
 // Log requests
 app.use((req, res, next) => {
-  console.log(`[HTTP] ${req.method} ${req.url}`);
+  console.log(`[HTTP] ${req.method} ${req.path}`);
   next();
 });
 
@@ -22,9 +22,9 @@ app.use('/api', ticketRoutes);
 
 // Global Error Handler
 app.use((err, req, res, next) => {
-  console.error('[App Error Output]:', err);
+  console.error("Request failed", err.name);
   res.status(err.status || 500).json({
-    error: err.message || 'An unexpected backend internal error occurred.'
+    error: "Request failed"
   });
 });
 

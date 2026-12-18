@@ -1,0 +1,30 @@
+name: Backend checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: test_only
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DB_USER: postgres
+      DB_PASSWORD: test_only
+      DB_NAME: postgres
+      PGPASSWORD: test_only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - run: npm run baseline
+      - run: psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -f db/schema.sql -f db/migrations/001_imports.sql
+      - run: node scripts/http-smoke.js

@@ -48,25 +48,36 @@ async function main() {
   const existingPath = path.join(__dirname, '../data/test-tickets.json');
   const existing = JSON.parse(fs.readFileSync(existingPath, 'utf8'));
 
+  const BATCH_SIZE = 40;
+  const numBatches = Math.ceil(PER_CATEGORY / BATCH_SIZE);
+
   let nextId = existing.length + 1;
   const generated = [...existing];
 
   for (const category of CATEGORIES) {
-    console.log(`[*] Generating ${PER_CATEGORY} tickets for "${category}"...`);
-    const tickets = await generateForCategory(category, PER_CATEGORY);
+    console.log(`[*] Generating ${PER_CATEGORY} tickets for "${category}" in ${numBatches} batches of ~${BATCH_SIZE}...`);
 
-    for (const t of tickets) {
-      generated.push({
-        id: `test_${String(nextId).padStart(3, '0')}`,
-        title: t.title,
-        description: t.description,
-        expectedCategory: category
-      });
-      nextId++;
+    for (let b = 0; b < numBatches; b++) {
+      const remaining = PER_CATEGORY - (b * BATCH_SIZE);
+      const thisBatchSize = Math.min(BATCH_SIZE, remaining);
+      if (thisBatchSize <= 0) break;
+
+      console.log(`    [*] Batch ${b + 1}/${numBatches} (${thisBatchSize} tickets)...`);
+      const tickets = await generateForCategory(category, thisBatchSize);
+
+      for (const t of tickets) {
+        generated.push({
+          id: `test_${String(nextId).padStart(4, '0')}`,
+          title: t.title,
+          description: t.description,
+          expectedCategory: category
+        });
+        nextId++;
+      }
+
+      console.log(`        [OK] Got ${tickets.length}. Total so far: ${generated.length}`);
+      await new Promise(resolve => setTimeout(resolve, 2000));
     }
-
-    console.log(`    [OK] Got ${tickets.length} tickets. Total so far: ${generated.length}`);
-    await new Promise(resolve => setTimeout(resolve, 1000));
   }
 
   fs.writeFileSync(existingPath, JSON.stringify(generated, null, 2));
@@ -77,4 +88,3 @@ main().catch(err => {
   console.error('[!] Fatal error:', err);
   process.exit(1);
 });
-

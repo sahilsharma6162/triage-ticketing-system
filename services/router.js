@@ -16,7 +16,7 @@ function routeTicket(classification, options = {}) {
 
   const { category, confidence } = classification;
 
-  if (confidence >= threshold) {
+  if (classification.provider !== 'fallback-rules-api-error' && Number.isFinite(confidence) && confidence <= 1 && confidence >= 0 && confidence >= threshold) {
     return {
       routingDecision: 'auto_routed',
       routedTo: category

@@ -4,7 +4,7 @@ const db = require('./config/db');
 
 const PORT = parseInt(process.env.PORT || '3000', 10);
 
-const server = app.listen(PORT, '0.0.0.0', () => {
+const server = app.listen(PORT, process.env.HOST || '127.0.0.1', () => {
   console.log(`[+] Smart Ticket Triage System Running at: http://localhost:${PORT}`);
 });
 

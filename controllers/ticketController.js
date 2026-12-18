@@ -8,17 +8,16 @@ const { routeTicket } = require('../services/router');
  */
 async function createTicket(req, res, next) {
   try {
-    const { title, description } = req.body;
+    const { title, description } = req.body || {};
 
-    if (!title || typeof title !== 'string' || title.trim() === '') {
+    if (title?.length > 255 || !title || typeof title !== 'string' || title.trim() === '') {
       return res.status(400).json({ error: 'Field "title" is required and must be a non-empty string.' });
     }
-    if (!description || typeof description !== 'string' || description.trim() === '') {
+    if (description?.length > 4000 || !description || typeof description !== 'string' || description.trim() === '') {
       return res.status(400).json({ error: 'Field "description" is required and must be a non-empty string.' });
     }
 
     // 1. Run classifier
-    console.log(`[*] Classifying incoming ticket: "${title.substring(0, 40)}${title.length > 40 ? '...' : ''}"`);
     const classification = await classifyTicket(title, description);
 
     // 2. Perform Routing Decision

@@ -15,14 +15,6 @@ const pool = new Pool({
   database: dbName,
 });
 
-// Verify connectivity on import
-pool.query('SELECT NOW()', (err, res) => {
-  if (err) {
-    console.error('[-] PostgreSQL Connection Error:', err.message);
-  } else {
-    console.log(`[+] PostgreSQL Connected Successfully to "${dbName}" at ${dbHost}:${dbPort}`);
-  }
-});
 
 module.exports = {
   query: (text, params) => pool.query(text, params),
