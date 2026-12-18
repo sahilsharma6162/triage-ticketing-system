@@ -4,11 +4,14 @@ Relay is a support desk for customer requests. It accepts a ticket before classi
 
 ## Benchmark results
 
+See the [evaluation record](benchmarks/README.md) for class-level results, dataset fingerprint and test limitations.
+
 | Experiment | Result | Evidence |
 |---|---|---|
 | DistilBERT, five categories | 181/200 correct · 90.32% macro F1 | [Training run](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50312667478) |
 | TF-IDF nearest centroid on the same holdout | 176/200 correct · 87.72% macro F1 | npm run baseline |
 | Submission latency with 10 virtual users | 100/100 accepted · 64.03 ms p95 | [k6 run](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50313240275/job/155196617263) |
+| Burst with 100 virtual users | 100/100 accepted · 147.14 ms submission p95 | [Combined run](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50314808930/job/155202011664) |
 | Duplicate protection | 41 batches replayed without extra rows in PGlite | npm test |
 
 The 10-second load test ran against Docker Compose on a GitHub runner, using the offline rules path. It timed HTTP acceptance, excluding background inference. The model experiment uses 824 training and 200 held-out examples from a fixture containing generated text. The dataset has 1,025 records. One lacks a description and is excluded. Titles are trimmed, lowercased and hashed into five groups. Group zero is the holdout. Similar templates can appear in both sets. These results do not estimate production accuracy or sustained capacity.

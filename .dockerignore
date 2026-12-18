@@ -8,3 +8,5 @@
 models/
 .venv/
 web/dist/
+
+private-feedback/
