@@ -39,3 +39,9 @@ GitHub lists the distilbert-v1 release with the 247037151-byte ZIP. Switched inf
 Release redownload and SHA passed in 50331679709. Security 50331740594 passed Gitleaks, web audit and cfn-lint. Root had 3 findings, auth 2, checks 18 including transitive dependents. pip-audit failed resolving the CPU build on PyPI. Normalize only the torch local build suffix for advisory lookup. Test patched dependency overrides and generate lockfiles in a free runner with scripts disabled and a clean-audit gate. Earlier CI 50331445043 passed all four jobs.
 
 Lock refresh 50332133256 passed and committed 058f196. Verified local lock blobs. Adopt npm ci for auth, dashboard and checks. Python audit 50332133175 flagged Transformers 4.57.6. Upgrade runtime to 5.10 or newer within v5, repeat the strict audit and model checks without changing thresholds. Re-run k6 on the locked build.
+
+## Phase 1 complete
+
+Release distilbert-v1 verified independently on disk, in publication CI and in clean replay 50331875501 (200 holdout, accuracy 0.905 and macro F1 0.903206022352968). Also 16/16 authored integration suggestions matched, split 8 direct and 8 deferred. Confirm the GitHub Release digest by hand against MODEL_CARD.md. Feature release tag and original training commit are distinct. Future training outputs stay candidates until separately approved for publication.
+
+Paired inference 50331875441 measured 159/168 for both automatic classifiers, 177/195 for DistilBERT alone and 174/195 including Qwen suggestions. Human accuracy remains unknown. Repeat grouped Kaggle and frozen checks using the release. Emit deferred fixture IDs to enable an offline independent review without exposing labels to reviewers.

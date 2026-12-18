@@ -18,3 +18,9 @@ From the repository root with the original CPU dependencies installed, verify a 
 python3 ml/audit.py
 HF_HUB_OFFLINE=1 OMP_NUM_THREADS=2 python3 ml/replay.py models/distilbert-five-labels.zip
 ```
+
+## Published copy
+
+[Release distilbert-v1](https://github.com/sahilsharma6162/triage-ticketing-system/releases/tag/distilbert-v1) points to feature release commit ea60a396886aada611195b40a7ab856ae6b685e5. Training took place on the earlier commit above. [Preservation CI](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50331679709) downloaded the published ZIP again and verified its SHA-256. Use `sh scripts/fetch-model.sh` from a clean checkout to retrieve and verify the files. Keep this tag fixed. Later candidates need separate evaluation, explicit publication approval and a new version.
+
+[Clean release replay](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50331875501/job/155261375418) ran `HF_HUB_OFFLINE=1 OMP_NUM_THREADS=2 python ml/replay.py models/distilbert-five-labels.zip` in a fresh Linux checkout. The 200-ticket result was 0.905 accuracy and 0.903206022352968 macro F1. This replay preceded the Transformers major version upgrade.

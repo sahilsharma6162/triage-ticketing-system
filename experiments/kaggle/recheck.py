@@ -36,3 +36,10 @@ result=dict(groups=len(set(groups)),excluded=[r['id'] for r,g in test if g in tr
             original=report(range(len(test))),filtered=report([i for i,(r,g) in enumerate(test) if g not in trained]))
 print('frozen',json.dumps(result))
 Path('frozen.json').write_text(json.dumps(result,indent=2))
+
+from policy import review_hint
+deferred=[]
+for (row,group),(label,confidence) in zip(test,predictions):
+    if group not in trained and (confidence < .9 or review_hint(row['title']+' '+row['description'])):
+        deferred.append(row['id'])
+print('deferred_fixture_ids',json.dumps(deferred))
