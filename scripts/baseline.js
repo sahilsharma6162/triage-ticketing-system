@@ -19,10 +19,12 @@ async function run() {
   const predictions = [];
   for (let i = 0; i < 5; i++) {
     const predict = train(tickets.filter(t => fold(t) !== i));
+    const before = predictions.length;
     for (const t of tickets.filter(t => fold(t) === i)) {
       const result = predict(t);
       predictions.push({ ...result, expected: t.expectedCategory, correct: result.category === t.expectedCategory });
     }
+    if (i === 0) { console.log("TF-IDF on DistilBERT holdout"); summarize(predictions.slice(before)); }
   }
   console.log('TF-IDF nearest centroid, five-fold out-of-sample predictions');
   summarize(predictions);

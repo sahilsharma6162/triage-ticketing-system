@@ -14,6 +14,18 @@ router.patch('/tickets/:id', async (req,res) => {
   res.status(result.status).json(result);
 });
 router.use((req,res,next) => req.user.role === 'customer' ? res.sendStatus(403) : next());
+router.post('/tickets/:id/review',async(req,res)=>{
+  const result=await require('../services/review').review(db,req.user,Number(req.params.id),req.body);
+  res.status(result.status).json(result);
+});
+router.get('/tickets/:id/history',async(req,res)=>{
+  const id=Number(req.params.id);
+  if(!Number.isSafeInteger(id)||id<1||id>2147483647)return res.sendStatus(400);
+  const events=await db.query(`SELECT version,actor,status,urgency,agent_id,occurred_at,NULL::text AS correction
+      FROM ticket_events WHERE ticket_id=$1 UNION ALL
+      SELECT version,reviewer,NULL,urgency,NULL,recorded_at,corrected_category FROM reviews WHERE ticket_id=$1 ORDER BY version`,[id]);
+  res.json(events.rows);
+});
 router.get('/queue', async (req,res) => {
   const { rows } = await db.query('SELECT *,due_at<now() AS overdue FROM open_queue ORDER BY due_at,id LIMIT 100');
   res.json(rows);

@@ -54,6 +54,7 @@ function start(predictor=predict) {
     await redis().del('reports:v1').catch(()=>{});
   },{connection,concurrency:4});
   for (const part of [queue,worker]) part.on('error',e=>console.error('Queue connection:',e.name));
+  const sla = setInterval(()=>require('../services/review').escalate(db).catch(e=>console.error('SLA:',e.name)),60000);
   let active;
   async function dispatch() {
     const {rows} = await db.query("SELECT id FROM tickets WHERE routing_decision='pending' ORDER BY id LIMIT 100");
@@ -64,7 +65,7 @@ function start(predictor=predict) {
   const timer = setInterval(()=>{
     if (!active) active=dispatch().catch(e=>console.error('Dispatcher:',e.name)).finally(()=>{active=null});
   },500);
-  return async ()=>{clearInterval(timer);await active;await worker.close();await queue.close();cache?.disconnect();};
+  return async ()=>{clearInterval(timer);clearInterval(sla);await active;await worker.close();await queue.close();cache?.disconnect();};
 }
 module.exports={start,cachedReport,closeCache:()=>cache?.disconnect()};
 if (require.main===module) {

@@ -11,6 +11,7 @@ services:
       - ./db/migrations/002_workflow.sql:/docker-entrypoint-initdb.d/002.sql:ro
       - ./db/migrations/003_jobs.sql:/docker-entrypoint-initdb.d/003.sql:ro
       - ./db/migrations/004_live.sql:/docker-entrypoint-initdb.d/004.sql:ro
+      - ./db/migrations/005_reviews.sql:/docker-entrypoint-initdb.d/005.sql:ro
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "ticket_triage"]
       interval: 3s

@@ -1,0 +1,50 @@
+name: Verify trained model
+on:
+  push:
+    branches: [feature/placement-triage]
+    paths: ['.github/workflows/inference.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: distilbert-five-labels
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 50312667478
+          path: models
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install -r ml/requirements.txt
+      - name: Verify model through FastAPI
+        run: |
+          MODEL_DIR="$PWD/models" PYTHONPATH=ml python - <<'PY'
+          from api import app
+          from fastapi.testclient import TestClient
+          client=TestClient(app)
+          assert client.get('/health').json()['distilbert']
+          import os
+          os.environ['AUTO_THRESHOLD']='0'
+          data=client.post('/predict',json={'title':'Invoice','description':'I was charged twice. Refund my payment.'}).json()
+          print(data)
+          assert data['provider']=='distilbert' and data['category']=='Billing & Payments'
+          PY
+      - name: Verify real Qwen inference
+        run: |
+          docker run -d --name ollama -p 127.0.0.1:11434:11434 ollama/ollama
+          curl -fsS --retry 10 --retry-connrefused http://localhost:11434/
+          docker exec ollama ollama pull qwen3:4b
+          curl -fsS --max-time 120 http://localhost:11434/api/generate -d '{"model":"qwen3:4b","keep_alive":"5m"}'
+          OLLAMA_URL=http://127.0.0.1:11434 PYTHONPATH=ml python - <<'PY'
+          from api import app
+          from fastapi.testclient import TestClient
+          data=TestClient(app).post('/predict',json={'title':'Invoice','description':'Double payment'}).json()
+          print(data)
+          assert data['provider']=='qwen-review' and data['confidence']==0
+          PY

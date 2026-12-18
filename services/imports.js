@@ -52,6 +52,9 @@ async function report(db) {
   const { rows } = await db.query(`
     SELECT category, count(*)::int AS total,
       count(*) FILTER (WHERE routing_decision='manual_review')::int AS manual_review,
+      count(*) FILTER (WHERE routing_decision='human_reviewed')::int AS human_reviewed,
+      count(*) FILTER (WHERE routing_decision='pending')::int AS pending,
+      avg(extract(epoch FROM resolved_at-created_at))::float8 AS mean_resolution_seconds,
       count(*) FILTER (WHERE routing_decision='auto_routed')::int AS auto_routed
     FROM tickets GROUP BY category ORDER BY total DESC, category`);
   return { total: rows.reduce((sum, row) => sum + row.total, 0), categories: rows };

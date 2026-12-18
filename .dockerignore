@@ -4,3 +4,7 @@
 **/.env*
 **/*.pem
 **/__pycache__
+
+models/
+.venv/
+web/dist/

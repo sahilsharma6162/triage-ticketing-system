@@ -6,7 +6,7 @@ import {Layers,ArrowRight,LogOut} from 'lucide-react'
 import './style.css'
 
 type User={id:number,role:string}
-type Ticket={id:number,title:string,description:string,status:string,urgency:string,category:string|null,version:number,agent_id:number|null,routing_decision:string,created_at:string}
+type Ticket={id:number,title:string,description:string,status:string,urgency:string,category:string|null,version:number,agent_id:number|null,routing_decision:string,created_at:string,escalated_at:string|null}
 type Session={accessToken:string,refreshToken:string}
 let session:Session|null=null
 let renewal:Promise<void>|null=null
@@ -68,9 +68,19 @@ function App(){
   <div className="flex gap-2"><input className="flex-1" placeholder="Search latest 100 tickets" aria-label="Search" value={query} onChange={e=>setQuery(e.target.value)}/><select aria-label="Filter" onChange={e=>setFilter(e.target.value)}>{['All','open','in_progress','resolved','closed','Review'].map(x=><option key={x}>{x}</option>)}</select></div>
   {!visible.length&&<p className="panel text-slate-500">No tickets in this view.</p>}
   {visible.map(t=><article key={t.id} className="panel space-y-2 break-words">
-    <div className="flex gap-3 flex-wrap label"><span>#{t.id}</span><span className="text-indigo-700">{t.status.replace('_',' ')}</span><span className={t.urgency==='high'?'text-red-700':''}>{t.urgency}</span><span>{t.routing_decision.replace('_',' ')}</span></div>
+    <div className="flex gap-3 flex-wrap label"><span>#{t.id}</span>{t.escalated_at&&<span className="text-red-700">SLA breached</span>}<span className="text-indigo-700">{t.status.replace('_',' ')}</span><span className={t.urgency==='high'?'text-red-700':''}>{t.urgency}</span><span>{t.routing_decision.replace('_',' ')}</span></div>
     <h2>{t.title}</h2><p className="text-sm text-slate-600">{t.description}</p>
     <p className="text-sm text-slate-500">{t.category||'Awaiting classification'} · {new Date(t.created_at).toLocaleString()}</p>
+    {staff&&['open','in_progress'].includes(t.status)&&t.routing_decision!=='pending'&&
+    <details><summary className="cursor-pointer text-indigo-700 text-sm">Review classification</summary>
+    <form className="flex gap-2 flex-wrap mt-3" key={'review'+t.version} onSubmit={e=>{
+      e.preventDefault();const data=Object.fromEntries(new FormData(e.currentTarget))
+      run(async()=>{await api('tickets/'+t.id+'/review',{...data,version:t.version});await refresh()})
+    }}>
+    <select name="category" aria-label="Correct category" defaultValue={t.category||''} required><option value="">Select category</option>
+    {['Technical Support','Billing & Payments','Account Access & Security','Feature Request','General Inquiry','Shipping & Delivery','Returns & Exchanges','Privacy & Data'].map(x=><option key={x}>{x}</option>)}</select>
+    <select aria-label="Correct urgency" name="urgency" defaultValue={t.urgency}>{['low','medium','high'].map(x=><option key={x}>{x}</option>)}</select>
+    <button disabled={busy} className="primary">Confirm review</button></form></details>}
     {staff&&t.status!=='closed'&&<form className="flex flex-wrap gap-2" key={t.version} onSubmit={e=>{
       e.preventDefault();const fields=Object.fromEntries(new FormData(e.currentTarget))
       run(async()=>{await api('tickets/'+t.id,{...fields,agentId:Number(fields.agentId||user.id),version:t.version},'PATCH');await refresh()})
