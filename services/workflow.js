@@ -19,6 +19,7 @@ async function update(db, actor, id, input) {
       INSERT INTO ticket_events(ticket_id,version,actor,status,urgency,agent_id)
       SELECT id,version,$8,status,urgency,agent_id FROM changed
     ) SELECT * FROM changed`, [status,urgency,agentId,id,version,allowed,actor.role === 'admin',actor.id]);
+  if (rows.length) delete rows[0].submission_hash;
   return rows.length ? { status: 200, ticket: rows[0] } : { status: 409 };
 }
 module.exports = { update };

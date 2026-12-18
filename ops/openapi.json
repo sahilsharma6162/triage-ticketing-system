@@ -146,6 +146,12 @@
           },
           "401": {
             "description": "Unauthorized"
+          },
+          "200": {
+            "description": "Existing ticket on replay"
+          },
+          "409": {
+            "description": "Submission key reused with different content"
           }
         },
         "requestBody": {
@@ -169,7 +175,18 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "description": "Optional per-customer retry key",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._-]{1,128}$"
+            },
+            "in": "header"
+          }
+        ]
       },
       "get": {
         "summary": "Read tickets",

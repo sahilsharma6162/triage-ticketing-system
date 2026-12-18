@@ -16,6 +16,7 @@ async function review(db,actor,id,input) {
       INSERT INTO reviews(ticket_id,version,reviewer,previous_category,corrected_category,urgency)
       SELECT id,version,$4,original,category,urgency FROM changed
     ) SELECT * FROM changed`,[id,version,actor.role==='admin',actor.id,category,urgency]);
+  if (rows.length) delete rows[0].submission_hash;
   return rows.length?{status:200,ticket:rows[0]}:{status:409};
 }
 

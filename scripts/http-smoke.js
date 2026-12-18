@@ -44,6 +44,14 @@ async function run() {
     };
     const good=await submit('Refund');
     const bad=await submit('Fail');
+    const recovering=await submit('Temporary database failure');
+    const query=db.query;
+    let reads=0;
+    db.query=async(sql,args)=>{
+      if(sql.startsWith('SELECT * FROM tickets WHERE id=') && args?.[0]===recovering && ++reads<=3)
+        throw Error('Injected database read failure');
+      return query(sql,args);
+    };
     let attempts=0;
     stop=require('../auth/jobs').start(async t=>{
       if(t.id===bad){attempts++;throw Error('Injected failure');}
@@ -57,7 +65,10 @@ async function run() {
     const status=async id=>(await db.query('SELECT routing_decision FROM tickets WHERE id=$1',[id])).rows[0].routing_decision;
     assert.equal(await status(good),'auto_routed');
     assert.equal(await status(bad),'manual_review');
+    db.query=query;
     assert.equal(attempts,3);
+    assert.equal(await status(recovering),'auto_routed');
+    assert.ok(reads>=4);
   } finally {
     if(stop) await stop();
     require('../auth/jobs').closeCache();

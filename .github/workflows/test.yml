@@ -32,7 +32,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run baseline
-      - run: psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -f db/schema.sql -f db/migrations/001_imports.sql -f db/migrations/002_workflow.sql -f db/migrations/003_jobs.sql -f db/migrations/004_live.sql -f db/migrations/005_reviews.sql
+      - run: psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -f db/schema.sql -f db/migrations/001_imports.sql -f db/migrations/002_workflow.sql -f db/migrations/003_jobs.sql -f db/migrations/004_live.sql -f db/migrations/005_reviews.sql -f db/migrations/006_submission.sql
       - run: node scripts/migrate.js
       - run: JWT_SECRET=$(openssl rand -hex 32) node scripts/http-smoke.js
       - run: cd checks && npm install && JWT_SECRET=$(openssl rand -hex 32) npx jest --runInBand

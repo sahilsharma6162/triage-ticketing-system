@@ -56,7 +56,7 @@ function start(predictor=predict) {
   async function dispatch() {
     const {rows} = await db.query("SELECT id FROM tickets WHERE routing_decision='pending' ORDER BY id LIMIT 100");
     if (rows.length) await queue.addBulk(rows.map(({id})=>({name:'classify',data:{id},opts:{
-      jobId:'ticket-'+id,attempts:3,backoff:{type:'exponential',delay:500},removeOnComplete:true,removeOnFail:500
+      jobId:'ticket-'+id,attempts:3,backoff:{type:'exponential',delay:500},removeOnComplete:true,removeOnFail:true
     }})));
   }
   const timer = setInterval(()=>{

@@ -58,3 +58,15 @@ test('cursor pagination, validation and literal text search',async()=>{
   await get('min_confidence=invalid').expect(400);
   await get('before=-1').expect(400);
 });
+test('concurrent retries create one ticket per customer',async()=>{
+  const one=await login(),two=await login(),key=randomUUID();
+  const send=(token,title='Payment failed')=>request(server).post('/api/tickets')
+    .auth(token,{type:'bearer'}).set('Idempotency-Key',key).send({title,description:'Card declined'});
+  const results=await Promise.all(Array.from({length:5},()=>send(one)));
+  expect(results.map(r=>r.status).sort()).toEqual([200,200,200,200,202]);
+  const ids=new Set(results.map(r=>r.body.ticket.id));
+  expect(ids.size).toBe(1);
+  await send(one,'Another issue').expect(409);
+  const other=await send(two).expect(202);
+  expect(ids.has(other.body.ticket.id)).toBe(false);
+},20000);

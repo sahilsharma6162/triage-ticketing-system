@@ -11,14 +11,14 @@ type Ticket={id:number,title:string,description:string,status:string,urgency:str
 type Session={accessToken:string,refreshToken:string}
 let session:Session|null=null
 let renewal:Promise<void>|null=null
-async function api(path:string,body?:object,method=body?'POST':'GET',retry=true):Promise<any>{
+async function api(path:string,body?:object,method=body?'POST':'GET',retry=true,key?:string):Promise<any>{
   const sent=session
-  const response=await fetch('/api/'+path,{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+session?.accessToken},body:body?JSON.stringify(body):undefined})
+  const response=await fetch('/api/'+path,{method,headers:{...(key?{"Idempotency-Key":key}:{}),'Content-Type':'application/json',Authorization:'Bearer '+session?.accessToken},body:body?JSON.stringify(body):undefined})
   if(response.status===401 && retry && session && !path.startsWith('auth/')){
-    if(sent!==session)return api(path,body,method,false)
+    if(sent!==session)return api(path,body,method,false,key)
     renewal??=api('auth/refresh',{refreshToken:session.refreshToken},'POST',false).then(data=>{session=data}).finally(()=>{renewal=null})
     await renewal
-    return api(path,body,method,false)
+    return api(path,body,method,false,key)
   }
   if(!response.ok) throw Error(response.status===409?'Conflict. Refresh the ticket or check your email address.':response.status===401?'Check credentials or sign in again.':'Request failed ('+response.status+')')
   return response.headers.get('content-type')?.includes('json')?response.json():null
@@ -102,6 +102,7 @@ function App(){
   const [loading,setLoading]=useState(false)
   const [notice,setNotice]=useState('')
   const request=useRef(0)
+  const draft=useRef<{payload:string,key:string}|null>(null)
   const criteria=useRef('')
   const params=new URLSearchParams({limit:'20'})
   if(query.trim())params.set('q',query.trim())
@@ -193,7 +194,12 @@ function App(){
     <Button variant="outline" disabled={next===null||loading} onClick={()=>{if(next!==null)setPages([...pages,next])}}>Older</Button>
   </nav>}</section>
   <aside className="space-y-4 row-start-1 min-w-0 md:row-start-1 md:col-start-2">
-  <form className="panel grid grid-cols-1 gap-3" onSubmit={e=>{e.preventDefault();const form=e.currentTarget;const fields=Object.fromEntries(new FormData(form));run(async()=>{const created=await api('tickets',fields);form.reset();setQuery('');setFilter('All');setPages([]);setNotice('Ticket #'+created.ticket.id+' submitted.');await refresh()})}}>
+  <form className="panel grid grid-cols-1 gap-3" onSubmit={e=>{e.preventDefault();const form=e.currentTarget;const fields=Object.fromEntries(new FormData(form));run(async()=>{
+    const payload=JSON.stringify(fields)
+    if(draft.current?.payload!==payload) draft.current={payload,key:crypto.randomUUID()}
+    const created=await api('tickets',fields,'POST',true,draft.current.key)
+    draft.current=null
+    form.reset();setQuery('');setFilter('All');setPages([]);setNotice('Ticket #'+created.ticket.id+' submitted.');await refresh()})}}>
   <h2>New ticket</h2><input name="title" aria-label="Subject" placeholder="Subject" maxLength={255} required/><textarea name="description" aria-label="Description" placeholder="Describe the issue" rows={4} maxLength={4000} required/>
   <button className="primary flex items-center justify-between" disabled={busy}>Submit ticket<ArrowRight size={16}/></button></form>
   {staff&&<ImpactAdvisor/>}

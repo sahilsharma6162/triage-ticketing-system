@@ -1,3 +1,4 @@
+const {submit} = require('../services/submission');
 const db = require('../config/db');
 
 async function createTicket(req, res) {
@@ -6,10 +7,8 @@ async function createTicket(req, res) {
   if (!valid(title,255) || !valid(description,4000)) {
     return res.status(400).json({error:'Supply a subject (1–255 characters) and description (1–4000 characters).'});
   }
-  const { rows } = await db.query(`
-    INSERT INTO tickets(title,description,customer_id,routing_decision,routed_to)
-    VALUES ($1,$2,$3,'pending','pending') RETURNING *`,[title.trim(),description.trim(),req.user.id]);
-  res.status(202).json({ticket:rows[0]});
+  const result = await submit(db,req.user.id,title.trim(),description.trim(),req.get('Idempotency-Key'));
+  res.status(result.status).json(result.body);
 }
 
 async function getTickets(req, res) {
@@ -34,6 +33,7 @@ async function getTickets(req, res) {
   if (q?.trim()) where.push("strpos(lower(title || ' ' || description),lower("+bind(q.trim())+'))>0');
   const {rows}=await db.query('SELECT * FROM tickets WHERE '+where.join(' AND ')+' ORDER BY id DESC LIMIT '+bind(+limit+1),args);
   const tickets=rows.slice(0,+limit);
+  for (const ticket of tickets) delete ticket.submission_hash;
   res.json({count:tickets.length,tickets,nextBefore:rows.length>+limit?tickets.at(-1).id:null});
 }
 
