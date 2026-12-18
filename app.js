@@ -5,6 +5,7 @@ const app = express();
 
 // Standard parsers
 app.use(express.json());
+require("./auth/ops")(app);
 
 // Log requests
 app.use((req, res, next) => {

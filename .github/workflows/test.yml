@@ -31,6 +31,7 @@ jobs:
       - run: npm run baseline
       - run: psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -f db/schema.sql -f db/migrations/001_imports.sql -f db/migrations/002_workflow.sql -f db/migrations/003_jobs.sql -f db/migrations/004_live.sql
       - run: JWT_SECRET=$(openssl rand -hex 32) node scripts/http-smoke.js
+      - run: cd checks && npm install && JWT_SECRET=$(openssl rand -hex 32) npx jest --runInBand
   ml:
     runs-on: ubuntu-latest
     steps:
@@ -48,3 +49,23 @@ jobs:
         with:
           node-version: 22
       - run: npm install --prefix web && npm run build --prefix web
+  containers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      DB_PASSWORD: ephemeral_ci
+      JWT_SECRET: ephemeral_ci_session_secret_used_only_in_disposable_runner
+      GRAFANA_PASSWORD: ephemeral_ci
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build api && docker compose --profile monitoring up -d --no-build db redis api prometheus grafana
+      - run: docker compose up -d --build worker
+      - run: |
+          curl -fsS --retry 15 --retry-connrefused --retry-delay 2 http://127.0.0.1:3000/ready
+          curl -fsS http://127.0.0.1:3000/ | grep 'Relay'
+          curl -fsS --retry 15 --retry-connrefused --retry-delay 2 http://127.0.0.1:3001/api/health
+          docker run --rm --network host -i grafana/k6:latest run - < ops/load.js
+          sleep 5
+          docker compose exec -T db psql -U postgres -d ticket_triage -Atc "SELECT count(*)>0 AND bool_and(routing_decision!='pending') FROM tickets" | grep -x t
+      - if: failure()
+        run: docker compose logs --tail 30 api worker db

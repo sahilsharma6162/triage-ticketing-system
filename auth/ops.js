@@ -1,0 +1,25 @@
+const prom=require('prom-client');
+const swagger=require('swagger-ui-express');
+const {rateLimit}=require('express-rate-limit');
+const db=require('../config/db');
+const registry=new prom.Registry();
+prom.collectDefaultMetrics({register:registry});
+const duration=new prom.Histogram({name:'relay_http_seconds',help:'Duration by route',labelNames:['route','method','status'],registers:[registry],buckets:[.01,.05,.1,.2,.5,1,2,5]});
+new prom.Gauge({name:'relay_pending',help:'Unclassified tickets',registers:[registry],async collect(){
+  this.set((await db.query("SELECT count(*)::int AS n FROM tickets WHERE routing_decision='pending'")).rows[0].n);
+}});
+module.exports=function setup(app){
+  app.disable('x-powered-by');
+  app.use('/api/auth',rateLimit({windowMs:60000,limit:30,standardHeaders:true,legacyHeaders:false}));
+  app.use('/api',(req,res,next)=>{
+    const end=duration.startTimer();
+    res.once('finish',()=>end({route:String(req.route?.path||'unknown'),method:req.method,status:String(res.statusCode)}));
+    next();
+  });
+  app.get('/ready',async(req,res)=>{
+    await db.query('SELECT 1 FROM ticket_events LIMIT 1');
+    res.json({database:'ready'});
+  });
+  app.get('/metrics',async(req,res)=>res.type(registry.contentType).send(await registry.metrics()));
+  app.use('/docs',swagger.serve,swagger.setup(require('../ops/openapi.json')));
+};

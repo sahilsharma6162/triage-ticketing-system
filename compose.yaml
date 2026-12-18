@@ -59,6 +59,19 @@ services:
     profiles: ["ai"]
     image: ollama/ollama
     volumes: ["models:/root/.ollama"]
+  prometheus:
+    profiles: ["monitoring"]
+    image: prom/prometheus:v3.5.0
+    volumes: ["./ops/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+  grafana:
+    profiles: ["monitoring"]
+    image: grafana/grafana:12.1.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-}
+    volumes:
+      - ./ops/grafana:/etc/grafana/provisioning:ro
+      - ./ops/boards:/etc/boards:ro
+    ports: ["127.0.0.1:3001:3000"]
 volumes:
   records:
   jobs:
