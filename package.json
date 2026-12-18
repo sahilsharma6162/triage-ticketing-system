@@ -9,7 +9,7 @@
     "evaluate:save": "node scripts/evaluate.js --save",
     "test": "node --test",
     "baseline": "node scripts/baseline.js",
-    "postinstall": "npm install --prefix auth --no-audit --no-fund"
+    "postinstall": "npm ci --prefix auth --no-audit --no-fund"
   },
   "keywords": [],
   "author": "",

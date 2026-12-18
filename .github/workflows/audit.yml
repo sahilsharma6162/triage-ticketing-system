@@ -29,7 +29,7 @@ jobs:
           node-version: 22
       - working-directory: ${{ matrix.dir }}
         run: |
-          if [ ! -f package-lock.json ]; then npm install --package-lock-only --ignore-scripts --no-audit; fi
+          test -f package-lock.json
           npm audit
   python:
     runs-on: ubuntu-latest

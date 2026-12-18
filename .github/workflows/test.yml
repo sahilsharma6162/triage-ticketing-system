@@ -35,7 +35,7 @@ jobs:
       - run: psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -f db/schema.sql -f db/migrations/001_imports.sql -f db/migrations/002_workflow.sql -f db/migrations/003_jobs.sql -f db/migrations/004_live.sql -f db/migrations/005_reviews.sql -f db/migrations/006_submission.sql
       - run: node scripts/migrate.js
       - run: JWT_SECRET=$(openssl rand -hex 32) node scripts/http-smoke.js
-      - run: cd checks && npm install && JWT_SECRET=$(openssl rand -hex 32) npx jest --runInBand
+      - run: cd checks && npm ci && JWT_SECRET=$(openssl rand -hex 32) npx jest --runInBand
   ml:
     runs-on: ubuntu-latest
     steps:
@@ -52,7 +52,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --prefix web && npm run build --prefix web
+      - run: npm ci --prefix web && npm run build --prefix web
   containers:
     runs-on: ubuntu-latest
     timeout-minutes: 12

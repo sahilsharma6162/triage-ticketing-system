@@ -2,7 +2,7 @@ name: Verify trained model
 on:
   push:
     branches: [feature/placement-triage]
-    paths: ['.github/workflows/inference.yml']
+    paths: ['.github/workflows/inference.yml', 'ml/requirements.txt', 'ml/api.py', 'ml/replay.py']
 permissions:
   contents: read
   actions: read

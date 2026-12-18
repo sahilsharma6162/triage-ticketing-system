@@ -2,7 +2,7 @@ name: Kaggle ticket audit
 on:
   push:
     branches: [feature/placement-triage]
-    paths: ['.github/workflows/kaggle.yml','experiments/kaggle/**']
+    paths: ['.github/workflows/kaggle.yml','experiments/kaggle/**','ml/requirements.txt']
 permissions:
   contents: read
 jobs:
