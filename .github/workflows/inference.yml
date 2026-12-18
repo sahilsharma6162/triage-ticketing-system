@@ -38,9 +38,9 @@ jobs:
       - name: Verify real Qwen inference
         run: |
           docker run -d --name ollama -p 127.0.0.1:11434:11434 ollama/ollama
-          curl -fsS --retry 10 --retry-connrefused http://localhost:11434/
-          docker exec ollama ollama pull qwen3:4b
-          curl -fsS --max-time 120 http://localhost:11434/api/generate -d '{"model":"qwen3:4b","keep_alive":"5m"}'
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://127.0.0.1:11434/
+          docker exec ollama ollama pull qwen3:4b > pull.log 2>&1 || { tail -c 800 pull.log; exit 1; }
+          curl -fsS --max-time 120 http://127.0.0.1:11434/api/generate -d '{"model":"qwen3:4b","keep_alive":"5m"}'
           OLLAMA_URL=http://127.0.0.1:11434 PYTHONPATH=ml python - <<'PY'
           from api import app
           from fastapi.testclient import TestClient
@@ -48,3 +48,5 @@ jobs:
           print(data)
           assert data['provider']=='qwen-review' and data['confidence']==0
           PY
+      - if: failure()
+        run: docker logs --tail 30 ollama || true

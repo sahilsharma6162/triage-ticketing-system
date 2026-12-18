@@ -1,236 +1,97 @@
-# Smart Ticket Triage System
+# Relay · Smart Ticket Triage & Dashboard
 
-An API-first support ticket ingestion, classification, and confidence-based routing engine built with **Node.js + Express** and **PostgreSQL**. The system leverages **Google Gemini API** (with a rules-based keyword fallback) to classify incoming customer support tickets into predefined categories and route them to target queues. 
+Relay is a support desk for customer requests. It accepts a ticket before classification finishes, sends uncertain cases to staff, and records the final decision. Customers can track their own tickets. Agents and administrators can correct predictions and follow a ticket through resolution.
 
-A core highlight is the **Evaluation Harness**, allowing system developers to analyze classification performance (Precision, Recall, F1 metrics) and iterate on prompt structures or confidence thresholds.
+## Benchmark results
 
----
+| Experiment | Result | Evidence |
+|---|---|---|
+| DistilBERT, five categories | 181/200 correct · 90.32% macro F1 | [Training run](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50312667478) |
+| TF-IDF nearest centroid on the same holdout | 176/200 correct · 87.72% macro F1 | npm run baseline |
+| Submission latency with 10 virtual users | 100/100 accepted · 64.03 ms p95 | [k6 run](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50313240275/job/155196617263) |
+| Duplicate protection | 41 batches replayed without extra rows in PGlite | npm test |
 
-## Feature branch startup
+The 10-second load test ran against Docker Compose on a GitHub runner, using the offline rules path. It timed HTTP acceptance, excluding background inference. The model experiment uses 824 training and 200 held-out examples from a fixture containing generated text. The dataset has 1,025 records. One lacks a description and is excluded. Titles are trimmed, lowercased and hashed into five groups. Group zero is the holdout. Similar templates can appear in both sets. These results do not estimate production accuracy or sustained capacity.
 
-Set DB_PASSWORD and JWT_SECRET in a private .env file using separate random values from `openssl rand -hex 32`. Run `docker compose up --build` for a new isolated PostgreSQL database and the API. Redis and Ollama are optional infrastructure profiles only. Workers and model serving are pending.
+## Start the demo
 
-For native setup apply both migrations in numeric order. POST JSON with email and password (10+ characters, maximum 72 bytes) to /api/auth/register and then /api/auth/login. All ticket and reporting examples require an Authorization header with Bearer followed by the accessToken. POST refreshToken to /api/auth/refresh to rotate both tokens. POST /api/auth/logout with the bearer header to revoke. Registration creates customers only. A database operator assigns agent and admin roles. Staff can access bulk imports, reports and GET /api/queue. PATCH /api/tickets/:id takes version, agentId, status and urgency. Agents may only claim unassigned tickets or update their own.
-
-## Backend reliability and offline evaluation
-
-Run `npm ci`, `npm test` and `npm run baseline` with Node 22+. The tests use in-memory PostgreSQL (PGlite) and disable Gemini. The CI workflow also targets a disposable PostgreSQL 16 instance and exercises HTTP requests. Only run the HTTP smoke script on an empty, disposable database.
-
-| Offline method | Correct / 1,024 | Accuracy | Macro F1 |
-| --- | ---: | ---: | ---: |
-| Keyword rules | 518 | 50.59% | 47.51% |
-| TF-IDF nearest centroid | 877 | 85.64% | 85.63% |
-
-The fixture includes generated examples. Record test_1008 lacks a description and is excluded from both offline methods. Five folds are assigned by hashing normalized titles, keeping identical titles together. Each fold uses vocabulary and centroids learned only from the other four. Similar templates may still overlap. This experiment measures category predictions only. The centroid model is offline and the live API uses Gemini or rules. No production accuracy or latency is implied.
-
-### Bulk imports and reports
-
-For an existing tickets database, apply `psql -d ticket_triage -v ON_ERROR_STOP=1 -f db/migrations/001_imports.sql -f db/migrations/002_workflow.sql`. For a new empty database, first initialize with `db/schema.sql`. **The original schema script drops the tickets table. Never run it against stored data.**
+Use Docker with Compose v2. Run from a fresh checkout. This creates a private configuration only if one does not exist.
 
 ```sh
-curl -i http://127.0.0.1:3000/api/tickets/bulk \
-  -H 'Content-Type: application/json' -H 'Idempotency-Key: demo-001' \
-  -d '{"tickets":[{"title":"Refund","description":"Please refund my last invoice."}]}'
-curl http://127.0.0.1:3000/api/reports/triage
+if [ ! -e .env ]; then
+  (umask 077
+   for key in JWT_SECRET DB_PASSWORD GRAFANA_PASSWORD; do
+     printf '%s=%s\n' "$key" "$(openssl rand -hex 32)"
+   done > .env)
+fi
+docker compose up --build -d
 ```
 
-Use 1–25 tickets per request within the 100 KB JSON limit. The key and all rows commit in a single SQL statement. The first request returns 201. Replaying the same ordered, trimmed titles and descriptions returns 200. Different content under the same key returns 409. Concurrent callers can duplicate model calls but only one batch persists. Keys are global and retained indefinitely. Classification runs in groups of four per request. Gemini errors force manual review. Without a configured API key, the rules demo can auto-route and should only be used with test data.
+Open [Relay](http://127.0.0.1:3000) and [Swagger UI](http://127.0.0.1:3000/docs/). The default configuration needs no AI key. Use synthetic tickets only. Docker initializes an empty volume automatically. **Never run db/schema.sql against an existing database. It drops the tickets table.** Back up existing data and run `docker compose exec api node scripts/migrate.js` for additive migrations. Keep the database password stable across restarts.
 
-The server defaults to loopback. Before public deployment add authentication, tenant-scoped access, rate limits, provider timeouts and retention controls. Use a separate database for evaluation writes because reports include all tickets.
+### Three-minute demo
 
-## Architecture Overview
+1. Register a customer and submit a ticket about a duplicate invoice. Notice the pending state and subsequent routing decision.
+2. In a second browser profile, register another account with the email agent@example.org. From the project directory run `docker compose exec api node scripts/create-staff.js agent@example.org agent`. Sign out and sign back in. Registration alone never grants staff privileges.
+3. Open Review classification, confirm a category, choose urgency, and submit. Change the status to in_progress. Watch the customer tab update. Agents may claim unassigned work. Admins assign by agent ID.
+4. Set the ticket to resolved and then closed. Staff can inspect the event log at GET /api/tickets/{id}/history with a bearer token. Change a stale ticket version to demonstrate a 409 conflict.
+5. To see metrics, run `docker compose --profile monitoring up -d` and open [Grafana](http://127.0.0.1:3001). Use admin and the generated GRAFANA_PASSWORD. Look for Relay operations. Stop services with `docker compose --profile monitoring --profile ai down`. Named volumes persist.
+
+## Request flow
 
 ```mermaid
-graph TD
-    Client[Client / Ingestion API] -->|POST /api/tickets| App[Express Backend]
-    App -->|Ticket Title & Desc| Classifier[LLM Classifier / Fallback Regex]
-    Classifier -->|Category + Confidence| Router[Confidence-Based Router]
-    
-    subgraph Routing Logic
-        Router -->|Confidence >= Threshold| Auto["Auto-Routed Queue (Category)"]
-        Router -->|Confidence < Threshold| Manual["Manual Review Queue"]
-    end
-    
-    Auto -->|Persist Ticket & Decision| DB[(PostgreSQL)]
-    Manual -->|Persist Ticket & Decision| DB
-    
-    Harness[Evaluation Harness CLI] -->|Loads test-tickets.json| Classifier
-    Harness -->|Computes Precision, Recall, F1| Results[Console Report & DB Log]
+flowchart TD
+  UI[React desk] --> API[Express API]
+  API --> DB[(PostgreSQL)]
+  DB -->|pending IDs| Dispatcher
+  Dispatcher --> Q[Redis and BullMQ]
+  Q --> Worker
+  Worker --> ML[FastAPI and DistilBERT]
+  ML -->|uncertain| LLM[Ollama and Qwen]
+  LLM --> ML
+  ML --> Worker
+  Worker --> DB
+  DB -->|change notice| Socket[Socket.IO]
+  Socket --> UI
 ```
 
----
+- **Acceptance.** Single submissions return 202 after the database insert. The dispatcher polls pending IDs every 500 ms. Redis receives IDs only. Deterministic job IDs and conditional database writes limit duplicates. The model may still be invoked twice after a crash.
+- **Recovery.** The worker runs four jobs concurrently and retries thrown failures with exponential backoff. A third failure flags the ticket for manual review. BullMQ retains up to 500 failed jobs. Staff review is available even during a provider outage.
+- **Bulk import.** Staff can submit up to 25 tickets per request with an Idempotency-Key. The synchronous bulk path uses the original rules or optional Gemini classifier. A single PostgreSQL statement claims the key and persists the batch. An identical replay returns 200, conflicting content returns 409. Keys are global.
+- **Access.** bcrypt protects passwords. Access tokens expire after 15 minutes. Single-use refresh tokens rotate within a seven-day session. The web client keeps tokens in memory. Reloading requires sign-in. Role checks are server-side.
+- **Operations.** SLA targets are 4, 24 and 72 hours for high, medium and low. The worker flags overdue cases every minute. Dashboards show the latest 100 tickets. Staff reports cover all rows and may be cached for 10 seconds. Socket.IO sends change notices. Clients refetch authorized data and poll every 30 seconds.
+- **User interface.** React, TypeScript, Tailwind and shadcn styles with Chart.js. The current views use native form controls. API documentation covers core routes.
 
-## Features
+## Enable local AI
 
-1. **Structured LLM Classification**: Uses the official `@google/generative-ai` SDK with JSON schemas to classify tickets into:
-   * `Technical Support`
-   * `Billing & Payments`
-   * `Account Access & Security`
-   * `Feature Request`
-   * `General Inquiry`
-2. **Confidence-Based Routing**: Tickets with confidence ratings $\ge$ threshold are auto-routed directly. Lower confidence items trigger flags for manual human triage.
-3. **Resilient Local Fallback Engine**: If no API credentials are provided or if rate limits occur, the server falls back to regular-expression keyword extraction.
-4. **Interactive Evaluation Harness CLI**: Runs evaluations against a gold-standard labeled test dataset of 25 tickets to measure system accuracy. Supports threshold and prompt-overrides in real-time.
+Unpack the [temporary model artifact](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50312667478/artifacts/17232878213) directly into models/ so models/config.json exists. The artifact is retained for seven days. Rebuild from the fixture after expiry.
 
----
-
-## Getting Started
-
-### 1. Prerequisites
-* **Node.js** (v18+)
-* **PostgreSQL** (v14+)
-
-### 2. Database Initialization
-Ensure PostgreSQL is active. Create the target database and execute the schema:
-```bash
-# Create database
-createdb ticket_triage
-
-# Load Schema
-psql -d ticket_triage -v ON_ERROR_STOP=1 -f db/schema.sql -f db/migrations/001_imports.sql -f db/migrations/002_workflow.sql
+```sh
+docker compose --profile ai build ml
+docker compose --profile ai up -d ollama
+docker compose exec ollama ollama pull qwen3:4b
+AI_URL=http://ml:8000 docker compose --profile ai up -d
 ```
 
-### 3. Environment Setup
-Copy the configuration template and edit `.env`:
-```bash
-cp .env.example .env
-```
-Fill in database credentials and your `GEMINI_API_KEY`:
-```env
-PORT=3000
-DB_HOST=127.0.0.1
-DB_PORT=5432
-DB_USER=your_username
-DB_PASSWORD=
-DB_NAME=ticket_triage
-GEMINI_API_KEY=AIzaSy...
-CLASSIFIER_MODEL=gemini-1.5-flash
-CONFIDENCE_THRESHOLD=0.7
+Set AI_URL in the private .env for subsequent starts. The optional profile downloads model weights and requires additional memory. The worker sends text to FastAPI. DistilBERT proposes one of five trained labels. Predictions below 0.90 go to Qwen when configured. Qwen can suggest eight categories, including Shipping & Delivery, Returns & Exchanges and Privacy & Data. Qwen suggestions require human review. The numeric zero is a routing sentinel, not a probability. Urgency is rule-based. The threshold is provisional. The default demo uses rules without FastAPI. Setting GEMINI_API_KEY enables an external provider for the legacy path and sends ticket text to it.
+
+### Reproduce the experiments
+
+```sh
+npm ci
+npm test
+npm run baseline
+python3 -m venv .venv
+. .venv/bin/activate
+pip install torch -r ml/requirements.txt pytest
+python -m pytest -q ml
+python ml/train.py data/test-tickets.json models
 ```
 
-### 4. Installation
-```bash
-npm install
-```
+Use Node 22 and Python 3.11. Training uses three epochs with a fixed seed and saves metrics.json next to the weights. Exact results may vary by hardware. Review feedback is kept in PostgreSQL. It is excluded from training until reviewed for quality and privacy. Keep evaluation fixtures separate from production data.
 
----
+## Verification and deployment
 
-## Running the Server
+GitHub Actions exercises PostgreSQL 16, Redis, session rotation, queue failure recovery, Jest and Supertest, web compilation, FastAPI, Compose, k6 and a browser workflow. The training and inference workflows target the feature branch separately. The historical inference check references a temporary artifact. Update that reference when reproducing it.
 
-Start the API server locally:
-```bash
-npm start
-```
-
-### REST API Documentation
-
-#### Ingest Ticket
-* **Endpoint**: `POST /api/tickets`
-* **Content-Type**: `application/json`
-* **Request Body**:
-  ```json
-  {
-    "title": "Cannot log in to dashboard",
-    "description": "I forgot my password and when I click on reset password, it doesn't send the recovery email."
-  }
-  ```
-* **Response (201 Created)**:
-  ```json
-  {
-    "message": "Ticket triaged and recorded successfully.",
-    "ticket": {
-      "id": 1,
-      "title": "Cannot log in to dashboard",
-      "description": "I forgot my password...",
-      "created_at": "2026-07-12T11:45:00.000Z"
-    },
-    "classification": {
-      "category": "Account Access & Security",
-      "confidence": 0.95,
-      "reasoning": "Detected request regarding password recovery issues.",
-      "provider": "gemini-api"
-    },
-    "routing": {
-      "decision": "auto_routed",
-      "routed_to": "Account Access & Security"
-    }
-  }
-  ```
-
-#### Fetch Triaged Tickets
-* **Endpoint**: `GET /api/tickets`
-* **Query Parameters**:
-  * `category` (Filter by classification category)
-  * `routing_decision` (`auto_routed` or `manual_review`)
-  * `min_confidence` (Float threshold limit, e.g., `0.8`)
-  * `limit` (Row size constraint, default `50`)
-* **Response (200 OK)**:
-  ```json
-  {
-    "count": 1,
-    "tickets": [
-      {
-        "id": 1,
-        "title": "Cannot log in to dashboard",
-        "category": "Account Access & Security",
-        "confidence": 0.95,
-        "routing_decision": "auto_routed",
-        "routed_to": "Account Access & Security",
-        "created_at": "2026-07-12T11:45:00.000Z"
-      }
-    ]
-  }
-  ```
-
----
-
-## Evaluation Harness Guide
----
-
-## Historical Gemini results on the previous 275-ticket fixture
-
-[#evaluation-results](#evaluation-results)
-
-Previously recorded run against a labeled gold-standard set of 275 support tickets spanning 5 categories, using `gemini-3.6-flash`:
-
-| Metric | Value |
-|---|---|
-| Overall Accuracy | 86.2% (237/275) |
-| Average Confidence | 0.948 |
-| Auto-Routing Rate | 100.0% |
-| Manual Review Rate | 0.0% |
-
-### Per-Category Performance
-
-| Category | Precision | Recall | F1 Score |
-|---|---|---|---|
-| Technical Support | 0.864 | 0.927 | 0.895 |
-| Billing & Payments | 0.771 | 0.982 | 0.864 |
-| Account Access & Security | 0.845 | 0.891 | 0.867 |
-| Feature Request | 0.917 | 1.000 | 0.957 |
-| General Inquiry | 1.000 | 0.509 | 0.675 |
-
-**Note:** General Inquiry shows perfect precision but lower recall — the classifier tends to route ambiguous tickets into more specific-sounding categories (e.g., Billing, Feature Request) rather than the catch-all bucket. Future work includes refining the prompt to better distinguish general/ambiguous tickets from specific-category tickets.
-
-The current dataset is larger. Running the command below starts a new evaluation and may incur Gemini charges.
-The evaluation tool benchmarks classifications against `data/test-tickets.json`. Use it to optimize system configurations.
-
-### Run Standard Metrics Pipeline
-```bash
-npm run evaluate
-```
-
-### Advanced CLI Arguments
-* **Change Confidence Threshold**: Test how setting a higher threshold affects auto-routed queue accuracies vs review rates:
-  ```bash
-  node scripts/evaluate.js --threshold 0.85
-  ```
-* **Iterate Prompt Designs**: Specify a target prompt template file to test custom instruction revisions:
-  ```bash
-  node scripts/evaluate.js --prompt prompts/experimental_prompt.txt
-  ```
-  *(Make sure experimental prompt contains the `{{TICKET_CONTENT}}` placeholder)*
-* **Persist Evaluation Test Rows to PostgreSQL**:
-  ```bash
-  npm run evaluate:save
-  ```
+[Private AWS deployment files](deploy/aws/README.md) are provided for review. No cloud deployment is enabled. Before public use, add TLS, restrict diagnostics, review privacy and data retention, configure backups, calibrate on independent labels and validate capacity. The current system is a single-organization demo.
