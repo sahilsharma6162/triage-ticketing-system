@@ -25,6 +25,19 @@ module.exports=function setup(app){
     await db.query('SELECT 1 FROM ticket_events LIMIT 1');
     res.json({database:'ready'});
   });
-  app.get('/metrics',async(req,res)=>res.type(registry.contentType).send(await registry.metrics()));
+
   app.use('/docs',swagger.serve,swagger.setup(require('../ops/openapi.json')));
+};
+
+module.exports.metricsApp=function metricsApp(){
+  const metrics=require('express')();
+  metrics.disable('x-powered-by');
+  metrics.get('/metrics',async(req,res)=>{
+    try {
+      res.type(registry.contentType).send(await registry.metrics());
+    } catch {
+      res.status(503).send('Metrics temporarily unavailable');
+    }
+  });
+  return metrics;
 };

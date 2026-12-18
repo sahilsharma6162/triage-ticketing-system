@@ -23,12 +23,37 @@ module.exports = async function live(server) {
     const expiry=setTimeout(()=>socket.disconnect(true),Math.max(0,socket.data.expiresAt-Date.now()));
     socket.on('disconnect',()=>clearTimeout(expiry));
   });
-  const client=await pool.connect();
-  client.on('error',()=>{console.error('Live feed unavailable');client.release(true);});
-  client.on('notification',event=>{
-    if(event.channel==='session_revoked') io.in('session-'+event.payload).disconnectSockets(true);
-    if(event.channel==='ticket_changed') io.to('staff').to('customer-'+event.payload).emit('change');
-  });
-  await client.query('LISTEN ticket_changed; LISTEN session_revoked');
-  return ()=>{io.disconnectSockets(true);client.release(true);};
+  let closed=false;
+  let retry;
+  let current;
+  async function listen(){
+    let client;
+    let released=false;
+    function drop(){
+      if(released)return;
+      released=true;
+      client?.release(true);
+      current=null;
+      if(!closed){
+        io.disconnectSockets(true);
+        retry=setTimeout(listen,3000);
+      }
+    }
+    try{
+      client=await pool.connect();
+      if(closed){drop();return;}
+      current=drop;
+      client.once('error',drop);
+      client.on('notification',event=>{
+        if(event.channel==='session_revoked') io.in('session-'+event.payload).disconnectSockets(true);
+        if(event.channel==='ticket_changed') io.to('staff').to('customer-'+event.payload).emit('change');
+      });
+      await client.query('LISTEN ticket_changed; LISTEN session_revoked');
+    }catch{
+      console.error('Live feed unavailable');
+      drop();
+    }
+  }
+  await listen();
+  return ()=>{closed=true;clearTimeout(retry);io.disconnectSockets(true);current?.();};
 };

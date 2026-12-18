@@ -39,7 +39,8 @@ test('authenticated notifications and customer isolation',async()=>{
 },20000);
 test('readiness, metrics and docs',async()=>{
   await request(server).get('/ready').expect(200);
-  await request(server).get('/metrics').expect(200,/relay_pending/);
+  await request(server).get('/metrics').expect(404);
+  await request(require('../auth/ops').metricsApp()).get('/metrics').expect(200,/relay_pending/);
   await request(server).get('/docs/').expect(200);
 });
 test('cursor pagination, validation and literal text search',async()=>{

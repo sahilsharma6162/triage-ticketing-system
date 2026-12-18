@@ -42,7 +42,7 @@ Open [Relay](http://127.0.0.1:3000) and [Swagger UI](http://127.0.0.1:3000/docs/
 2. In a second browser profile, register another account with the email agent@example.org. From the project directory run `docker compose exec api node scripts/create-staff.js agent@example.org agent`. Sign out and sign back in. Registration alone never grants staff privileges.
 3. Open Review classification, confirm a category, choose urgency, and submit. Change the status to in_progress. Watch the customer tab update. Agents may claim unassigned work. Admins assign by agent ID.
 4. Set the ticket to resolved and then closed. Staff can inspect the event log at GET /api/tickets/{id}/history with a bearer token. Change a stale ticket version to demonstrate a 409 conflict.
-5. To see metrics, run `docker compose --profile monitoring up -d` and open [Grafana](http://127.0.0.1:3001). Use admin and the generated GRAFANA_PASSWORD. Look for Relay operations. Stop services with `docker compose --profile monitoring --profile ai down`. Named volumes persist.
+5. To see metrics, run `docker compose --profile monitoring up -d` and open [Grafana](http://127.0.0.1:3001). Use admin and the generated GRAFANA_PASSWORD. Look for Relay operations. Prometheus scrapes port 9464 inside Compose. The public API does not expose metrics. Native development binds metrics to loopback by default. Stop services with `docker compose --profile monitoring --profile ai down`. Named volumes persist.
 
 ## Request flow
 
