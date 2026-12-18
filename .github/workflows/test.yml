@@ -1,5 +1,8 @@
 name: Backend checks
-on: [push, pull_request]
+on:
+  push:
+    paths-ignore: ['experiments/kaggle/**', '.github/workflows/kaggle.yml', 'benchmarks/**', '**.md']
+  pull_request:
 permissions:
   contents: read
 jobs:
