@@ -66,7 +66,8 @@ def main():
     other,metadata=acquire('albertobircoci/support-ticket-priority-dataset-50k')
     records=csv.DictReader(io.StringIO(other.decode('utf-8-sig')))
     print('second',metadata,records.fieldnames)
-    print('count',sum(1 for _ in records))
+    from impact import run
+    run(other,metadata)
 
 
 if __name__=='__main__':
