@@ -30,6 +30,15 @@ router.get('/tickets/:id/history',async(req,res)=>{
       SELECT version,reviewer,NULL,urgency,NULL,recorded_at,corrected_category FROM reviews WHERE ticket_id=$1 ORDER BY version`,[id]);
   res.json(events.rows);
 });
+router.get('/reports/desk',async(req,res)=>{
+  const {rows}=await db.query(`SELECT coalesce(category,'Pending') AS category,
+    count(*)::int AS total,
+    count(*) FILTER(WHERE status IN ('open','in_progress'))::int AS active,
+    count(*) FILTER(WHERE status IN ('open','in_progress') AND routing_decision='manual_review')::int AS review,
+    count(*) FILTER(WHERE status IN ('open','in_progress') AND escalated_at IS NOT NULL)::int AS breached
+    FROM tickets GROUP BY 1 ORDER BY total DESC,category`);
+  res.json(rows);
+});
 router.get('/queue', async (req,res) => {
   const { rows } = await db.query('SELECT *,due_at<now() AS overdue FROM open_queue ORDER BY due_at,id LIMIT 100');
   res.json(rows);

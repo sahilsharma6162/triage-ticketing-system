@@ -38,7 +38,9 @@ async function run(){
     await customer.getByLabel('Description').fill('Please refund the second card payment.');
     await customer.getByText('Submit ticket').click();
     await customer.getByText('Duplicate invoice').waitFor();
-    await agent.getByPlaceholder('Search latest 100 tickets').fill('Duplicate invoice');
+    await agent.getByRole('button',{name:'Older'}).click();
+    await agent.getByText('Page 2',{exact:true}).waitFor();
+    await agent.getByPlaceholder('Search all tickets').fill('Duplicate invoice');
     const ticket=agent.locator('article').filter({hasText:'Duplicate invoice'});
     await ticket.getByText('Review classification').click({timeout:15000});
     await ticket.getByLabel('Correct category').selectOption('Billing & Payments');
@@ -48,6 +50,9 @@ async function run(){
     await ticket.getByLabel('Status',{exact:true}).selectOption('in_progress');
     await ticket.getByRole('button',{name:'Update'}).click();
     await customer.getByText('in progress').waitFor({timeout:15000});
+    await ticket.getByText('Agent activity').click();
+    await ticket.getByText(/Reviewed · Billing/).waitFor();
+    await ticket.getByText(/Status · in progress/).waitFor();
     if(await customer.evaluate(()=>document.documentElement.scrollWidth>innerWidth)) throw Error('Mobile overflow');
     await agent.screenshot({path:'desk.png'});
     await customer.screenshot({path:'mobile.png'});

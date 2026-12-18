@@ -24,14 +24,39 @@ async function api(path:string,body?:object,method=body?'POST':'GET',retry=true)
   return response.headers.get('content-type')?.includes('json')?response.json():null
 }
 
-function Breakdown({tickets}:{tickets:Ticket[]}){
+type Bucket={category:string,total:number,active:number,review:number,breached:number}
+type Activity={version:number,actor:number,occurred_at:string,urgency:string,correction:string|null,status:string|null,agent_id:number|null}
+function History({ticket}:{ticket:Ticket}){
+  const [expanded,setExpanded]=useState(false)
+  const [events,setEvents]=useState<Activity[]|null>(null)
+  const [failed,setFailed]=useState(false)
+  useEffect(()=>{
+    if(!expanded)return
+    let live=true
+    setFailed(false)
+    setEvents(null)
+    api('tickets/'+ticket.id+'/history').then(data=>{if(live)setEvents(data)}).catch(()=>{if(live)setFailed(true)})
+    return ()=>{live=false}
+  },[expanded,ticket.id,ticket.version])
+  return <details onToggle={e=>setExpanded(e.currentTarget.open)}>
+    <summary className="cursor-pointer text-sm text-slate-600">Agent activity</summary>
+    {expanded&&<div className="border-l-2 border-indigo-100 pl-3 mt-2 text-sm space-y-2">
+      {failed?'Could not load activity. Reopen to retry.':!events?'Loading…':!events.length?'No agent changes yet.':events.map(event=>
+        <div key={event.version}>
+          <div>{event.correction?'Reviewed · '+event.correction:'Status · '+event.status?.replace('_',' ')} · {event.urgency}</div>
+          <div className="text-slate-500 text-xs">By #{event.actor}{event.agent_id?' · assigned to #'+event.agent_id:''} · {new Date(event.occurred_at).toLocaleString()}</div>
+        </div>)}
+    </div>}
+  </details>
+}
+
+function Breakdown({buckets}:{buckets:Bucket[]}){
   const ref=useRef<HTMLCanvasElement>(null)
   useEffect(()=>{
-    const labels=[...new Set(tickets.map(t=>t.category||'Pending'))]
-    const chart=new Chart(ref.current!,{type:'bar',data:{labels,datasets:[{data:labels.map(l=>tickets.filter(t=>(t.category||'Pending')===l).length),backgroundColor:'#5145ce',borderRadius:4}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{precision:0}}}}})
+    const chart=new Chart(ref.current!,{type:'bar',data:{labels:buckets.map(b=>b.category),datasets:[{data:buckets.map(b=>b.total),backgroundColor:'#5145ce',borderRadius:4}]},options:{animation:false,indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{precision:0}}}}})
     return ()=>chart.destroy()
-  },[tickets])
-  return <div className="panel"><h2>Category mix</h2><div className="h-56"><canvas ref={ref} aria-label="Ticket counts by category"/></div></div>
+  },[buckets])
+  return <div className="panel"><h2>All tickets by category</h2><div className="h-56"><canvas ref={ref} aria-label="Ticket counts by category"/></div></div>
 }
 
 function ImpactAdvisor(){
@@ -71,21 +96,53 @@ function App(){
     setBusy(true);setError('')
     try{await action()}catch(e){setError((e as Error).message)}finally{setBusy(false)}
   }
-  async function refresh(){setTickets((await api('tickets?limit=100')).tickets)}
+  const [buckets,setBuckets]=useState<Bucket[]>([])
+  const [pages,setPages]=useState<number[]>([])
+  const [next,setNext]=useState<number|null>(null)
+  const [loading,setLoading]=useState(false)
+  const [notice,setNotice]=useState('')
+  const request=useRef(0)
+  const criteria=useRef('')
+  const params=new URLSearchParams({limit:'20'})
+  if(query.trim())params.set('q',query.trim())
+  if(filter==='Review')params.set('routing_decision','manual_review')
+  else if(filter!=='All')params.set('status',filter)
+  if(pages.length)params.set('before',String(pages.at(-1)))
+  const key=params.toString()
+  async function refresh(){
+    const id=++request.current
+    const data=await api('tickets?'+criteria.current)
+    if(id!==request.current)return
+    setTickets(data.tickets)
+    setNext(data.nextBefore)
+    setLoading(false)
+  }
+  async function totals(){
+    if(user&&user.role!=='customer')setBuckets(await api('reports/desk'))
+  }
+  useEffect(()=>{
+    if(!user)return
+    criteria.current=key
+    ++request.current
+    setLoading(true)
+    setNext(null)
+    const timer=setTimeout(()=>refresh().catch(e=>{setError(e.message);setLoading(false)}),query?220:0)
+    return ()=>clearTimeout(timer)
+  },[user,key])
   useEffect(()=>{
     if(!user)return
     const socket=io({auth:cb=>cb({token:session?.accessToken})})
-    const load=()=>refresh().catch(e=>setError(e.message))
+    const load=()=>Promise.all([refresh(),totals()]).catch(e=>setError(e.message))
     let pending:ReturnType<typeof setTimeout>|undefined
     socket.on('change',()=>{
       if(pending===undefined)pending=setTimeout(()=>{pending=undefined;load()},150)
     })
     socket.on('disconnect',reason=>{if(reason==='io server disconnect')load().then(()=>socket.connect())})
-    load()
+    totals().catch(e=>setError(e.message))
     const timer=setInterval(load,30000)
     return ()=>{clearInterval(timer);clearTimeout(pending);socket.removeAllListeners();socket.disconnect()}
   },[user])
-  const open=tickets.filter(t=>['open','in_progress'].includes(t.status))
+  const count=(field:'total'|'active'|'review'|'breached')=>buckets.reduce((sum,b)=>sum+b[field],0)
   const brand=<div className="flex items-center gap-2 font-bold text-xl tracking-tight"><Layers className="text-indigo-600"/>Relay</div>
   const warning=error&&<p role="alert" className="text-red-700 text-sm my-3">{error}</p>
   if(!user)return <main className="min-h-screen grid place-items-center px-5"><form className="panel grid gap-4 w-full max-w-sm" onSubmit={e=>{
@@ -97,13 +154,15 @@ function App(){
   {warning}<Button disabled={busy}>{register?'Register':'Continue'}</Button>
   <button type="button" className="text-sm text-indigo-700" onClick={()=>setRegister(!register)}>{register?'Already registered? Sign in':'Create a customer account'}</button></form></main>
   const staff=user.role!=='customer'
-  const visible=tickets.filter(t=>(filter==='All'||(filter==='Review'?t.routing_decision==='manual_review':t.status===filter))&&(t.title+' '+t.description).toLowerCase().includes(query.toLowerCase()))
+  const visible=loading?[]:tickets
   return <><header className="border-b border-slate-200 bg-white"><div className="max-w-6xl mx-auto p-5 flex justify-between">{brand}<button className="flex items-center gap-3 text-sm capitalize" onClick={async()=>{try{await api('auth/logout',{})}finally{session=null;location.reload()}}}>{user.role} #{user.id}<LogOut size={17}/></button></div></header>
   <main className="max-w-6xl mx-auto p-5 space-y-6"><h1>{staff?'Support queue':'My tickets'}</h1>{warning}
-  {staff&&<div className="grid grid-cols-2 md:grid-cols-4 gap-3">{[['Active',open.length],['Awaiting review',open.filter(t=>t.routing_decision==='manual_review').length],['SLA breached',open.filter(t=>t.escalated_at).length],['Resolved or closed',tickets.length-open.length]].map(([name,count])=><div key={name} className="panel"><div className="label">{name}</div><p className="text-3xl font-semibold mt-2 tabular-nums">{count}</p></div>)}</div>}
+  {staff&&<div className="grid grid-cols-2 md:grid-cols-4 gap-3">{[['Active',count('active')],['Awaiting review',count('review')],['SLA breached',count('breached')],['Resolved or closed',count('total')-count('active')]].map(([name,count])=><div key={name} className="panel"><div className="label">{name}</div><p className="text-3xl font-semibold mt-2 tabular-nums">{count}</p></div>)}</div>}
   <div className="grid md:grid-cols-[minmax(0,1fr)_340px] gap-5 items-start"><section className="space-y-3 min-w-0">
-  <div className="flex gap-2"><input className="flex-1" placeholder="Search latest 100 tickets" aria-label="Search" value={query} onChange={e=>setQuery(e.target.value)}/><select aria-label="Filter" onChange={e=>setFilter(e.target.value)}>{['All','open','in_progress','resolved','closed','Review'].map(x=><option key={x}>{x}</option>)}</select></div>
-  {!visible.length&&<p className="panel text-slate-500">No tickets in this view.</p>}
+  <div className="flex gap-2"><input className="flex-1" placeholder="Search all tickets" maxLength={255} aria-label="Search" value={query} onChange={e=>{setQuery(e.target.value);setPages([])}}/><select aria-label="Filter" value={filter} onChange={e=>{setFilter(e.target.value);setPages([])}}>{['All','open','in_progress','resolved','closed','Review'].map(x=><option key={x}>{x}</option>)}</select></div>
+  {notice&&<p role="status" className="text-sm text-indigo-700">{notice}</p>}
+  {loading&&<p className="panel">Loading tickets…</p>}
+  {!loading&&!visible.length&&<p className="panel text-slate-500">No tickets in this view.</p>}
   {visible.map(t=><article key={t.id} className="panel space-y-2 break-words">
     <div className="flex gap-3 flex-wrap label"><span>#{t.id}</span>{t.escalated_at&&<span className="text-red-700">SLA breached</span>}<span className="text-indigo-700">{t.status.replace('_',' ')}</span><Badge variant={t.urgency==='high'?'danger':t.urgency==='medium'?'warning':'muted'}>{t.urgency}</Badge><span>{t.routing_decision.replace('_',' ')}</span></div>
     <h2>{t.title}</h2><p className="text-sm text-slate-600">{t.description}</p>
@@ -126,12 +185,18 @@ function App(){
     <select name="urgency" aria-label="Urgency" defaultValue={t.urgency}>{['low','medium','high'].map(x=><option key={x}>{x}</option>)}</select>
     <select name="status" aria-label="Status">{[t.status,...(t.status==='open'?['in_progress']:t.status==='in_progress'?['resolved']:['closed','in_progress'])].map(x=><option key={x}>{x}</option>)}</select>
     <Button disabled={busy}>Update</Button></form>}
-  </article>)}</section>
+    {staff&&<History ticket={t}/>}
+  </article>)}
+  {(pages.length>0||next!==null)&&<nav className="flex items-center justify-between text-sm" aria-label="Ticket pages">
+    <Button variant="outline" disabled={!pages.length||loading} onClick={()=>setPages(p=>p.slice(0,-1))}>Newer</Button>
+    <span>Page {pages.length+1}</span>
+    <Button variant="outline" disabled={next===null||loading} onClick={()=>{if(next!==null)setPages([...pages,next])}}>Older</Button>
+  </nav>}</section>
   <aside className="space-y-4 row-start-1 min-w-0 md:row-start-1 md:col-start-2">
-  <form className="panel grid grid-cols-1 gap-3" onSubmit={e=>{e.preventDefault();const form=e.currentTarget;const fields=Object.fromEntries(new FormData(form));run(async()=>{await api('tickets',fields);form.reset();await refresh()})}}>
+  <form className="panel grid grid-cols-1 gap-3" onSubmit={e=>{e.preventDefault();const form=e.currentTarget;const fields=Object.fromEntries(new FormData(form));run(async()=>{const created=await api('tickets',fields);form.reset();setQuery('');setFilter('All');setPages([]);setNotice('Ticket #'+created.ticket.id+' submitted.');await refresh()})}}>
   <h2>New ticket</h2><input name="title" aria-label="Subject" placeholder="Subject" maxLength={255} required/><textarea name="description" aria-label="Description" placeholder="Describe the issue" rows={4} maxLength={4000} required/>
   <button className="primary flex items-center justify-between" disabled={busy}>Submit ticket<ArrowRight size={16}/></button></form>
   {staff&&<ImpactAdvisor/>}
-  {staff&&tickets.length>0&&<Breakdown tickets={tickets}/>}</aside></div></main></>
+  {staff&&buckets.length>0&&<Breakdown buckets={buckets}/>}</aside></div></main></>
 }
 createRoot(document.getElementById('root')!).render(<App/>)

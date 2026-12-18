@@ -567,6 +567,19 @@
           }
         }
       }
+    },
+    "/api/reports/desk": {
+      "get": {
+        "summary": "Staff desk totals grouped by category across all pages",
+        "responses": {
+          "200": {
+            "description": "Category totals, active, awaiting review and breached counts"
+          },
+          "403": {
+            "description": "Staff only"
+          }
+        }
+      }
     }
   },
   "security": [

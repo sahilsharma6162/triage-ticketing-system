@@ -24,6 +24,7 @@ test('authenticated notifications and customer isolation',async()=>{
   try{
     await new Promise((ok,fail)=>{socket.once('connect',ok);socket.once('connect_error',fail)});
     await request(server).post('/api/priority/estimate').auth(one,{type:'bearer'}).send({}).expect(403);
+    await request(server).get("/api/reports/desk").auth(two,{type:"bearer"}).expect(403);
     const received=new Promise(ok=>socket.once('change',ok));
     const submitted=await request(server).post('/api/tickets').auth(one,{type:'bearer'}).send({title:'Test',description:'Private issue'}).expect(202);
     await received;

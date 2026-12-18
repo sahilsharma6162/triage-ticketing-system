@@ -35,6 +35,8 @@ async function run() {
     assert.equal((await post('Different')).status, 409);
     const result = await fetch(base + '/reports/triage',{headers});
     assert.equal((await result.json()).total, 1);
+    const desk=await fetch(base+"/reports/desk",{headers});
+    assert.equal((await desk.json())[0].active,1);
     const submit = async title => {
       const r=await fetch(base+'/tickets',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({title,description:'Refund this payment please'})});
       assert.equal(r.status,202);
