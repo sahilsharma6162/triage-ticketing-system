@@ -1,4 +1,4 @@
-# Relay interview guide
+# Triage interview guide
 
 ## What did you build?
 
@@ -44,7 +44,7 @@ Socket.IO authenticates the session and signals changes to the relevant rooms. T
 
 ## How did you measure latency?
 
-The k6 burst uses 100 virtual users and 100 total synthetic submissions under one login. I report the 95th percentile of the submit phase. It measures HTTP acceptance before queue processing. A single short burst cannot establish sustained throughput. I would measure queue age, arrival-to-decision latency, retry counts and the effect of a slow inference provider during a longer test.
+The k6 burst uses 100 virtual users and 100 total synthetic submissions under one login. The reference runs accepted 100/100 requests each. Submission p95 was 163.74 ms on Linux CI and 65.97 ms on the MacBook Air M4. The runners and builds differed. It measures HTTP acceptance before queue processing. A single short burst cannot establish sustained throughput. I would measure queue age, arrival-to-decision latency, retry counts and the effect of a slow inference provider during a longer test.
 
 ## What would you fix next?
 

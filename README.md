@@ -26,13 +26,25 @@ See the [evaluation record](benchmarks/README.md) for class-level results, datas
 | Mac arm64 burst, 100 virtual users | 100/100 accepted · 65.97 ms submission p95 | Local rules stack at 51d1936, see [verification](#verify-on-a-mac) |
 | Duplicate protection | 41 batches replayed without extra rows in PGlite | npm test |
 
-On Linux the latest burst recorded 163.74 ms p95 versus [164.55 ms on the previous benchmark build](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50333277362). The 10-user run was slower at 44.95 ms versus 37.55 ms. Each scenario used 100 synthetic submissions. Runner and hardware differences preclude attributing these changes to code alone. The Mac result is a separate measurement.
+On Linux the reference burst recorded 163.74 ms p95 versus [164.55 ms on the previous benchmark build](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50333277362). The 10-user run was slower at 44.95 ms versus 37.55 ms. Each scenario used 100 synthetic submissions. Runner and hardware differences preclude attributing these changes to code alone. The Mac result is a separate measurement.
 
-The 10-second load test ran against Docker Compose on a GitHub runner, using the offline rules path. It timed HTTP acceptance, excluding background inference. The model experiment uses 824 training and 200 held-out examples from a fixture containing generated text. The dataset has 1,025 records. One lacks a description and is excluded. Titles are trimmed, lowercased and hashed into five groups. Group zero is the holdout. Similar templates can appear in both sets. These results do not estimate production accuracy or sustained capacity.
+The 10-user run lasted 10 seconds. The separate burst used 100 iterations across 100 virtual users. Each ran against Docker Compose on a GitHub runner, using the offline rules path. It timed HTTP acceptance, excluding background inference. The model experiment uses 824 training and 200 held-out examples from a fixture containing generated text. The dataset has 1,025 records. One lacks a description and is excluded. Titles are trimmed, lowercased and hashed into five groups. Group zero is the holdout. Similar templates can appear in both sets. These results do not estimate production accuracy or sustained capacity.
 
 The [noncommercial evaluation](experiments/README.md) covers 18,825 priority-labeled tickets and eight candidate categories. Its models remain offline because of weak minority-class results.
 
 The screened set removes five potential template overlaps from the 200-ticket holdout after training. The 27 deferred cases require independent human decisions before end-to-end accuracy can be reported. The incident model uses structured fields unavailable from text alone.
+
+## Repository guide
+
+| Directory | Responsibility |
+|---|---|
+| web | React customer and staff views |
+| auth, routes, controllers, services | Sessions, authorization, jobs, request handling and routing |
+| db | PostgreSQL schema and migrations |
+| ml, experiments/kaggle | Inference and separate offline evaluations |
+| test, checks, ops | Unit and integration tests, browser flows, k6 and monitoring |
+| scripts, benchmarks, docs | Reproduction commands, measurements and screenshots |
+| deploy/aws | Inactive infrastructure templates |
 
 ## Start the demo
 
@@ -77,8 +89,8 @@ flowchart TD
   Socket --> UI
 ```
 
-- **Acceptance.** Single submissions return 202 after the database insert. The dispatcher polls pending IDs every 500 ms. Redis receives IDs only. Deterministic job IDs and conditional database writes limit duplicates. The model may still be invoked twice after a crash.
-- **Recovery.** The worker runs four jobs concurrently and retries thrown failures with exponential backoff. A third failure flags the ticket for manual review. BullMQ releases failed job IDs so the dispatcher can enqueue any still-pending ticket after database recovery. Staff review is available even during a provider outage.
+- **Acceptance.** Single submissions return 202 after the database insert. The dispatcher polls pending IDs every 500 ms. BullMQ receives ticket IDs. Redis also caches desk reports. Deterministic job IDs and conditional database writes limit duplicates. The model may still be invoked twice after a crash.
+- **Recovery.** The worker runs four jobs concurrently and retries thrown failures with exponential backoff. On the third prediction failure the worker attempts to flag the ticket for manual review. BullMQ releases failed job IDs so the dispatcher can enqueue any still-pending ticket after database recovery. Staff review is available even during a provider outage.
 - **Single-ticket retries.** Apply migration 006 before updating an existing server. The dashboard keeps one UUID per unchanged draft while the page stays open. Retry POST /api/tickets with the same Idempotency-Key to recover the current ticket (200) after an uncertain submission (202). Reusing the key with different trimmed text returns 409. Keys are scoped to each customer for the lifetime of the ticket. Omitting the key always creates a new ticket.
 - **Bulk import.** Staff can submit up to 25 tickets per request with an Idempotency-Key. The synchronous bulk path uses the original rules or optional Gemini classifier. A single PostgreSQL statement claims the key and persists the batch. An identical replay returns 200, conflicting content returns 409. Keys are global.
 - **Access.** bcrypt protects passwords. Access tokens expire after 15 minutes. Single-use refresh tokens rotate within a seven-day session. The web client keeps tokens in memory. Reloading requires sign-in. Role checks are server-side.

@@ -76,7 +76,7 @@ Submission p95 measures when the client gets an acknowledgment. Model timing cov
 
 **0:50–1:20 · Review path.** Submit “Missing parcel” with “My invoice was paid but the package never arrived.” “This ticket mentions payment and shipping. Shipping falls outside the five categories DistilBERT learned. The worker asks Qwen for a suggestion and leaves the decision to an agent.”
 
-**1:20–1:55 · Agent window.** Search for the parcel ticket. Select Shipping & Delivery, confirm urgency, and save. “I can check the suggestion against what the customer wrote. The system records who decided, the prior category and the ticket version.” Expand activity and move the case to in progress.
+**1:20–1:55 · Agent window.** Search for the parcel ticket. Select Shipping & Delivery and confirm urgency. Show the five-second Undo window, then wait for confirmation before changing status. “I can check the suggestion against what the customer wrote. The system records who decided, the prior category and the ticket version.” Expand activity and move the case to in progress.
 
 **1:55–2:15 · Both windows.** “The customer view changed without a manual refresh. Socket.IO signals an update, then each dashboard fetches the tickets that user is allowed to see.” Show the queue summary and the customer view.
 

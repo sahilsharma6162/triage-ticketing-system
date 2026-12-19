@@ -177,7 +177,7 @@ Base 70f6225 matched GitHub. Clean tree and no stash. No CLAUDE.md. Ran git bran
 - [ ] 2. Inference timings next.
 - [ ] 3. Human review awaits independent exports.
 - [ ] 4. Hygiene.
-- [ ] 5. Consistency.
+- [x] 5. Consistency.
 - [ ] 6. Fresh checkout.
 - [x] 7. Frontend already complete, see 37e75ab above.
 - [ ] 8. Portfolio.
@@ -190,3 +190,5 @@ Base 70f6225 matched GitHub. Clean tree and no stash. No CLAUDE.md. Ran git bran
 a82c21f · Stage 3 form readiness verified with .venv/bin/python checks/verify_blind.py. Initial comparison with raw fixture IDs was invalid. The scorer hashes pairs of title and description. All 27 hash IDs, source text pairs and export control passed. No decisions created. When human files arrive use python3 benchmarks/score_review.py private-feedback/reviews.json with an optional second independent path.
 Stage 4 · Gitleaks job 155798991633 passed history and directory checks. MIT license present. Added log, private key, model and cache exclusions. git check-ignore demo.log .env.test models/x .cache/a .venv/x private-feedback/blind.json matched all six. Generator disposition pending.
 Stage 6 · scripts/verify-mac.sh rejected the current feature branch. Fixed the branch guard and made the CA path conditional. sh -n scripts/verify-mac.sh passed. Next run the README path on a fresh Linux checkout via [clean-check] and inspect timing CI.
+
+543a891 · Stage 5. python3 checks/claims.py matched the accuracy, F1, coverage, paired comparison and priority results against distilbert.json, grouped.json and hybrid-screened.json. CI 155694488676 and local mac-check19.log confirm 100/100 and submission p95 of 163.74 ms and 65.97 ms respectively. Reviewed MODEL_CARD.md, SECURITY_AUDIT.md, README, interview, resume, demo and web/main.tsx. Clarified burst vs sustained-duration scenario, Redis report caching, final retry behaviour and Undo. Next inspect clean-check and ML timing.
