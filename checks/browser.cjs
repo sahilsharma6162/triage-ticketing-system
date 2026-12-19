@@ -6,6 +6,10 @@ async function register(page,email){
   const response=await page.goto(base);
   if(!response.ok() || !response.headers()['content-security-policy']?.includes("frame-ancestors 'none'"))
     throw Error('Dashboard security policy missing');
+  await page.getByRole('heading',{name:'One place to ask for help.'}).waitFor();
+  if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw Error('Landing overflow');
+  await page.keyboard.press('Tab');
+  if(!await page.getByLabel('Email').evaluate(el=>el===document.activeElement))throw Error('Keyboard entry failed');
   await page.getByText('Create a customer account').click();
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(randomUUID());
@@ -27,6 +31,8 @@ async function run(){
     await agent.getByLabel('Password').fill(password);
     await agent.getByRole('button',{name:'Continue'}).click();
     await agent.getByText('Support queue').waitFor();
+    await agent.getByRole('group',{name:'Queue totals'}).waitFor();
+    await agent.getByText('Live updates').waitFor();
     await agent.getByText('Estimate incident priority').click();
     await agent.getByLabel('Customers affected').fill('17');
     await agent.getByLabel('Downtime (minutes)').fill('12');
@@ -36,6 +42,14 @@ async function run(){
     await agent.getByText(/Suggested priority/).waitFor();
     await agent.getByText('Estimate incident priority').click();
     await register(customer,randomUUID()+'@example.org');
+    if(await customer.getByRole('group',{name:'Queue totals'}).count())throw Error('Customer saw staff metrics');
+    await customer.route('**/api/tickets?*',route=>route.fulfill({status:503,body:'Temporary error'}));
+    await customer.getByLabel('Search',{exact:true}).fill('retry');
+    await customer.getByRole('button',{name:'Try again'}).waitFor();
+    await customer.unroute('**/api/tickets?*');
+    await customer.getByRole('button',{name:'Try again'}).press('Enter');
+    await customer.getByText('No tickets in this view.').waitFor();
+    await customer.getByLabel('Search',{exact:true}).fill('');
     await customer.getByLabel('Subject').fill('Duplicate invoice');
     await customer.getByLabel('Description').fill('Please refund the second card payment.');
     await customer.getByText('Submit ticket').click();
@@ -44,11 +58,14 @@ async function run(){
     await agent.getByText('Page 2',{exact:true}).waitFor();
     await agent.getByPlaceholder('Search all tickets').fill('Duplicate invoice');
     const ticket=agent.locator('article').filter({hasText:'Duplicate invoice'});
+    await ticket.getByText(/Rule score/).waitFor({timeout:15000});
     await ticket.getByText('Review classification').click({timeout:15000});
     await ticket.getByLabel('Correct category').selectOption('Billing & Payments');
     await ticket.getByLabel('Correct urgency').selectOption('high');
     await ticket.getByText('Confirm review').click();
     await ticket.getByText('human reviewed').waitFor();
+    await ticket.getByText('Confirmed by staff').waitFor();
+    if(await ticket.locator('meter').count())throw Error('Stale model score after correction');
     await ticket.getByLabel('Status',{exact:true}).selectOption('in_progress');
     await ticket.getByRole('button',{name:'Update'}).click();
     await customer.getByText('in progress').waitFor({timeout:15000});

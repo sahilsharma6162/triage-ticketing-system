@@ -1,13 +1,13 @@
 import React,{useState,useEffect,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
 import {io} from 'socket.io-client'
-import Chart from 'chart.js/auto'
+import type Chart from 'chart.js/auto'
 import {Layers,ArrowRight,LogOut} from 'lucide-react'
 import './style.css'
 import {Badge,Button} from './ui'
 
 type User={id:number,role:string}
-type Ticket={id:number,title:string,description:string,status:string,urgency:string,category:string|null,version:number,agent_id:number|null,routing_decision:string,created_at:string,escalated_at:string|null}
+type Ticket={confidence:number|null,provider:string|null,id:number,title:string,description:string,status:string,urgency:string,category:string|null,version:number,agent_id:number|null,routing_decision:string,created_at:string,escalated_at:string|null}
 type Session={accessToken:string,refreshToken:string}
 let session:Session|null=null
 let renewal:Promise<void>|null=null
@@ -51,12 +51,17 @@ function History({ticket}:{ticket:Ticket}){
 }
 
 function Breakdown({buckets}:{buckets:Bucket[]}){
+  const [unavailable,setUnavailable]=useState(false)
   const ref=useRef<HTMLCanvasElement>(null)
   useEffect(()=>{
-    const chart=new Chart(ref.current!,{type:'bar',data:{labels:buckets.map(b=>b.category),datasets:[{data:buckets.map(b=>b.total),backgroundColor:'#5145ce',borderRadius:4}]},options:{animation:false,indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{precision:0}}}}})
-    return ()=>chart.destroy()
+    let active=true
+    let chart:Chart|undefined
+    import('chart.js/auto').then(({default:BarChart})=>{
+      if(active&&ref.current)chart=new BarChart(ref.current,{type:'bar',data:{labels:buckets.map(b=>b.category),datasets:[{data:buckets.map(b=>b.total),backgroundColor:'#5145ce',borderRadius:4}]},options:{animation:false,indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{precision:0}}}}})
+    }).catch(()=>{if(active)setUnavailable(true)})
+    return ()=>{active=false;chart?.destroy()}
   },[buckets])
-  return <div className="panel"><h2>All tickets by category</h2><div className="h-56"><canvas ref={ref} aria-label="Ticket counts by category"/></div></div>
+  return <div className="panel"><h2>All tickets by category</h2><div className="h-56">{!unavailable&&<canvas ref={ref} aria-hidden="true"/>}<ul className={unavailable?"overflow-auto h-full":"sr-only"}>{buckets.map(b=><li key={b.category}>{b.category} {b.total}</li>)}</ul></div></div>
 }
 
 function ImpactAdvisor(){
@@ -88,6 +93,18 @@ function ImpactAdvisor(){
   </details>
 }
 
+function Classification({ticket:t}:{ticket:Ticket}){
+  if(t.routing_decision==='pending')return <span>Waiting for classification</span>
+  if(t.routing_decision==='human_reviewed')return <span>Confirmed by staff</span>
+  if(t.provider==='failed')return <span>Classifier unavailable · Staff review required</span>
+  if(t.provider==='qwen-review')return <span>Qwen suggestion · Needs confirmation</span>
+  if(t.provider==='manual-review')return <span>Staff review required</span>
+  const score=t.confidence
+  const name=t.provider==='distilbert'?'DistilBERT confidence':t.provider?.startsWith('fallback-rules')?'Rule score':t.provider==='gemini-api'?'Gemini score':''
+  if(!name||score===null||!Number.isFinite(score)||score<0||score>1)return null
+  return <span className="score">{name} <meter aria-label={name} min={0} max={1} value={score}/>{(score*100).toFixed(1)}%</span>
+}
+
 function App(){
   const [user,setUser]=useState<User|null>(null),[tickets,setTickets]=useState<Ticket[]>([])
   const [error,setError]=useState(''),[register,setRegister]=useState(false),[busy,setBusy]=useState(false)
@@ -96,10 +113,15 @@ function App(){
     setBusy(true);setError('')
     try{await action()}catch(e){setError((e as Error).message)}finally{setBusy(false)}
   }
+  const [connected,setConnected]=useState(false)
+  const [reportReady,setReportReady]=useState(false)
+  const [listError,setListError]=useState(false)
+  const [reportError,setReportError]=useState(false)
+  const reportSeq=useRef(0)
   const [buckets,setBuckets]=useState<Bucket[]>([])
   const [pages,setPages]=useState<number[]>([])
   const [next,setNext]=useState<number|null>(null)
-  const [loading,setLoading]=useState(false)
+  const [loading,setLoading]=useState(true)
   const [notice,setNotice]=useState('')
   const request=useRef(0)
   const draft=useRef<{payload:string,key:string}|null>(null)
@@ -112,14 +134,23 @@ function App(){
   const key=params.toString()
   async function refresh(){
     const id=++request.current
-    const data=await api('tickets?'+criteria.current)
+    const data=await api('tickets?'+criteria.current).catch(()=>{
+      if(id===request.current){setLoading(false);setListError(true)}
+    })
+    if(!data)return
     if(id!==request.current)return
+    setListError(false)
     setTickets(data.tickets)
     setNext(data.nextBefore)
     setLoading(false)
   }
   async function totals(){
-    if(user&&user.role!=='customer')setBuckets(await api('reports/desk'))
+    if(!user||user.role==='customer')return
+    const id=++reportSeq.current
+    try{
+      const data=await api('reports/desk')
+      if(id===reportSeq.current){setBuckets(data);setReportReady(true);setReportError(false)}
+    }catch{if(id===reportSeq.current)setReportError(true)}
   }
   useEffect(()=>{
     if(!user)return
@@ -138,7 +169,8 @@ function App(){
     socket.on('change',()=>{
       if(pending===undefined)pending=setTimeout(()=>{pending=undefined;load()},150)
     })
-    socket.on('disconnect',reason=>{if(reason==='io server disconnect')load().then(()=>socket.connect())})
+    socket.on('connect',()=>{setConnected(true);load()})
+    socket.on('disconnect',reason=>{setConnected(false);if(reason==='io server disconnect')load().then(()=>socket.connect())})
     totals().catch(e=>setError(e.message))
     const timer=setInterval(load,30000)
     return ()=>{clearInterval(timer);clearTimeout(pending);socket.removeAllListeners();socket.disconnect()}
@@ -146,37 +178,48 @@ function App(){
   const count=(field:'total'|'active'|'review'|'breached')=>buckets.reduce((sum,b)=>sum+b[field],0)
   const brand=<div className="flex items-center gap-2 font-bold text-xl tracking-tight"><Layers className="text-indigo-600"/>Relay</div>
   const warning=error&&<p role="alert" className="text-red-700 text-sm my-3">{error}</p>
-  if(!user)return <main className="min-h-screen grid place-items-center px-5"><form className="panel grid gap-4 w-full max-w-sm" onSubmit={e=>{
+  if(!user)return <main className="welcome">
+  <section>{brand}<div className="intro"><p className="eyebrow">Support desk</p>
+    <h1>One place to ask for help.</h1><p>Describe the issue, follow its progress and see when your support team takes action.</p>
+    <div className="steps"><span>Submit a ticket</span><ArrowRight size={16}/><span>Route</span><ArrowRight size={16}/><span>Resolve</span></div>
+  </div></section><form className="panel grid gap-4 w-full max-w-sm"  onSubmit={e=>{
     e.preventDefault();const body=Object.fromEntries(new FormData(e.currentTarget))
     run(async()=>{if(register)await api('auth/register',body);session=await api('auth/login',body);setUser(await api('me'))})
-  }}>{brand}<h1>{register?'Create account':'Sign in'}</h1>
-  <input aria-label="Email" name="email" type="email" placeholder="Email address" required/>
-  <input aria-label="Password" name="password" type="password" placeholder="Password · 10+ characters" minLength={10} required/>
+  }}><h2 className="text-2xl">{register?'Create account':'Sign in'}</h2>
+  <label className="field">Email<input autoComplete="email" aria-label="Email" name="email" type="email" placeholder="you@example.com" required/></label>
+  <label className="field">Password<input autoComplete={register?'new-password':'current-password'} aria-label="Password"  name="password" type="password" placeholder="Password · 10+ characters" minLength={10} required/></label>
   {warning}<Button disabled={busy}>{register?'Register':'Continue'}</Button>
   <button type="button" className="text-sm text-indigo-700" onClick={()=>setRegister(!register)}>{register?'Already registered? Sign in':'Create a customer account'}</button></form></main>
   const staff=user.role!=='customer'
-  const visible=loading?[]:tickets
-  return <><header className="border-b border-slate-200 bg-white"><div className="max-w-6xl mx-auto p-5 flex justify-between">{brand}<button className="flex items-center gap-3 text-sm capitalize" onClick={async()=>{try{await api('auth/logout',{})}finally{session=null;location.reload()}}}>{user.role} #{user.id}<LogOut size={17}/></button></div></header>
-  <main className="max-w-6xl mx-auto p-5 space-y-6"><h1>{staff?'Support queue':'My tickets'}</h1>{warning}
-  {staff&&<div className="grid grid-cols-2 md:grid-cols-4 gap-3">{[['Active',count('active')],['Awaiting review',count('review')],['SLA breached',count('breached')],['Resolved or closed',count('total')-count('active')]].map(([name,count])=><div key={name} className="panel"><div className="label">{name}</div><p className="text-3xl font-semibold mt-2 tabular-nums">{count}</p></div>)}</div>}
-  <div className="grid md:grid-cols-[minmax(0,1fr)_340px] gap-5 items-start"><section className="space-y-3 min-w-0">
+  const visible=loading||listError?[]:tickets
+  return <><a href="#tickets" className="skip">Skip to tickets</a><header className="border-b border-slate-200 bg-white"><div className="max-w-6xl mx-auto p-5 flex justify-between">{brand}<button aria-label="Sign out" className="flex items-center gap-3 text-sm capitalize" onClick={async()=>{try{await api('auth/logout',{})}finally{session=null;location.reload()}}}>{user.role} #{user.id}<LogOut size={17}/></button></div></header>
+  <main className="max-w-6xl mx-auto p-5 space-y-6"><div className="flex flex-wrap justify-between items-center gap-3"><div><p className="eyebrow">{staff?'Agent workspace':'Customer workspace'}</p><h1>{staff?'Support queue':'My tickets'}</h1></div>
+  <div className="flex items-center gap-3"><span className={connected?'live':'poll'}>{connected?'Live updates':'Polling every 30s'}</span>
+  <Button variant="outline" disabled={loading} onClick={()=>{setError('');setLoading(true);refresh();totals()}}>Refresh</Button></div></div>{warning}
+  {staff&&reportError&&<p role="alert">Queue totals unavailable. Select Refresh to retry.</p>}
+  {staff&&!reportReady&&!reportError&&<p role="status">Loading queue totals…</p>}
+  {staff&&reportReady&&!reportError&&<div aria-label="Queue totals" role="group" aria-live="polite" className="stats grid grid-cols-2 md:grid-cols-4 gap-3">{[['Active',count('active')],['Awaiting review',count('review')],['SLA breached',count('breached')],['Resolved or closed',count('total')-count('active')]].map(([name,count])=><div key={name} className="panel"><div className="label">{name}</div><p className="text-3xl font-semibold mt-2 tabular-nums">{count}</p></div>)}</div>}
+  <div className="grid md:grid-cols-[minmax(0,1fr)_340px] gap-5 items-start"><section id="tickets" tabIndex={-1} aria-label="Tickets" aria-busy={loading} className="space-y-3 min-w-0">
   <div className="flex gap-2"><input className="flex-1" placeholder="Search all tickets" maxLength={255} aria-label="Search" value={query} onChange={e=>{setQuery(e.target.value);setPages([])}}/><select aria-label="Filter" value={filter} onChange={e=>{setFilter(e.target.value);setPages([])}}>{['All','open','in_progress','resolved','closed','Review'].map(x=><option key={x}>{x}</option>)}</select></div>
   {notice&&<p role="status" className="text-sm text-indigo-700">{notice}</p>}
-  {loading&&<p className="panel">Loading tickets…</p>}
-  {!loading&&!visible.length&&<p className="panel text-slate-500">No tickets in this view.</p>}
-  {visible.map(t=><article key={t.id} className="panel space-y-2 break-words">
+  {listError&&!loading&&<p role="alert" className="panel">Could not load tickets. <button className="underline" onClick={()=>{setLoading(true);refresh()}}>Try again</button></p>}
+  {loading&&<p role="status" className="panel">Loading tickets…</p>}
+  {!loading&&!listError&&!visible.length&&<p className="panel text-slate-500">No tickets in this view.</p>}
+  {visible.map(t=><article key={t.id} data-route={t.routing_decision} className="panel space-y-3 break-words">
     <div className="flex gap-3 flex-wrap label"><span>#{t.id}</span>{t.escalated_at&&<span className="text-red-700">SLA breached</span>}<span className="text-indigo-700">{t.status.replace('_',' ')}</span><Badge variant={t.urgency==='high'?'danger':t.urgency==='medium'?'warning':'muted'}>{t.urgency}</Badge><span>{t.routing_decision.replace('_',' ')}</span></div>
     <h2>{t.title}</h2><p className="text-sm text-slate-600">{t.description}</p>
     <p className="text-sm text-slate-500">{t.category||'Awaiting classification'} · {new Date(t.created_at).toLocaleString()}</p>
+    {staff&&<div className="classification"><Classification ticket={t}/></div>}
     {staff&&['open','in_progress'].includes(t.status)&&t.routing_decision!=='pending'&&
-    <details><summary className="cursor-pointer text-indigo-700 text-sm">Review classification</summary>
+    <details className="review"><summary className="cursor-pointer text-indigo-700 text-sm">Review classification</summary>
+    <p className="text-sm mt-2">Check the original message before confirming. Your decision is recorded in agent activity.</p>
     <form className="flex gap-2 flex-wrap mt-3" key={'review'+t.version} onSubmit={e=>{
       e.preventDefault();const data=Object.fromEntries(new FormData(e.currentTarget))
-      run(async()=>{await api('tickets/'+t.id+'/review',{...data,version:t.version});await refresh()})
+      run(async()=>{await api('tickets/'+t.id+'/review',{...data,version:t.version});setNotice('Review saved for ticket #'+t.id);await Promise.all([refresh(),totals()])})
     }}>
-    <select name="category" aria-label="Correct category" defaultValue={t.category||''} required><option value="">Select category</option>
-    {['Technical Support','Billing & Payments','Account Access & Security','Feature Request','General Inquiry','Shipping & Delivery','Returns & Exchanges','Privacy & Data'].map(x=><option key={x}>{x}</option>)}</select>
-    <select aria-label="Correct urgency" name="urgency" defaultValue={t.urgency}>{['low','medium','high'].map(x=><option key={x}>{x}</option>)}</select>
+    <label className="field">Category<select name="category" aria-label="Correct category" defaultValue={t.category||''} required><option value="">Select category</option>
+    {['Technical Support','Billing & Payments','Account Access & Security','Feature Request','General Inquiry','Shipping & Delivery','Returns & Exchanges','Privacy & Data'].map(x=><option key={x}>{x}</option>)}</select></label>
+    <label className="field">Urgency<select aria-label="Correct urgency" name="urgency" defaultValue={t.urgency}>{['low','medium','high'].map(x=><option key={x}>{x}</option>)}</select></label>
     <Button disabled={busy}>Confirm review</Button></form></details>}
     {staff&&t.status!=='closed'&&<form className="flex flex-wrap gap-2" key={t.version} onSubmit={e=>{
       e.preventDefault();const fields=Object.fromEntries(new FormData(e.currentTarget))
@@ -200,9 +243,9 @@ function App(){
     const created=await api('tickets',fields,'POST',true,draft.current.key)
     draft.current=null
     form.reset();setQuery('');setFilter('All');setPages([]);setNotice('Ticket #'+created.ticket.id+' submitted.');await refresh()})}}>
-  <h2>New ticket</h2><input name="title" aria-label="Subject" placeholder="Subject" maxLength={255} required/><textarea name="description" aria-label="Description" placeholder="Describe the issue" rows={4} maxLength={4000} required/>
+  <h2>New ticket</h2><label className="field">Subject<input name="title" aria-label="Subject" placeholder="Subject" maxLength={255} required/></label><label className="field">Description<textarea name="description" aria-label="Description" placeholder="Describe the issue" rows={4} maxLength={4000} required/></label>
   <button className="primary flex items-center justify-between" disabled={busy}>Submit ticket<ArrowRight size={16}/></button></form>
   {staff&&<ImpactAdvisor/>}
-  {staff&&buckets.length>0&&<Breakdown buckets={buckets}/>}</aside></div></main></>
+  {staff&&!reportError&&buckets.length>0&&<Breakdown buckets={buckets}/>}</aside></div></main></>
 }
 createRoot(document.getElementById('root')!).render(<App/>)

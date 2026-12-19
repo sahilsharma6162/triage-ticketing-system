@@ -86,3 +86,7 @@ Upgraded hybrid run 50332489733 job 155263549334 matched paired counts exactly. 
 ## Supplemental AI comparison
 
 Verified all 27 frozen IDs from the supplied HTML by parsing the embedded JSON without executing scripts. Ran `python3 benchmarks/score_review.py private-feedback/claude.json` (input SHA-256 367fd6f0efb28de051c3c80af9023545d29dfd5132fd752eee93be0c59716245). Claude matched 20/27. Combining those predictions with 159 automatic matches gives 179/195 in an offline simulation only. Files remain local. Next obtain blinded human decisions from a different reviewer who has not seen the predictions or reference labels.
+
+### Dashboard checkpoint · base c1023f9
+
+Added responsive introduction and ticket workspace, live connection status, delayed chart loading with text fallback, explicit review and score states, keyboard navigation and list retry. Extended checks/browser.cjs. Ran `npm test` (15 passed), `npm run build --prefix web` (320.00 kB entry chunk and lazy chart), `node --check checks/browser.cjs` and `git diff --check`. Ran `PIP_CERT=/etc/ssl/cert.pem .venv/bin/pip install fastapi httpx pytest` and `.venv/bin/python -m pytest -q ml` (7 passed, Starlette httpx deprecation). Next verify Playwright and CI. Docker Desktop started but the sandbox denied socket access.
