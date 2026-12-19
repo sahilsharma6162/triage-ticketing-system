@@ -47,6 +47,7 @@ jobs:
       - run: python -m pytest -q ml
       - run: python -m unittest discover -s experiments/kaggle
       - run: python checks/claims.py
+      - run: python -m unittest discover -s benchmarks -p 'test_score_review.py'
   dashboard:
     runs-on: ubuntu-latest
     steps:
@@ -82,6 +83,9 @@ jobs:
           npm install --prefix checks --no-save playwright
           checks/node_modules/.bin/playwright install chromium
           node checks/browser.cjs
+          python3 benchmarks/build_form.py
+          python3 benchmarks/build_form.py --dummy
+          node checks/form.cjs
       - name: Exercise isolated demo data
         run: node scripts/seed-demo.js
       - uses: actions/upload-artifact@v4

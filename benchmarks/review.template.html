@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Relay · Independent review</title>
+<style>body{font:17px/1.55 system-ui;background:#f4f6fa;color:#132846;margin:6vh auto;padding:0 5%;max-width:760px}small{color:#126557;letter-spacing:.1em;font-weight:700}article{background:white;padding:5%;border:1px solid #dae1ea;border-radius:18px}h2{margin:0}button{font:inherit;padding:12px;border:1px solid #adbfd3;background:white;color:inherit;border-radius:10px;cursor:pointer}button:focus-visible{outline:3px solid teal}button[aria-pressed=true],#next{background:#12594f;color:white}section,nav{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}nav{margin-top:24px}progress{width:100%;accent-color:#12594f;margin:16px 0}button:disabled{opacity:.5;cursor:default}</style>
+<small>RELAY / BLIND REVIEW</small><h1>Where should this ticket go?</h1><p>Choose one category per ticket based on the text alone. You can revise your choices before exporting. Keep this tab open until you save the file. Responses stay in memory.</p>
+<div id="count"></div><progress max="27" value="0"></progress><article><h2></h2><p id="body"></p><section></section></article><nav><button id="prev">Previous</button><button id="next">Next</button></nav>
+<script>
+const rows=__ROWS__,labels=__LABELS__,answers={},q=s=>document.querySelector(s)
+let i=0
+function render(){
+ const row=rows[i]
+ q('#count').textContent='Ticket '+(i+1)+' of '+rows.length+' · '+Object.keys(answers).length+' answered'
+ q('progress').value=Object.keys(answers).length
+ q('h2').textContent=row.title
+ q('#body').textContent=row.description
+ q('section').replaceChildren(...labels.map(label=>{
+  const b=document.createElement('button')
+  b.textContent=label
+  b.setAttribute('aria-pressed',answers[row.id]===label)
+  b.onclick=()=>{answers[row.id]=label;render();q('#next').focus()}
+  return b
+ }))
+ q('#prev').disabled=i===0
+ q('#next').disabled=!answers[row.id]
+ q('#next').textContent=i===rows.length-1?'Save reviews.json':'Next'
+}
+q('#prev').onclick=()=>{i--;render()}
+q('#next').onclick=()=>{
+ if(i<rows.length-1){i++;render();q('section button').focus();return}
+ if(Object.keys(answers).length!==rows.length)return
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(answers)],{type:'application/json'}))
+ link.download='reviews.json'
+ link.click()
+}
+render()
+</script></html>
