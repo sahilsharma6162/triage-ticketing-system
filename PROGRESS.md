@@ -1,10 +1,27 @@
 # Triage progress · 18 December 2026
 
-## Current status
+## 19 December · Placement checklist
+
+Base commit 2cb63f31e1a156bdf9beafa9051d86cb58fbc97f. The previous local copy was on feature/reliable-ingestion. Continued from a clean single-branch clone in relay19. The older entries below are historical.
+
+- [ ] 1. Independent human evaluation. Form ready, 27 distinct IDs and only text fields plus ID. No human files received.
+- [x] 2. Separate the prior AI comparison and add per-class review recall and optional reviewer agreement.
+- [ ] 3. Dashboard polish and browser checks
+- [ ] 4. Local Mac stack verification
+- [ ] 5. Demo seed and recording plan
+- [ ] 6. README and resume
+- [ ] 7. Interview guide
+- [ ] 8. Deployment on hold
+
+Resume commands were `git status`, `git log --oneline -15`, `npm test` (15 passed), `python3 -m unittest discover -s experiments/kaggle` (4 passed), `PYTHONPATH=ml python3 -m unittest ml/test_paired.py` (1 passed). System Python lacks pytest. Docker socket unavailable at resume. Next polish dashboard and verify local runner availability.
+
+After confirming independent provenance, run `python3 benchmarks/score_review.py private-feedback/reviews.json` and optionally append a second review path. Scores each reviewer separately, with per-class recall for the deferred subset and exact reviewer agreement. Never treat the earlier AI comparison as human review.
+
+## Previous status
 
 Phases 1, 2, 4 and 5 complete within the agreed scope. Phase 3 awaits independent human decisions only. No AWS deployment. Main unchanged. The release is distilbert-v1. The final [build](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50333277362) passed all four jobs on 1513310. k6 accepted 100/100 in each scenario. Submission p95 was 37.55 ms at 10 virtual users and 164.55 ms for the 100-user burst, slower than the earlier 156.29 ms. The intermediate burst was 185.47 ms. Exact commands in README. No inference time is included in these latency measurements.
 
-Next have an independent person open local private-feedback/review.html and export reviews.json. Run `python3 benchmarks/score_review.py private-feedback/reviews.json` against the unchanged fixture. Only report the result after checking its source. Mock tests passed for form export and scorer input shape. No real judgments received. Check the demo manually before recording. See benchmarks/demo.md, benchmarks/resume.md, MODEL_CARD.md and SECURITY_AUDIT.md.
+Next have an independent person open local private-feedback/review.html and export reviews.json. Run `python3 benchmarks/score_review.py private-feedback/reviews.json` against the unchanged fixture. Only report the result after checking its source. Mock tests passed for form export and scorer input shape. The received export identifies Claude as the labeler. Independent human decisions are still pending. Check the demo manually before recording. See benchmarks/demo.md, benchmarks/resume.md, MODEL_CARD.md and SECURITY_AUDIT.md.
 
 ## Work log
 
@@ -65,3 +82,7 @@ Kaggle replication 50332755915 job 155264492594 produced 0.87162 on 50,000 incid
 Prepared a 150-second script and evidence-scoped bullets in benchmarks/demo.md and benchmarks/resume.md. Prepared the README setup helper and commands. Verified the upgraded Transformers 5.27.1 release replay (50332489670) matched both target metrics. The frozen run 50332755915 returned 177/195 and identified 27 review IDs. Prepared local private-feedback/review.html with titles, descriptions and opaque IDs only. It requires independent decisions and generates reviews.json. Do not count the ground truth as human feedback. Next check the final k6 and paired logs.
 
 Upgraded hybrid run 50332489733 job 155263549334 matched paired counts exactly. Updated benchmarks/hybrid.md with latency increases and full comparison. Verified setup in an isolated shell with synthetic openssl and docker stubs, including mode 0600 and preserving an existing config. Simulated 27 browser form selections and checked export structure in memory using Node, without recording any human decisions. Check the form manually in a browser.
+
+## Supplemental AI comparison
+
+Verified all 27 frozen IDs from the supplied HTML by parsing the embedded JSON without executing scripts. Ran `python3 benchmarks/score_review.py private-feedback/claude.json` (input SHA-256 367fd6f0efb28de051c3c80af9023545d29dfd5132fd752eee93be0c59716245). Claude matched 20/27. Combining those predictions with 159 automatic matches gives 179/195 in an offline simulation only. Files remain local. Next obtain blinded human decisions from a different reviewer who has not seen the predictions or reference labels.

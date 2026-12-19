@@ -41,3 +41,9 @@ The [release replay on Transformers 5.27.1](https://github.com/sahilsharma6162/t
 The automatic paths share the same model. The higher accuracy on this subset reflects selection. Qwen suggested three fewer matching labels overall. Its suggestions remain subject to review. On this run automatic p95 rose to 83.41 ms and deferred p95 to 4,719.92 ms. These are warm sequential service timings on shared CPU runners. The differences from the original run cannot be attributed to the dependency change alone.
 
 End-to-end label accuracy equals (159 + correct independent review decisions) / 195. No independent decisions were available at verification time. Run the paired scoring commands in the README after collecting all 27 decisions. Independent fixture review measures agreement with this benchmark, while production resolution quality requires separate data.
+
+## Supplementary offline comparison
+
+The submitted review export identifies Claude as its labeler. All 27 IDs matched the deferred fixture cases. The export produced 20/27 exact matches (74.07%), compared with 18/27 for DistilBERT and 15/27 for Qwen. Five of the seven disagreements were privacy or shipping predictions outside the reference taxonomy. All seven count as mismatches.
+
+Combining the unchanged 159 automatic matches with these 20 gives 179/195 (91.79%) in a hypothetical workflow. Claude is absent from the deployed routing code. The export does not establish a human-review result or a repeatable improvement. The model version and generation settings were unavailable. Scoring requires the private export as documented in PROGRESS.md.

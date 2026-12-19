@@ -17,7 +17,7 @@ def unique(items):
     return result
 
 
-def evaluate(path):
+def evaluate(path, second=None):
     data = Path('data/test-tickets.json').read_bytes()
     if hashlib.sha256(data).hexdigest() != '3f118100a9cd97c4a291ded36f61eee7b49436f956ec6391a586dfc22795bec9':
         raise ValueError('Fixture changed')
@@ -32,9 +32,30 @@ def evaluate(path):
     if any(label not in LABELS for label in answers.values()):
         raise ValueError('Invalid category')
     correct = sum(expected[key] == label for key, label in answers.items())
-    return dict(reviewed=27, review_correct=correct, automatic_correct=159,
+    report = dict(reviewed=27, review_correct=correct, automatic_correct=159,
                 total=195, end_to_end_accuracy=(159+correct)/195)
 
 
+    report['deferred_by_reference'] = {}
+    for label in LABELS:
+        keys = [k for k in expected if expected[k] == label]
+        if keys:
+            hits = sum(answers[k] == label for k in keys)
+            report['deferred_by_reference'][label] = dict(n=len(keys), correct=hits, recall=hits/len(keys))
+    if second is not None:
+        if path.samefile(second):
+            raise ValueError('Use two independent files')
+        report['second_reviewer'] = evaluate(second)
+        other = json.loads(second.read_text(), object_pairs_hook=unique)
+        matches = sum(answers[k] == other[k] for k in answers)
+        report['agreement'] = dict(matches=matches, total=len(answers), rate=matches/len(answers))
+    return report
+
+
 if __name__ == '__main__':
-    print(json.dumps(evaluate(Path(sys.argv[1]))))
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument('first', type=Path)
+    parser.add_argument('second', type=Path, nargs='?')
+    args = parser.parse_args()
+    print(json.dumps(evaluate(args.first, args.second), indent=2))
