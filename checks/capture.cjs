@@ -2,14 +2,22 @@ const {chromium}=require('playwright')
 const {execFileSync}=require('node:child_process')
 const {randomUUID}=require('node:crypto')
 const fs=require('node:fs')
-const url='http://127.0.0.1:3000'
+const url='http://127.0.0.1:3000/?demo=synthetic'
 const stage=process.argv[2]
 if(!['before','after'].includes(stage))throw Error('Specify before or after')
 const folder='docs/screenshots/'+stage
 fs.mkdirSync(folder,{recursive:true})
+let failures=0
 async function capture(page,name){
   const info=await page.evaluate(()=>({width:innerWidth,content:document.documentElement.scrollWidth,headings:[...document.querySelectorAll('h1,h2')].slice(0,4).map(e=>e.innerText)}))
   console.log(name,info)
+  if(info.content>info.width)failures++
+  if(stage==='after'){
+    await page.evaluate(fs.readFileSync(require.resolve('axe-core/axe.min.js'),'utf8'))
+    const errors=await page.evaluate(async()=> (await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})).violations.map(v=>[v.id,v.nodes.slice(0,3).map(n=>[n.target,n.failureSummary])]))
+    console.log('AXE',name,JSON.stringify(errors))
+    failures+=errors.length
+  }
   await page.screenshot({path:folder+'/'+name+'.png'})
 }
 async function run(){
@@ -58,6 +66,22 @@ async function run(){
     await capture(page,'review')
     await page.setViewportSize({width:360,height:800})
     await capture(page,'mobile-agent')
+    if(stage==='after'){
+      await page.getByRole('button',{name:'Dark mode'}).click()
+      await page.getByRole('button',{name:'Review',exact:true}).click()
+      await page.locator('.review[open]').waitFor()
+      await capture(page,'focused')
+      await page.getByText('Confirm review').click()
+      await page.getByRole('button',{name:/Undo/}).click()
+      await page.getByText('Review cancelled').waitFor()
+      await page.getByText('Analytics',{exact:true}).click()
+      await page.locator('.distribution').first().waitFor()
+      await capture(page,'analytics-mobile')
+      await page.setViewportSize({width:1440,height:960})
+      await capture(page,'analytics')
+      await require('./scores.cjs')(url,person)
+      if(failures)throw Error('Accessibility or overflow failures '+failures)
+    }
   }finally{await browser.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1})

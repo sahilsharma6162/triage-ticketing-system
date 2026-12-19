@@ -25,7 +25,7 @@ jobs:
           docker compose up -d --build
           curl -fsS --retry 30 --retry-all-errors --retry-delay 2 http://127.0.0.1:3000/ready
           node scripts/seed-demo.js
-          npm install --prefix checks --no-save playwright
+          npm install --prefix checks --no-save playwright axe-core lighthouse
           checks/node_modules/.bin/playwright install chromium
           node checks/capture.cjs "$STAGE"
       - uses: actions/upload-artifact@v4
