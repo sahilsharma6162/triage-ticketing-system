@@ -49,3 +49,53 @@ def test_validation_policy_and_calibration():
     assert select([(.99,True,True)]*40)==1.01
     assert select([(.99,True,False)]*29)==1.01
     assert calibration([(1.,True,False),(.5,False,True)])['ece']==.25
+
+
+def test_dummy_bootstrap():
+    from experiments.five.score import bootstrap
+    rows = [dict(group=i,expected=c,base=c,majority=CLASSES[0],logistic=c,
+                 auto=i>0,qwen='dummy',suggested=c if i else 'dummy') for i,c in enumerate(CLASSES)]
+    result = bootstrap(rows,50)
+    assert result['base']['ci95']==[1.,1.]
+    assert result['suggested']['value']==.8
+    assert result['review_qwen']['value']==0
+    assert result['base_macro_f1']['value']==1
+    assert bootstrap(rows[1:],5)['review_base']['ci95'] is None
+
+
+def test_dummy_prediction_alignment(tmp_path):
+    from experiments.five.score import read
+    path = tmp_path/'dummy.jsonl'
+    path.write_text('{"id":"dummy-a"}\n{"id":"dummy-b"}\n')
+    assert len(read([path],['dummy-b','dummy-a']))==2
+    with pytest.raises(ValueError):
+        read([path,path],['dummy-b','dummy-a'])
+    with pytest.raises(ValueError):
+        read([path],['dummy-a'])
+
+
+def test_train_only_audit():
+    from experiments.five.audit import sample
+    rows = sample()
+    assert len({r['id'] for r in rows})==250
+    assert Counter(r['expectedCategory'] for r in rows)==dict.fromkeys(CLASSES,50)
+    assert {r['id'] for r in rows}<=set(verify()['train'])
+
+
+def test_dummy_blind_review():
+    from experiments.five.review import agreement, draw, render, score
+    rows = {f'dummy{i}':dict(title='DUMMY',description='DUMMY </script>',expectedCategory=CLASSES[i%5])
+            for i in range(215)}
+    public,key = draw(list(rows),'0'*101+'1'*114,rows)
+    assert len(public)==len(key)==200
+    assert all(set(r)=={'id','title','description'} for r in public)
+    html = render(public)
+    assert 'max="200"' in html and 'DUMMY </script>' not in html and 'expectedCategory' not in html
+    a = {k:y for k,(y,_) in key.items()}
+    b = dict(a)
+    b[public[0]['id']] = CLASSES[(CLASSES.index(a[public[0]['id']])+1)%5]
+    assert score(key,b)['sample']['accuracy']==199/200
+    assert agreement(a,b)['disagreements']==1
+    assert agreement(a,b)['cohen_kappa']<1
+    with pytest.raises(ValueError):
+        score(key,{})

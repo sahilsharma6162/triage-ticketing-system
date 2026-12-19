@@ -22,3 +22,30 @@ Shipping & Delivery, Returns & Exchanges and Privacy & Data have zero training e
 ## Locked before fitting
 
 Start from the public uncased base at the revision in fit.py. Same seed, AdamW learning rate 3e-5, 16 per batch, 128 tokens, clipping at 1.0, three epochs. Choose highest validation macro F1 (earliest tie). For the selected epoch, scan thresholds 0.70–1.00 by 0.01 after review hints. Maximize coverage subject to 95% empirical accuracy and ≥30 decisions (lowest cutoff on ties). Otherwise use 1.01 to defer all. This is a selection target with sampling uncertainty. Report top-label validation reliability in ten equal-width bins and count-weighted absolute calibration error. No test-driven adjustment. For five-fold CV, independently train the fixed three-epoch base recipe without any confidence cutoff or epoch search. Report unweighted mean and sample SD across folds.
+
+## Training audit and approved guidance
+
+Run `python -m experiments.five.audit` once to create a private sample of 50 training examples per class (seed 42). It never samples validation or test. Approved for future reviewer guidance only. No label edits or new mapping applied.
+
+- Technical Support covers failures of existing product functionality outside access and payment issues.
+- Billing & Payments covers prices, invoices, charges, subscriptions and financial refunds.
+- Account Access & Security covers authentication, permissions, account ownership transfer and suspected compromise.
+- Feature Request covers a request to add or change product behaviour.
+- General Inquiry covers information and policy questions without a more specific requested action.
+- Shipping & Delivery covers physical shipment status, timing or address changes.
+- Returns & Exchanges covers sending physical goods back or replacing them.
+- Privacy & Data covers personal data rights, deletion, export and withdrawal of consent.
+
+For ambiguity, flag marketing opt-outs versus ordinary notification settings, ownership transfer versus data portability, a refund versus physically returning an item, and a missing feature versus an advertised feature that broke. The last three classes are product context only, outside this experiment.
+
+## Test protocol
+
+Score the selected candidate once. Fit majority and word unigram/bigram TF-IDF logistic regression baselines only on the same 622 training rows. Also run the existing Qwen prompt on every test ticket without sending reference labels. Preserve its eight product choices and score out-of-scope suggestions as incorrect. The combined suggestion uses the classifier on automatic cases and Qwen on deferred cases. It is a simulation of suggestions, never a human decision. Record warm HTTP wall time per ticket excluding model preload on four Linux CPU runners. DistilBERT alone is the headline model. Use 2,000 paired cluster bootstrap draws (seed 42), nearest-rank 2.5th and 97.5th percentiles, omitting empty conditional buckets and recording valid draws. The five-class macro F1 gives zero for undefined class F1. These intervals condition on the fitted candidate and this fixture.
+
+The training-only sample includes General Inquiry cases test_0934, test_0854 and test_0958 asking about erasure, test_0898 asking to unsubscribe, and test_0901 asking about custom development. This illustrates the mismatch between the legacy catch-all and the product taxonomy. These are examples for inspection, not reclassifications.
+
+## Blind main-category review
+
+Keep separate from the earlier 27. Save the 300-bit ROUTES line from the score job (digits only) to private-feedback/routes.txt. Run `python -m experiments.five.review private-feedback/routes.txt`. Share only five-review.html with the reviewers. Each gets the same shuffled sample of up to 100 cases per route, seed 42. Compare independent unedited human exports with `python -m experiments.five.review private-feedback/routes.txt private-feedback/a.json private-feedback/b.json`. One export also works. Agreement is exact-match percentage and Cohen’s kappa. Each mismatch counts once, with separate reviewer scores against the frozen fixture and no adjudication by AI. The sample mix differs from routing prevalence. Never report pooled sample accuracy as overall system accuracy.
+
+> Could you spend 15–30 minutes independently sorting these tickets? Open the HTML offline, choose one main category from the text alone and work without AI or discussion. Take longer if needed. Save at the end and return reviews.json unedited. Please flag any issues separately.
