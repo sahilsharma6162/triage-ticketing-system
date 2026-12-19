@@ -45,6 +45,8 @@ The screened set removes five potential template overlaps from the 200-ticket ho
 | Automatic prediction path | 24 | 20.82 ms | 38.14 ms |
 | Review prediction path including both models | 24 | 1,992.86 ms | 2,190.20 ms |
 
+A [repeat on the review candidate](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50493508551/job/155801144893) was slower with the same sample counts. DistilBERT took 24.99 ms median and 43.04 ms p95. Qwen HTTP took 2,340.55 ms median and 2,549.09 ms p95. The direct and review prediction paths measured 23.43/41.85 ms and 2,371.63/2,575.18 ms median/p95 respectively. These short runs cannot establish a sustained performance trend.
+
 The [timer](checks/inference.py) runs the actual prediction function in a separate ML container process. One warm-up pass precedes three sequential passes over [16 synthetic scenarios](ml/hybrid_check.py). Samples are repeated calls. DistilBERT runs on every input, including those later deferred. The automatic path uses only the direct subset. Percentiles use nearest rank. The Qwen timer includes HTTP and model generation. These measurements exclude queue wait, the worker-to-ML network hop, persistence and customer updates. They cannot be added to the k6 percentiles to estimate end-to-end latency.
 
 Run `TIME_INFERENCE=1 sh scripts/verify-ai.sh` with the [integration prerequisites](#local-verification) or `sh scripts/time-inference.sh PROJECT` for a running isolated project. On the MacBook Air M4, Docker runs Qwen on CPU. The Mac functional test did not measure inference.

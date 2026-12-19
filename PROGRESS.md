@@ -182,13 +182,13 @@ Base 70f6225 matched GitHub. Clean tree and no stash. No CLAUDE.md. Ran git bran
 - [x] 7. Frontend already complete, see 37e75ab above.
 - [x] 8. Portfolio.
 - [x] 9. Interview.
-- [ ] 10. Freeze and review PR.
+- [x] 10. Candidate verified and [PR #1](https://github.com/sahilsharma6162/triage-ticketing-system/pull/1) opened for review. No merge or tag.
 - [ ] 11. Deployment on hold.
 
 70f6225 · Added checks/inference.py. Run TIME_INFERENCE=1 sh scripts/verify-ai.sh or sh scripts/time-inference.sh PROJECT on the existing isolated project. One warm-up pass and three sequential passes over 16 synthetic regression inputs. Median and nearest-rank p95 math checked with Python ranges. Timers wrap actual calls in a separate process. No model or worker code edits. Next inspect Linux and Mac results and full-history plus directory Gitleaks checks.
 
 a82c21f · Stage 3 form readiness verified with .venv/bin/python checks/verify_blind.py. Initial comparison with raw fixture IDs was invalid. The scorer hashes pairs of title and description. All 27 hash IDs, source text pairs and export control passed. No decisions created. When human files arrive use python3 benchmarks/score_review.py private-feedback/reviews.json with an optional second independent path.
-Stage 4 · Gitleaks job 155798991633 passed history and directory checks. MIT license present. Added log, private key, model and cache exclusions. git check-ignore demo.log .env.test models/x .cache/a .venv/x private-feedback/blind.json matched all six. Generator disposition pending.
+Stage 4 · Gitleaks job 155798991633 passed history and directory checks. MIT license present. Added log, private key, model and cache exclusions. git check-ignore demo.log .env.test models/x .cache/a .venv/x private-feedback/blind.json matched all six. Generator removal completed in 1ec4aae after approval.
 Stage 6 · scripts/verify-mac.sh rejected the current feature branch. Fixed the branch guard and made the CA path conditional. sh -n scripts/verify-mac.sh passed. Next run the README path on a fresh Linux checkout via [clean-check] and inspect timing CI.
 
 543a891 · Stage 5. python3 checks/claims.py matched the accuracy, F1, coverage, paired comparison and priority results against distilbert.json, grouped.json and hybrid-screened.json. CI 155694488676 and local mac-check19.log confirm 100/100 and submission p95 of 163.74 ms and 65.97 ms respectively. Reviewed MODEL_CARD.md, SECURITY_AUDIT.md, README, interview, resume, demo and web/main.tsx. Clarified burst vs sustained-duration scenario, Redis report caching, final retry behaviour and Undo. Next inspect clean-check and ML timing.
@@ -201,3 +201,12 @@ Stage 9. grep -c '^### [0-9]' benchmarks/interview.md returned 10. python3 check
 1ec4aae · Stage 2. TIME_INFERENCE=1 sh scripts/verify-ai.sh passed on x86-64 Linux Docker at a82c21f, job 155798991883. Independently sorted SAMPLES_MS from that run. DistilBERT 48 calls, median/p95 22.60/39.74 ms. Ollama Qwen3:4B HTTP 24 calls, 1962.47/2159.42 ms. Direct and review path n=24 each, 20.82/38.14 and 1992.86/2190.20 ms. Ollama reported nonzero VRAM. No Mac inference timing log present. Run sh scripts/time-inference.sh PROJECT on that host for a separate CPU result. Next freeze checks and PR.
 
 d4ef82e · Stage 10 candidate. RELEASE_NOTES.md records training identity, scope, results and limitations. shasum -a 256 models/distilbert-five-labels.zip models/model.safetensors matched both MODEL_CARD.md digests. npm test passed 15, .venv/bin/python -m pytest -q ml passed 7 with one warning, .venv/bin/python -m unittest discover -s experiments/kaggle passed 4, npm run build --prefix web, python3 checks/claims.py, .venv/bin/python checks/verify_blind.py and git diff --check passed. CI now also checks reported metrics and dataset tests. Next run final desk, integration, full-history and fresh-checkout jobs. Open review PR only. No merge or new tag.
+
+### Review freeze · 89a45d5 · 19 December 2026
+
+The [four standard jobs](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50493508435) and [four desk jobs](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50493508551) passed. This supersedes the pending check entry. Rechecked git branch --show-current, git status, git stash list, git log --oneline -20. No stash or outstanding edits. No CLAUDE.md. The commands in the preceding entry passed again. Pytest reported a Starlette TestClient/httpx deprecation warning.
+
+- sh scripts/verify-mac.sh on a fresh Linux runner passed 15 Node, 7 Pytest, 4 dataset, 6 Jest/Supertest tests, Playwright and 100/100 k6 requests. Submission p95 rose from 120.82 to 133.08 ms on this separate run. The standard container job ran docker run --rm --network host -e BURST=1 -i grafana/k6:latest run - < ops/load.js and measured 120 ms for 100/100.
+- TIME_INFERENCE=1 sh scripts/verify-ai.sh passed both routes and feedback. Same synthetic timing method as a82c21f. The Linux repeat was slower. DistilBERT n=48 median/p95 24.99/43.04 ms, Ollama n=24 2340.55/2549.09 ms, automatic path n=24 23.43/41.85 ms and review path n=24 2371.63/2575.18 ms.
+- node checks/capture.cjs after with the desk workflow passed 12 axe scans. Lighthouse accessibility was 100 on landing, queue/detail, review and analytics. Both Gitleaks scans reported no findings.
+- PR #1 targets main for owner review. Pending items are independent reviewer exports, optional Mac CPU timing and owner review. Do not merge, tag or deploy without approval. Run git log -1 --oneline for the documentation checkpoint.

@@ -50,6 +50,8 @@ The k6 burst uses 100 virtual users and 100 total synthetic submissions under on
 
 I timed the DistilBERT pipeline on 48 calls in Linux Docker. Median latency was 22.60 ms and p95 was 39.74 ms. The 24 deferred calls to Qwen3:4B through Ollama took 1,962.47 ms median and 2,159.42 ms p95. The complete prediction function for those 24 cases took 1,992.86 ms median and 2,190.20 ms p95. The automatic subset of 24 took 20.82 ms median and 38.14 ms p95.
 
+I also repeated the measurement on the review candidate. DistilBERT took 24.99 ms median and 43.04 ms p95 across 48 calls. Qwen HTTP took 2,340.55 ms median and 2,549.09 ms p95 across 24. Both were slower, so I report the run and environment alongside the numbers.
+
 These were three warm repetitions of 16 synthetic scenarios. I excluded queue and database time. The x86-64 runner reported nonzero Ollama VRAM. I would benchmark the Mac Docker CPU path separately. The 65.97 ms Mac figure measures submission only. [Method and reproduction](../README.md#background-inference-latency).
 
 ## What would you fix next?
