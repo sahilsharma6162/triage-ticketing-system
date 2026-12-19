@@ -1,0 +1,28 @@
+name: DistilBERT holdout
+on:
+  push:
+    branches: [feature/placement-triage]
+    paths: ['.github/workflows/train.yml']
+permissions:
+  contents: read
+jobs:
+  train:
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r ml/requirements.txt
+      - run: python -u ml/train.py data/test-tickets.json models
+        env:
+          OMP_NUM_THREADS: '2'
+          HF_HUB_DISABLE_XET: '1'
+      - run: cat models/metrics.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: distilbert-five-labels
+          path: models/
+          retention-days: 7

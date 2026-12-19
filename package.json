@@ -7,7 +7,9 @@
     "start": "node server.js",
     "evaluate": "node scripts/evaluate.js",
     "evaluate:save": "node scripts/evaluate.js --save",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test",
+    "baseline": "node scripts/baseline.js",
+    "postinstall": "npm ci --prefix auth --no-audit --no-fund"
   },
   "keywords": [],
   "author": "",
@@ -18,5 +20,8 @@
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "pg": "^8.22.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.3.15"
   }
 }

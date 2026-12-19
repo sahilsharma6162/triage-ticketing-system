@@ -1,0 +1,56 @@
+name: Verify trained model
+on:
+  push:
+    branches: [feature/placement-triage]
+    paths: ['.github/workflows/inference.yml', 'ml/requirements.txt', 'ml/api.py', 'ml/replay.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh scripts/fetch-model.sh
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install -r ml/requirements.txt
+      - run: HF_HUB_OFFLINE=1 OMP_NUM_THREADS=2 python ml/replay.py models/distilbert-five-labels.zip
+      - name: Verify model through FastAPI
+        run: |
+          MODEL_DIR="$PWD/models" PYTHONPATH=ml python - <<'PY'
+          from api import app
+          from fastapi.testclient import TestClient
+          client=TestClient(app)
+          assert client.get('/health').json()['distilbert']
+          import os
+          os.environ['AUTO_THRESHOLD']='0'
+          data=client.post('/predict',json={'title':'Invoice','description':'I was charged twice. Refund my payment.'}).json()
+          print(data)
+          assert data['provider']=='distilbert' and data['category']=='Billing & Payments'
+          PY
+      - name: Verify real Qwen inference
+        run: |
+          docker run -d --name ollama -p 127.0.0.1:11434:11434 ollama/ollama
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://127.0.0.1:11434/
+          docker exec ollama ollama pull qwen3:4b > pull.log 2>&1 || { tail -c 800 pull.log; exit 1; }
+          curl -fsS --max-time 120 http://127.0.0.1:11434/api/generate -d '{"model":"qwen3:4b","keep_alive":"5m"}'
+          OLLAMA_URL=http://127.0.0.1:11434 PYTHONPATH=ml python - <<'PY'
+          from api import app
+          from fastapi.testclient import TestClient
+          data=TestClient(app).post('/predict',json={'title':'Invoice','description':'Double payment'}).json()
+          print(data)
+          assert data['provider']=='qwen-review' and data['confidence']==0 and data['category']=='Billing & Payments'
+          for title,description,expected in [
+              ('Password reset','I cannot log in after changing my password','Account Access & Security'),
+              ('Parcel','My package has been delayed for ten days','Shipping & Delivery')]:
+              other=TestClient(app).post('/predict',json={'title':title,'description':description}).json()
+              print(other)
+              assert other['category']==expected and other['provider']=='qwen-review'
+          PY
+      - name: Run both models on eight intent families
+        run: MODEL_DIR="$PWD/models" OLLAMA_URL=http://127.0.0.1:11434 OMP_NUM_THREADS=2 python -u ml/hybrid_check.py
+      - if: failure()
+        run: docker logs --tail 30 ollama || true

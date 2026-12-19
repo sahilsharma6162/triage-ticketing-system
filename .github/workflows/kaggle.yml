@@ -1,0 +1,85 @@
+name: Kaggle ticket audit
+on:
+  push:
+    branches: [feature/placement-triage]
+    paths: ['.github/workflows/kaggle.yml','experiments/kaggle/**','ml/requirements.txt']
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: "!contains(github.event.head_commit.message, '[hybrid-check]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install scikit-learn==1.7.2
+      - run: python -m unittest discover -s experiments/kaggle
+      - run: python -u experiments/kaggle/generalize.py
+        env:
+          OPENBLAS_NUM_THREADS: "2"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kaggle-evaluation
+          path: |
+            audit.json
+          retention-days: 7
+  frozen:
+    if: contains(github.event.head_commit.message, '[frozen-check]')
+    permissions:
+      actions: read
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh scripts/fetch-model.sh
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install -r ml/requirements.txt
+      - run: python experiments/kaggle/recheck.py
+        env:
+          OMP_NUM_THREADS: '2'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frozen-evaluation
+          path: frozen.json
+          retention-days: 7
+  inference:
+    if: contains(github.event.head_commit.message, '[hybrid-check]')
+    permissions:
+      actions: read
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh scripts/fetch-model.sh
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install -r ml/requirements.txt
+      - name: Verify model through FastAPI
+        run: |
+          MODEL_DIR="$PWD/models" PYTHONPATH=ml python - <<'PY'
+          from api import app
+          from fastapi.testclient import TestClient
+          client=TestClient(app)
+          assert client.get('/health').json()['distilbert']
+          import os
+          os.environ['AUTO_THRESHOLD']='0'
+          data=client.post('/predict',json={'title':'Invoice','description':'I was charged twice. Refund my payment.'}).json()
+          print(data)
+          assert data['provider']=='distilbert' and data['category']=='Billing & Payments'
+          PY
+      - name: Verify real Qwen inference
+        run: |
+          docker run -d --name ollama -p 127.0.0.1:11434:11434 ollama/ollama
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://127.0.0.1:11434/
+          docker exec ollama ollama pull qwen3:4b > pull.log 2>&1 || { tail -c 800 pull.log; exit 1; }
+          curl -fsS --max-time 120 http://127.0.0.1:11434/api/generate -d '{"model":"qwen3:4b","keep_alive":"5m"}'
+      - name: Evaluate screened tickets
+        run: MODEL_DIR="$PWD/models" OLLAMA_URL=http://127.0.0.1:11434 PYTHONPATH=ml OMP_NUM_THREADS=2 python -u experiments/kaggle/hybrid_holdout.py

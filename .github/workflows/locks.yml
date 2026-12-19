@@ -1,0 +1,27 @@
+name: Refresh dependency locks
+on:
+  push:
+    branches: [feature/placement-triage]
+    paths: [.github/workflows/locks.yml]
+permissions:
+  contents: write
+jobs:
+  resolve:
+    if: github.repository == 'sahilsharma6162/triage-ticketing-system'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          set -euo pipefail
+          npm update body-parser proxy-addr qs --package-lock-only --ignore-scripts --no-audit
+          npm audit
+          for dir in auth checks web; do
+            (cd "$dir" && npm install --ignore-scripts --package-lock-only --no-audit && npm audit)
+          done
+          git add package-lock.json auth/package-lock.json web/package-lock.json checks/package-lock.json
+          git diff --cached --quiet && exit 0
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Lock audited dependencies for server, dashboard and tests"
+          git push origin HEAD:refs/heads/feature/placement-triage

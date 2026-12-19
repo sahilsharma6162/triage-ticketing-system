@@ -3,28 +3,35 @@ const ticketRoutes = require('./routes/ticketRoutes');
 
 const app = express();
 
-// Standard parsers
-app.use(express.json());
+require("./auth/ops")(app);
+app.use(express.json({limit:'128kb',inflate:false}));
 
-// Log requests
-app.use((req, res, next) => {
-  console.log(`[HTTP] ${req.method} ${req.url}`);
-  next();
-});
+if (process.env.LOG_REQUESTS === '1') {
+  app.use((req, res, next) => {
+    res.once('finish', () => {
+      console.log('[HTTP]', req.method, req.route?.path || 'unmatched', res.statusCode);
+    });
+    next();
+  });
+}
 
 // Health check endpoint
 app.get('/health', (req, res) => {
   res.status(200).json({ status: 'OK', timestamp: new Date() });
 });
 
+app.use(express.static(require("node:path").join(__dirname,"web/dist")));
+app.get("/api/me",require("./auth").requireUser,(req,res)=>res.json(req.user));
 // REST Root Router registration
-app.use('/api', ticketRoutes);
+const auth = require('./auth');
+app.use('/api/auth',auth.router);
+app.use('/api',auth.requireUser,ticketRoutes);
 
 // Global Error Handler
 app.use((err, req, res, next) => {
-  console.error('[App Error Output]:', err);
+  console.error("Request failed", err.name);
   res.status(err.status || 500).json({
-    error: err.message || 'An unexpected backend internal error occurred.'
+    error: "Request failed"
   });
 });
 
