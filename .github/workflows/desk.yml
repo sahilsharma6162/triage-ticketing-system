@@ -47,7 +47,7 @@ jobs:
       - run: |
           npm install --prefix checks --no-save playwright
           checks/node_modules/.bin/playwright install chromium
-          TIME_INFERENCE=1 sh scripts/verify-ai.sh
+          REPLAY_INQUIRY=1 TIME_INFERENCE=1 sh scripts/verify-ai.sh
   secrets:
     runs-on: ubuntu-latest
     steps:
