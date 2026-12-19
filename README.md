@@ -1,8 +1,8 @@
 # Relay · Smart Ticket Triage & Dashboard
 
-Relay is a support desk for customer requests. It accepts a ticket before classification finishes, sends uncertain cases to staff, and records the final decision. Customers can track their own tickets. Agents and administrators can correct predictions and follow a ticket through resolution.
+Relay is a support desk with optional ML-first triage, confidence-based routing and LLM-assisted human review. The default demo uses local rules. Enable the AI profile for DistilBERT and Qwen3:4B. It accepts a ticket before classification finishes, sends uncertain cases to staff, and records the final decision. Customers can track their own tickets. Agents and administrators can correct predictions and follow a ticket through resolution.
 
-[Model card](MODEL_CARD.md) · [Security audit](SECURITY_AUDIT.md) · [Live demo and interview guide](benchmarks/demo.md) · [Hybrid routing checks](benchmarks/hybrid.md)
+[Model card](MODEL_CARD.md) · [Security audit](SECURITY_AUDIT.md) · [Demo script](benchmarks/demo.md) · [Interview Q&A](benchmarks/interview.md) · [Hybrid routing checks](benchmarks/hybrid.md)
 
 ## Benchmark results
 
@@ -17,13 +17,14 @@ See the [evaluation record](benchmarks/README.md) for class-level results, datas
 | Suggestions across all screened tickets | 174/195 matched (89.23%), including 15/27 deferred suggestions | [Before human review](benchmarks/hybrid.md) |
 | Structured incident priority | 87.16% accuracy across 50,000 records, five folds grouped by company | [Kaggle incident evaluation](benchmarks/generalization.md) |
 | TF-IDF nearest centroid on the same holdout | 176/200 correct · 87.72% macro F1 | npm run baseline |
-| DistilBERT on the same automatic subset | 159/168 correct (94.64%) | [Paired replay](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50332489733) |
+| DistilBERT on the same automatic subset | 159/168 correct (94.64%) at 86.15% coverage | [Paired replay](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50332489733) |
 | DistilBERT across all screened tickets | 177/195 correct (90.77%) | Same paired replay |
-| Submission with 10 virtual users | 100/100 accepted · 37.55 ms p95 | [Locked Docker build](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50333277362/job/155266294264) |
-| Burst with 100 virtual users | 100/100 accepted · 164.55 ms submission p95 | Same build, separate burst |
+| Submission with 10 virtual users | 100/100 accepted · 44.95 ms p95 | [Locked Docker build](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50459157852/job/155694488676) |
+| Burst with 100 virtual users | 100/100 accepted · 163.74 ms submission p95 | Same build, separate burst |
+| Mac arm64 burst, 100 virtual users | 100/100 accepted · 65.97 ms submission p95 | Local rules stack at 51d1936, see [verification](#verify-on-a-mac) |
 | Duplicate protection | 41 batches replayed without extra rows in PGlite | npm test |
 
-The burst was slower than the [earlier 156.29 ms run](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50325862513). An [intermediate run](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50332489776/job/155263548690) measured 185.47 ms. Each burst used 100 synthetic submissions. Shared runners vary, so these runs cannot isolate the cause. The latest run met the 200 ms threshold.
+On Linux the latest burst recorded 163.74 ms p95 versus [164.55 ms on the previous benchmark build](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50333277362). The 10-user run was slower at 44.95 ms versus 37.55 ms. Each scenario used 100 synthetic submissions. Runner and hardware differences preclude attributing these changes to code alone. The Mac result is a separate measurement.
 
 The 10-second load test ran against Docker Compose on a GitHub runner, using the offline rules path. It timed HTTP acceptance, excluding background inference. The model experiment uses 824 training and 200 held-out examples from a fixture containing generated text. The dataset has 1,025 records. One lacks a description and is excluded. Titles are trimmed, lowercased and hashed into five groups. Group zero is the holdout. Similar templates can appear in both sets. These results do not estimate production accuracy or sustained capacity.
 
@@ -133,6 +134,10 @@ For submission latency use an isolated Linux host with a fresh demo stack and sy
 docker run --rm --network host -i grafana/k6:latest run - < ops/load.js
 docker run --rm --network host -e BURST=1 -i grafana/k6:latest run - < ops/load.js
 ```
+
+## Verify on a Mac
+
+From a clean feature-branch clone with Docker Desktop running, Node 22, Python 3 and port 3000 free, run `sh scripts/verify-mac.sh`. The script starts a separate Compose project, installs the existing test tools, runs Node, Pytest, Jest with Supertest, the k6 burst and Playwright, and leaves the volumes intact. The 100 synthetic requests populate the pagination fixture. Save the burst exit code even if the browser checks pass. On 19 December the arm64 Mac run at 51d1936 passed 15 Node tests, 7 ML tests, 4 dataset checks, 6 Jest/Supertest tests, the Playwright workflow and the burst. Mac k6 used the API container network namespace and one login. The later seed response fix and chart wrapping passed in Linux CI at 5b3ed8d. Stop the verification stack using the project-specific command printed at completion before starting the recording stack.
 
 ## Verification and deployment
 

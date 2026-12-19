@@ -1,19 +1,21 @@
-# Triage progress · 18 December 2026
+# Triage progress · 19 December 2026
 
 ## 19 December · Placement checklist
 
-Base commit 2cb63f31e1a156bdf9beafa9051d86cb58fbc97f. The previous local copy was on feature/reliable-ingestion. Continued from a clean single-branch clone in relay19. The older entries below are historical.
+Last tested code commit 5b3ed8de09c0b489b73ae3f504417ecb33735652. Run `git log -1 --oneline` for the latest documentation checkpoint. Only independent human decisions remain in scope. No AWS activity. Next collect one or two independent exports using the offline form and run the scorer below. Before recording stop the separate verification project to free port 3000.
+
+Resume base 2cb63f31e1a156bdf9beafa9051d86cb58fbc97f. The previous local copy was on feature/reliable-ingestion. Continued from a clean single-branch clone in relay19. The older entries below are historical.
 
 - [ ] 1. Independent human evaluation. Form ready, 27 distinct IDs and only text fields plus ID. No human files received.
 - [x] 2. Separate the prior AI comparison and add per-class review recall and optional reviewer agreement.
 - [x] 3. Dashboard polish and browser checks
-- [ ] 4. Local Mac stack verification
+- [x] 4. Local Mac stack verification
 - [x] 5. Demo seed and recording plan
-- [ ] 6. README and resume
-- [ ] 7. Interview guide
+- [x] 6. README and resume
+- [x] 7. Interview guide
 - [ ] 8. Deployment on hold
 
-Resume commands were `git status`, `git log --oneline -15`, `npm test` (15 passed), `python3 -m unittest discover -s experiments/kaggle` (4 passed), `PYTHONPATH=ml python3 -m unittest ml/test_paired.py` (1 passed). System Python lacks pytest. Docker socket unavailable at resume. Next polish dashboard and verify local runner availability.
+Resume commands were `git status`, `git log --oneline -15`, `npm test` (15 passed), `python3 -m unittest discover -s experiments/kaggle` (4 passed), `PYTHONPATH=ml python3 -m unittest ml/test_paired.py` (1 passed). System Python lacks pytest. Docker socket unavailable at resume. The later verification used a virtual environment and Terminal access.
 
 After confirming independent provenance, run `python3 benchmarks/score_review.py private-feedback/reviews.json` and optionally append a second review path. Scores each reviewer separately, with per-class recall for the deferred subset and exact reviewer agreement. Never treat the earlier AI comparison as human review.
 
@@ -106,3 +108,11 @@ The local log confirms arm64 and a clean 51d1936 verification clone. This build 
 ### Seed confirmed and layout inspection · base 4c3e18f
 
 All four jobs passed in 50458917007. Six synthetic tickets from `node scripts/seed-demo.js` produced four automatic and two manual routes in the rules profile. 100/100 submissions passed, burst p95 156.61 ms. Desktop artifact showed the left edge of a long category label clipped. Wrap multiword chart labels and scale height with row count. Ran `npm run build --prefix web`, `npm test` and `git diff --check`. Next inspect the fresh artifact. Mac PostgreSQL startup still pending.
+
+### Final verification · code 5b3ed8d
+
+Mac arm64 at 51d1936 ran `sh scripts/verify-mac.sh 2>&1 | tee ../mac-check19.log` in a fresh clone. First readiness call failed during startup, retry succeeded. Node 15/15, Pytest 7/7 with a Starlette httpx deprecation warning, dataset tests 4/4, Jest/Supertest 6/6, Playwright passed. k6 100/100 successful at 65.97 ms p95 on the local rules stack, exit 0. The log and browser screenshots remain local. For this Mac project run `cd ../mac-check19 && COMPOSE_PROJECT_NAME=relayverifyd7e8706c83cf67ae docker compose stop` from relay19 to stop without removing data.
+
+[Latest Linux run](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50459157852/job/155694488676) passed 4/4 jobs after the demo seed fix and chart wrapping. Inspected desk.png and confirmed the full category names fit. Linux k6 used `docker run --rm --network host -i grafana/k6:latest run - < ops/load.js` and `docker run --rm --network host -e BURST=1 -i grafana/k6:latest run - < ops/load.js`. Both accepted 100/100. Ten-user p95 worsened from 37.55 to 44.95 ms. Burst p95 was 163.74 ms versus 164.55 ms previously. Timings exclude inference. No model metrics changed.
+
+Updated README, benchmarks/resume.md and benchmarks/interview.md. Checked relative links and coverage context. Rehearse the recorded flow using benchmarks/demo.md, confirm the provider and hide synthetic account passwords. No video recorded or deployment attempted.

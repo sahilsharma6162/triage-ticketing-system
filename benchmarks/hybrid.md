@@ -12,7 +12,7 @@ The run used the 195 examples described in the [generalization report](generaliz
 
 | Path | Requests | Exact matches | Median | p95 |
 |---|---:|---:|---:|---:|
-| Automatic | 168 | 159 (94.64%) | 33.48 ms | 60.40 ms |
+| Automatic (86.15% coverage) | 168 | 159 (94.64%) | 33.48 ms | 60.40 ms |
 | Suggested for staff review | 27 | 15 (55.56%) | 3,686.21 ms | 4,401.19 ms |
 | Combined suggestions | 195 | 174 (89.23%) | 34.98 ms | 3,805.69 ms |
 
@@ -34,7 +34,7 @@ The [release replay on Transformers 5.27.1](https://github.com/sahilsharma6162/t
 
 | Evaluation population | DistilBERT alone | Hybrid before human intervention |
 |---|---:|---:|
-| 168 automatic tickets | 159/168 (94.64%) | 159/168 (94.64%) |
+| 168 automatic tickets (86.15% coverage) | 159/168 (94.64%) | 159/168 (94.64%) |
 | 27 deferred tickets | 18/27 (66.67%) | 15/27 (55.56%) |
 | All 195 screened tickets | 177/195 (90.77%) | 174/195 (89.23%) |
 
