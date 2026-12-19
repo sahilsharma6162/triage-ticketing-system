@@ -58,6 +58,16 @@ async function run(){
     await page.getByText('Missing parcel').first().waitFor()
     await page.getByText('Live updates').waitFor()
     await capture(page,'queue')
+    if(stage==='after'){
+      const rows=page.locator('article .row')
+      await rows.first().press('ArrowDown')
+      if(!await rows.nth(1).evaluate(el=>document.activeElement===el))throw Error('Arrow navigation failed')
+      await page.keyboard.press('Enter')
+      await page.locator('article').nth(1).locator('.detail').waitFor()
+      await page.keyboard.press('Escape')
+      if(await page.locator('.detail').count())throw Error('Escape failed')
+      await rows.first().press('Enter')
+    }
     await page.getByText('Estimate incident priority').click()
     await capture(page,'advisor')
     await page.getByText('Estimate incident priority').click()
