@@ -147,3 +147,6 @@ Local npm test passed 15, .venv/bin/python -m pytest -q ml passed 7 with one war
 Next run node checks/capture.cjs after and sh scripts/verify-ai.sh via desk.yml with temporary Playwright, axe-core and Lighthouse. Compose config lists eight services. Mac live AI run unverified.
 
 6756dbd · Production build passed. Inspection caught a quoting error in the Linux-only Lighthouse launch options that node --check did not catch. Corrected and added keyboard navigation assertions to node checks/capture.cjs after. Next check the capture and integration jobs.
+
+### Browser verification · 2f786c9
+All four jobs passed in 50489475227. Run 50489475189 used node checks/capture.cjs after. Twelve axe scans reported zero violations and no overflow at the sampled widths. Lighthouse landing navigation performance/accessibility/best practices/SEO 100/100/96/90. Authenticated snapshots queue and detail 0/98/100/75, review 0/98/100/75, analytics 0/100/100/75. Snapshot performance zero is raw output without navigation timing, not a page-load measurement. Keyboard flow passed. Visual inspection found faint Chart.js labels in dark mode. Set explicit tick colours and repair heading order. npm run build --prefix web and node --check checks/scores.cjs passed. Next repeat screenshots and scores.

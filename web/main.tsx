@@ -58,7 +58,8 @@ function Breakdown({buckets}:{buckets:Bucket[]}){
     let active=true
     let chart:Chart|undefined
     import('chart.js/auto').then(({default:BarChart})=>{
-      if(active&&ref.current)chart=new BarChart(ref.current,{type:'bar',data:{labels:buckets.map(b=>b.category.split(/ (?=& )| (?=Support$|Request$|Inquiry$)/)),datasets:[{data:buckets.map(b=>b.total),backgroundColor:getComputedStyle(document.body).getPropertyValue('--route'),borderRadius:4}]},options:{animation:false,color:getComputedStyle(document.body).getPropertyValue('--ink'),indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{precision:0}},y:{ticks:{autoSkip:false,font:{size:11}}}}}})
+      const ink=getComputedStyle(document.body).getPropertyValue('--ink')
+      if(active&&ref.current)chart=new BarChart(ref.current,{type:'bar',data:{labels:buckets.map(b=>b.category.split(/ (?=& )| (?=Support$|Request$|Inquiry$)/)),datasets:[{data:buckets.map(b=>b.total),backgroundColor:getComputedStyle(document.body).getPropertyValue('--route'),borderRadius:4}]},options:{animation:false,color:getComputedStyle(document.body).getPropertyValue('--ink'),indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:ink,precision:0}},y:{ticks:{color:ink,autoSkip:false,font:{size:11}}}}}})
     }).catch(()=>{if(active)setUnavailable(true)})
     return ()=>{active=false;chart?.destroy()}
   },[buckets])
@@ -124,7 +125,7 @@ function Decision({ticket:t}:{ticket:Ticket}){
   const score=t.confidence
   const measured=!human&&!pending&&(ml||t.provider?.startsWith('fallback-rules'))&&score!==null&&Number.isFinite(score)&&score>=0&&score<=1
   return <section className="trace">
-    <h3>Why this routing?</h3>
+    <h2>Why this routing?</h2>
     <strong>{human?'Staff decision':auto?'Automatically routed':pending?'Waiting for classification':'Human decision needed'}</strong>
     {!pending&&<p>{human?'Final category':qwen?'AI suggestion · Qwen3:4B':auto?'Predicted category':'Proposed category'} · {t.category||'Unavailable'}</p>}
     {measured&&<><div className="track"><span style={{width:score*100+'%'}}/><i style={{left:ml?'90%':'70%'}}/></div>

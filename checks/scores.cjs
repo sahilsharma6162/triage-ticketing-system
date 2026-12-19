@@ -20,6 +20,7 @@ module.exports=async function scores(url,person){
     const result=await flow.createFlowResult()
     for(const {name,lhr} of result.steps){
       if(lhr.runtimeError)throw Error(lhr.runtimeError.message)
+      console.log('AUDITS',name,lhr.categories.accessibility.auditRefs.filter(ref=>lhr.audits[ref.id]?.score===0).map(ref=>ref.id))
       console.log('LIGHTHOUSE',name,JSON.stringify(Object.fromEntries(Object.entries(lhr.categories).map(([k,v])=>[k,v.score]))))
     }
   }finally{await browser.close()}

@@ -89,7 +89,7 @@ article[data-route=manual_review]{border-left-color:var(--attention)}
 @media(max-width:1050px){.row{grid-template-columns:1.4fr 1fr}.row>span:first-child{grid-column:1/-1}}
 @media(max-width:600px){header>div{flex-wrap:wrap;gap:12px}.row{padding:12px}.stats .panel:nth-child(n){padding:9px}.stats p{font-size:1.15rem}.row>span:last-child{grid-column:1/-1}}
 .trace{border-left:3px solid var(--route);padding:8px 16px;background:var(--paper);font-size:.875rem;line-height:1.7}
-.trace h3{color:var(--muted)}
+.trace h2{font-size:.875rem;color:var(--muted)}
 .trace strong{font-size:1rem;color:var(--route)}
 [data-route=manual_review] .trace{border-color:var(--attention)}
 [data-route=manual_review] .trace strong{color:var(--attention)}
