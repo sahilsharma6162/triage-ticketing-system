@@ -1,6 +1,8 @@
 import {useEffect,useState} from 'react'
 
 type RecordRow={
+  category:string|null
+  subcategory:string|null
   routing_decision:string
   status:string
   provider:string|null
@@ -35,6 +37,12 @@ export function Analytics({load,revision}:{load:(path:string)=>Promise<{tickets:
   const routes=rows.map(t=>t.routing_decision)
   const scores=rows.flatMap(t=>t.provider==='distilbert'&&t.routing_decision!=='human_reviewed'&&t.confidence!==null?[t.confidence]:[])
   const active=rows.filter(t=>['open','in_progress'].includes(t.status))
+  const tags=new Map<string,number>()
+  for(const row of rows){
+    if(row.routing_decision!=='human_reviewed'||!row.subcategory)continue
+    const key=row.category+' · '+row.subcategory
+    tags.set(key,(tags.get(key)||0)+1)
+  }
   const sections:[string,[string,number][],number][]=[
     ['Current routing',(['auto_routed','manual_review','human_reviewed','pending']).map(key=>[key.replace('_',' '),routes.filter(r=>r===key).length]),rows.length],
     ['DistilBERT confidence',[
@@ -42,6 +50,7 @@ export function Analytics({load,revision}:{load:(path:string)=>Promise<{tickets:
       ['70% to under 90%',scores.filter(s=>s>=.7&&s<.9).length],
       ['90% and above',scores.filter(s=>s>=.9).length]
     ],scores.length],
+    ['Reviewer-assigned tags',[...tags].sort((a,b)=>b[1]-a[1]),[...tags.values()].reduce((a,b)=>a+b,0)],
     ['Active SLA',[
       ['Escalated',active.filter(t=>t.escalated_at).length],
       ['No escalation recorded',active.filter(t=>!t.escalated_at).length]

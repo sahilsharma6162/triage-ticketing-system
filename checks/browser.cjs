@@ -61,11 +61,18 @@ async function run(){
     await ticket.getByText(/Rule score/).waitFor({timeout:15000});
     await ticket.getByText('Review classification').click({timeout:15000});
     await ticket.getByLabel('Correct category').selectOption('Billing & Payments');
+    const tag=ticket.getByLabel('Subcategory (optional)');
+    await tag.selectOption('Invoice');
+    await ticket.getByLabel('Correct category').selectOption('Technical Support');
+    if(await tag.inputValue()!=='')throw Error('Stale tag after category change');
+    await ticket.getByLabel('Correct category').selectOption('Billing & Payments');
+    await tag.selectOption('Invoice');
     await ticket.getByLabel('Correct urgency').selectOption('high');
     await ticket.getByText('Confirm review').click();
     await agent.getByRole('button',{name:/Undo/}).click();
     await agent.getByText('Review cancelled').waitFor();
     if(await ticket.getByLabel('Correct urgency').inputValue()!=='high')throw Error('Urgency draft lost');
+    if(await tag.inputValue()!=='Invoice')throw Error('Reviewer tag lost on Undo');
     if(await ticket.getByLabel('Correct category').inputValue()!=='Billing & Payments')throw Error('Category draft lost');
     await ticket.getByText('Confirm review').click();
     await ticket.getByText('human reviewed').waitFor();
@@ -84,6 +91,11 @@ async function run(){
     const shipment=customer.locator('article').filter({hasText:'Missing parcel'});
     await shipment.getByText('manual review').waitFor({timeout:15000});
     await shipment.getByText(/Shipping & Delivery/).waitFor();
+    await agent.getByLabel('Reviewer tag').selectOption('Billing & Payments|Invoice');
+    await ticket.locator('small').filter({hasText:'Billing & Payments · Invoice'}).first().waitFor();
+    await agent.getByRole('button',{name:'Analytics',exact:true}).click();
+    await agent.locator('.distribution').filter({hasText:'Billing & Payments · Invoice'}).waitFor();
+    await agent.getByRole('button',{name:'Queue',exact:true}).click();
     await agent.screenshot({path:'desk.png'});
     await customer.screenshot({path:'mobile.png'});
   }finally{await browser.close()}

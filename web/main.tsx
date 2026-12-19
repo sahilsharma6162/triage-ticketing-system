@@ -4,11 +4,13 @@ import {io} from 'socket.io-client'
 import type Chart from 'chart.js/auto'
 import {Layers,ArrowRight,LogOut} from 'lucide-react'
 import './style.css'
+import tags from './taxonomy.json'
+const taxonomy:Record<string,Record<string,string>>=tags
 import {Analytics} from './Analytics'
 import {Badge,Button} from './ui'
 
 type User={id:number,role:string}
-type Ticket={confidence:number|null,provider:string|null,id:number,title:string,description:string,status:string,urgency:string,category:string|null,version:number,agent_id:number|null,routing_decision:string,created_at:string,escalated_at:string|null}
+type Ticket={subcategory?:string|null,confidence:number|null,provider:string|null,id:number,title:string,description:string,status:string,urgency:string,category:string|null,version:number,agent_id:number|null,routing_decision:string,created_at:string,escalated_at:string|null}
 type Session={accessToken:string,refreshToken:string}
 let session:Session|null=null
 let renewal:Promise<void>|null=null
@@ -141,9 +143,9 @@ function Decision({ticket:t}:{ticket:Ticket}){
 function App(){
   const [analytics,setAnalytics]=useState(false)
   const [reviewing,setReviewing]=useState(false)
-  const [edit,setEdit]=useState<{id:number,version:number,category:string,urgency:string}|null>(null)
+  const [edit,setEdit]=useState<{id:number,version:number,category:string,subcategory:string,urgency:string}|null>(null)
   function draftFor(t:Ticket){
-    return edit?.id===t.id&&edit.version===t.version?edit:{id:t.id,version:t.version,category:t.category||'',urgency:t.urgency}
+    return edit?.id===t.id&&edit.version===t.version?edit:{id:t.id,version:t.version,category:t.category||'',subcategory:t.subcategory||'',urgency:t.urgency}
   }
   const [queued,queue]=useState<{id:number,category:string,timer:number}|null>(null)
   useEffect(()=>{
@@ -166,6 +168,7 @@ function App(){
   const theme=<button type="button" className="theme" aria-pressed={dark} onClick={()=>setDark(!dark)}>Dark mode</button>
   const [user,setUser]=useState<User|null>(null),[tickets,setTickets]=useState<Ticket[]>([])
   const [error,setError]=useState(''),[register,setRegister]=useState(false),[busy,setBusy]=useState(false)
+  const [tag,setTag]=useState('')
   const [query,setQuery]=useState(''),[filter,setFilter]=useState('All')
   async function run(action:()=>Promise<void>){
     setBusy(true);setError('')
@@ -189,6 +192,11 @@ function App(){
   else if(query.trim())params.set('q',query.trim())
   if(!reviewing&&filter==='Review')params.set('routing_decision','manual_review')
   else if(!reviewing&&filter!=='All')params.set('status',filter)
+  if(!reviewing&&tag&&user&&user.role!=='customer'){
+    const [category,subcategory]=tag.split('|')
+    params.set('category',category)
+    params.set('subcategory',subcategory)
+  }
   if(pages.length)params.set('before',String(pages.at(-1)))
   const key=params.toString()
   async function refresh(){
@@ -272,6 +280,12 @@ function App(){
   {queued&&<div role="status" className="undo">Saving #{queued.id} as {queued.category} in 5 seconds. <Button onClick={()=>{queue(null);setNotice('Review cancelled')}}>Undo (Alt+Z)</Button></div>}
   {analytics?<Analytics load={api} revision={buckets}/>:<>
   {!reviewing&&<div className="flex gap-2"><input className="flex-1" placeholder="Search all tickets" maxLength={255} aria-label="Search" value={query} onChange={e=>{setQuery(e.target.value);setPages([])}}/><select aria-label="Filter" value={filter} onChange={e=>{setFilter(e.target.value);setPages([])}}>{['All','open','in_progress','resolved','closed','Review'].map(x=><option key={x}>{x}</option>)}</select></div>}
+  {staff&&!reviewing&&<label className="field">Reviewer tag<select value={tag} onChange={e=>{setTag(e.target.value);setPages([]);select(null)}}>
+    <option value="">All subcategories</option>
+    {Object.entries(taxonomy).map(([category,options])=><optgroup key={category} label={category}>
+      {Object.keys(options).map(name=><option value={category+'|'+name} key={name}>{category} · {name}</option>)}
+    </optgroup>)}
+  </select></label>}
   {notice&&<p role="status" className="text-sm text-indigo-700">{notice}</p>}
   {listError&&!loading&&<p role="alert" className="panel">Could not load tickets. <button className="underline" onClick={()=>{setLoading(true);refresh()}}>Try again</button></p>}
   {loading&&<p role="status" className="panel">Loading tickets…</p>}
@@ -289,7 +303,7 @@ function App(){
       const rows=e.currentTarget.closest('.rows')!.querySelectorAll<HTMLButtonElement>('.row')
       rows[index+(e.key==='ArrowDown'?1:-1)]?.focus()
     }}>
-      <span><strong>{t.title}</strong><small><code>#{t.id}</code> · {t.provider==='qwen-review'&&t.routing_decision==='manual_review'?'AI suggestion · ':''}{t.category||'Awaiting classification'}</small></span>
+      <span><strong>{t.title}</strong><small><code>#{t.id}</code> · {t.provider==='qwen-review'&&t.routing_decision==='manual_review'?'AI suggestion · ':''}{t.category||'Awaiting classification'}{t.subcategory?' · '+t.subcategory:''}</small></span>
       <span><Badge variant={t.urgency==='high'?'danger':t.urgency==='medium'?'warning':'muted'}>{t.urgency}</Badge><small><code>{deadline(t,now)}</code></small></span>
       <span><span>{t.status.replace('_',' ')}</span><small className="decision">{t.routing_decision.replace('_',' ')}</small></span>
       {staff&&<Classification ticket={t}/>}
@@ -311,11 +325,15 @@ function App(){
       setNotice('')
       queue({id:t.id,category:String(data.category),timer:window.setTimeout(()=>{
       queue(null)
-      run(async()=>{await api('tickets/'+t.id+'/review',{...data,version:t.version});setNotice('Review saved for ticket #'+t.id);await Promise.all([refresh(),totals()])})
+      run(async()=>{await api('tickets/'+t.id+'/review',{...data,subcategory:data.subcategory||null,version:t.version});setNotice('Review saved for ticket #'+t.id);await Promise.all([refresh(),totals()])})
       },5000)})
     }}>
-    <label className="field">Category<select name="category" aria-label="Correct category" value={draftFor(t).category} onChange={e=>setEdit({...draftFor(t),category:e.target.value})} required><option value="">Select category</option>
-    {['Technical Support','Billing & Payments','Account Access & Security','Feature Request','General Inquiry','Shipping & Delivery','Returns & Exchanges','Privacy & Data'].map(x=><option key={x}>{x}</option>)}</select></label>
+    <label className="field">Category<select name="category" aria-label="Correct category" value={draftFor(t).category} onChange={e=>setEdit({...draftFor(t),category:e.target.value,subcategory:''})} required><option value="">Select category</option>
+    {Object.keys(taxonomy).map(x=><option key={x}>{x}</option>)}</select></label>
+    <label className="field">Subcategory (optional)<select name="subcategory" value={draftFor(t).subcategory} onChange={e=>setEdit({...draftFor(t),subcategory:e.target.value})}>
+      <option value="">No tag</option>
+      {Object.entries(taxonomy[draftFor(t).category]||{}).map(([name,definition])=><option value={name} key={name}>{name} · {definition}</option>)}
+    </select></label>
     <label className="field">Urgency<select aria-label="Correct urgency" name="urgency" value={draftFor(t).urgency} onChange={e=>setEdit({...draftFor(t),urgency:e.target.value})}>{['low','medium','high'].map(x=><option key={x}>{x}</option>)}</select></label>
     <Button disabled={busy||!!queued}>Confirm review</Button></form></details>}
     {staff&&t.status!=='closed'&&<form className="flex flex-wrap gap-2" key={t.version} onSubmit={e=>{
@@ -339,7 +357,7 @@ function App(){
     if(draft.current?.payload!==payload) draft.current={payload,key:crypto.randomUUID()}
     const created=await api('tickets',fields,'POST',true,draft.current.key)
     draft.current=null
-    form.reset();setAnalytics(false);setReviewing(false);select(null);setQuery('');setFilter('All');setPages([]);setNotice('Ticket #'+created.ticket.id+' submitted.');await refresh()})}}>
+    form.reset();setAnalytics(false);setReviewing(false);select(null);setQuery('');setFilter('All');setTag('');setPages([]);setNotice('Ticket #'+created.ticket.id+' submitted.');await refresh()})}}>
   <h2>New ticket</h2><label className="field">Subject<input name="title" aria-label="Subject" placeholder="Subject" maxLength={255} required/></label><label className="field">Description<textarea name="description" aria-label="Description" placeholder="Describe the issue" rows={4} maxLength={4000} required/></label>
   <button className="primary flex items-center justify-between" disabled={busy}>Submit ticket<ArrowRight size={16}/></button></form>
   {staff&&<ImpactAdvisor/>}
