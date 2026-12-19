@@ -63,6 +63,11 @@ async function run(){
     await ticket.getByLabel('Correct category').selectOption('Billing & Payments');
     await ticket.getByLabel('Correct urgency').selectOption('high');
     await ticket.getByText('Confirm review').click();
+    await agent.getByRole('button',{name:/Undo/}).click();
+    await agent.getByText('Review cancelled').waitFor();
+    if(await ticket.getByLabel('Correct urgency').inputValue()!=='high')throw Error('Urgency draft lost');
+    if(await ticket.getByLabel('Correct category').inputValue()!=='Billing & Payments')throw Error('Category draft lost');
+    await ticket.getByText('Confirm review').click();
     await ticket.getByText('human reviewed').waitFor();
     await ticket.getByText('Confirmed by staff').waitFor();
     if(await ticket.locator('meter').count())throw Error('Stale model score after correction');

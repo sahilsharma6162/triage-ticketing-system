@@ -316,7 +316,7 @@ function App(){
     }}>
     <label className="field">Category<select name="category" aria-label="Correct category" value={draftFor(t).category} onChange={e=>setEdit({...draftFor(t),category:e.target.value})} required><option value="">Select category</option>
     {['Technical Support','Billing & Payments','Account Access & Security','Feature Request','General Inquiry','Shipping & Delivery','Returns & Exchanges','Privacy & Data'].map(x=><option key={x}>{x}</option>)}</select></label>
-    <label className="field">Urgency<select aria-label="Correct urgency" name="urgency" defaultValue={t.urgency}>{['low','medium','high'].map(x=><option key={x}>{x}</option>)}</select></label>
+    <label className="field">Urgency<select aria-label="Correct urgency" name="urgency" value={draftFor(t).urgency} onChange={e=>setEdit({...draftFor(t),urgency:e.target.value})}>{['low','medium','high'].map(x=><option key={x}>{x}</option>)}</select></label>
     <Button disabled={busy||!!queued}>Confirm review</Button></form></details>}
     {staff&&t.status!=='closed'&&<form className="flex flex-wrap gap-2" key={t.version} onSubmit={e=>{
       e.preventDefault();const fields=Object.fromEntries(new FormData(e.currentTarget))
