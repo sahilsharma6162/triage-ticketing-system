@@ -114,7 +114,37 @@ function deadline(t:Ticket,now:number){
   return minutes<=0?'SLA due':Math.floor(minutes/60)+'h '+minutes%60+'m left'
 }
 
+function Decision({ticket:t}:{ticket:Ticket}){
+  const human=t.routing_decision==='human_reviewed'
+  const auto=t.routing_decision==='auto_routed'
+  const pending=t.routing_decision==='pending'
+  const qwen=t.provider==='qwen-review'&&!human
+  const ml=t.provider==='distilbert'
+  const score=t.confidence
+  const measured=!human&&!pending&&(ml||t.provider?.startsWith('fallback-rules'))&&score!==null&&Number.isFinite(score)&&score>=0&&score<=1
+  return <section className="trace">
+    <h3>Why this routing?</h3>
+    <strong>{human?'Staff decision':auto?'Automatically routed':pending?'Waiting for classification':'Human decision needed'}</strong>
+    {!pending&&<p>{human?'Final category':qwen?'AI suggestion · Qwen3:4B':auto?'Predicted category':'Proposed category'} · {t.category||'Unavailable'}</p>}
+    {measured&&<><div className="track"><span style={{width:score*100+'%'}}/><i style={{left:ml?'90%':'70%'}}/></div>
+    <p>{ml?'Model score':'Heuristic'} {(score*100).toFixed(1)}% · {ml?'90% model':'70% router'} default. The active threshold is unavailable.</p></>}
+    <p>{human?'A staff member confirmed the category. See agent activity for changes.':
+      pending?'The worker has not returned a result yet.':
+      auto?'The score met the routing policy.':
+      qwen||t.provider==='manual-review'?'The automatic path was skipped. A policy flag or insufficient confidence can trigger review. The original score is unavailable.':
+      t.provider==='failed'||t.provider==='fallback-rules-api-error'?'Classification failed. Staff must verify this ticket.':'The routing policy requires staff confirmation.'}</p>
+  </section>
+}
+
 function App(){
+  const [reviewing,setReviewing]=useState(false)
+  const [queued,queue]=useState<{id:number,category:string,timer:number}|null>(null)
+  useEffect(()=>{
+    if(!queued)return
+    const cancel=(e:KeyboardEvent)=>{if(e.altKey&&e.code==='KeyZ')queue(null)}
+    window.addEventListener('keydown',cancel)
+    return ()=>{clearTimeout(queued.timer);window.removeEventListener('keydown',cancel)}
+  },[queued])
   const [now,setNow]=useState(Date.now)
   const [selected,select]=useState<number|null>(null)
   const [dark,setDark]=useState(()=>localStorage.getItem('theme')==='dark')
@@ -148,9 +178,10 @@ function App(){
   const draft=useRef<{payload:string,key:string}|null>(null)
   const criteria=useRef('')
   const params=new URLSearchParams({limit:'20'})
-  if(query.trim())params.set('q',query.trim())
-  if(filter==='Review')params.set('routing_decision','manual_review')
-  else if(filter!=='All')params.set('status',filter)
+  if(reviewing){params.set('routing_decision','manual_review');params.set('limit','1')}
+  else if(query.trim())params.set('q',query.trim())
+  if(!reviewing&&filter==='Review')params.set('routing_decision','manual_review')
+  else if(!reviewing&&filter!=='All')params.set('status',filter)
   if(pages.length)params.set('before',String(pages.at(-1)))
   const key=params.toString()
   async function refresh(){
@@ -222,7 +253,9 @@ function App(){
   {staff&&!reportReady&&!reportError&&<p role="status">Loading queue totals…</p>}
   {staff&&reportReady&&!reportError&&<div aria-label="Queue totals" role="group" aria-live="polite" className="stats grid grid-cols-2 md:grid-cols-4 gap-3">{[['Active',count('active')],['Awaiting review',count('review')],['SLA breached',count('breached')],['Resolved or closed',count('total')-count('active')]].map(([name,count])=><div key={name} className="panel"><div className="label">{name}</div><p className="text-3xl font-semibold mt-2 tabular-nums">{count}</p></div>)}</div>}
   <div className="grid md:grid-cols-[minmax(0,1fr)_340px] gap-5 items-start"><section id="tickets" tabIndex={-1} aria-label="Tickets" aria-busy={loading} className="space-y-3 min-w-0">
-  <div className="flex gap-2"><input className="flex-1" placeholder="Search all tickets" maxLength={255} aria-label="Search" value={query} onChange={e=>{setQuery(e.target.value);setPages([])}}/><select aria-label="Filter" value={filter} onChange={e=>{setFilter(e.target.value);setPages([])}}>{['All','open','in_progress','resolved','closed','Review'].map(x=><option key={x}>{x}</option>)}</select></div>
+  {staff&&<nav className="tabs" aria-label="Workspace">{['Queue','Review'].map((name,i)=><button key={name} aria-pressed={reviewing===!!i} onClick={()=>{setReviewing(!!i);setPages([]);select(null);setNotice('')}}>{name}</button>)}</nav>}
+  {queued&&<div role="status" className="undo">Saving #{queued.id} as {queued.category} in 5 seconds. <Button onClick={()=>{queue(null);setNotice('Review cancelled')}}>Undo (Alt+Z)</Button></div>}
+  {!reviewing&&<div className="flex gap-2"><input className="flex-1" placeholder="Search all tickets" maxLength={255} aria-label="Search" value={query} onChange={e=>{setQuery(e.target.value);setPages([])}}/><select aria-label="Filter" value={filter} onChange={e=>{setFilter(e.target.value);setPages([])}}>{['All','open','in_progress','resolved','closed','Review'].map(x=><option key={x}>{x}</option>)}</select></div>}
   {notice&&<p role="status" className="text-sm text-indigo-700">{notice}</p>}
   {listError&&!loading&&<p role="alert" className="panel">Could not load tickets. <button className="underline" onClick={()=>{setLoading(true);refresh()}}>Try again</button></p>}
   {loading&&<p role="status" className="panel">Loading tickets…</p>}
@@ -248,17 +281,27 @@ function App(){
     {active===t.id&&<div className="detail space-y-3">
     <p className="text-sm text-slate-600">{t.description}</p>
     <small>{new Date(t.created_at).toLocaleString()}</small>
+    {staff&&<Decision ticket={t}/>}
     {staff&&['open','in_progress'].includes(t.status)&&t.routing_decision!=='pending'&&
-    <details className="review"><summary className="cursor-pointer text-indigo-700 text-sm">Review classification</summary>
-    <p className="text-sm mt-2">Check the original message before confirming. Your decision will appear in the ticket history.</p>
-    <form className="flex gap-2 flex-wrap mt-3" key={'review'+t.version} onSubmit={e=>{
+    <details className="review" open={reviewing||undefined}><summary className="cursor-pointer text-indigo-700 text-sm">Review classification</summary>
+    <p className="text-sm mt-2">Check the original message before confirming. Accept the selection or correct it. Alt+C focuses category. Alt+Enter confirms within this form.</p>
+    <form className="flex gap-2 flex-wrap mt-3" key={'review'+t.version} onKeyDown={e=>{
+      if(!e.altKey)return
+      if(e.code==='KeyC')e.currentTarget.querySelector('select')?.focus()
+      if(e.key==='Enter'){e.preventDefault();e.currentTarget.requestSubmit()}
+    }} onSubmit={e=>{
       e.preventDefault();const data=Object.fromEntries(new FormData(e.currentTarget))
+      if(queued||busy)return
+      setNotice('')
+      queue({id:t.id,category:String(data.category),timer:window.setTimeout(()=>{
+      queue(null)
       run(async()=>{await api('tickets/'+t.id+'/review',{...data,version:t.version});setNotice('Review saved for ticket #'+t.id);await Promise.all([refresh(),totals()])})
+      },5000)})
     }}>
     <label className="field">Category<select name="category" aria-label="Correct category" defaultValue={t.category||''} required><option value="">Select category</option>
     {['Technical Support','Billing & Payments','Account Access & Security','Feature Request','General Inquiry','Shipping & Delivery','Returns & Exchanges','Privacy & Data'].map(x=><option key={x}>{x}</option>)}</select></label>
     <label className="field">Urgency<select aria-label="Correct urgency" name="urgency" defaultValue={t.urgency}>{['low','medium','high'].map(x=><option key={x}>{x}</option>)}</select></label>
-    <Button disabled={busy}>Confirm review</Button></form></details>}
+    <Button disabled={busy||!!queued}>Confirm review</Button></form></details>}
     {staff&&t.status!=='closed'&&<form className="flex flex-wrap gap-2" key={t.version} onSubmit={e=>{
       e.preventDefault();const fields=Object.fromEntries(new FormData(e.currentTarget))
       run(async()=>{await api('tickets/'+t.id,{...fields,agentId:Number(fields.agentId||user.id),version:t.version},'PATCH');await refresh()})
@@ -280,7 +323,7 @@ function App(){
     if(draft.current?.payload!==payload) draft.current={payload,key:crypto.randomUUID()}
     const created=await api('tickets',fields,'POST',true,draft.current.key)
     draft.current=null
-    form.reset();setQuery('');setFilter('All');setPages([]);setNotice('Ticket #'+created.ticket.id+' submitted.');await refresh()})}}>
+    form.reset();setReviewing(false);select(null);setQuery('');setFilter('All');setPages([]);setNotice('Ticket #'+created.ticket.id+' submitted.');await refresh()})}}>
   <h2>New ticket</h2><label className="field">Subject<input name="title" aria-label="Subject" placeholder="Subject" maxLength={255} required/></label><label className="field">Description<textarea name="description" aria-label="Description" placeholder="Describe the issue" rows={4} maxLength={4000} required/></label>
   <button className="primary flex items-center justify-between" disabled={busy}>Submit ticket<ArrowRight size={16}/></button></form>
   {staff&&<ImpactAdvisor/>}
