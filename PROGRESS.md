@@ -304,3 +304,10 @@ docker info --format '{{.ServerVersion}}'
 ```
 
 Local results were 15 Node, 7 Pytest (one warning), 4 Kaggle and 3 dummy scoring tests passed. Dashboard built, claims and 27 blinded records verified. Docker socket missing. Integration and browser suites were not rerun locally. Existing [four CI jobs](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50497772460) passed at 613a48f. Next action is the data decision above.
+
+### 20 December · five-category decision · base c77a0af (GitHub e865836)
+
+- [x] Inventory decision superseded by C + B. No external data. Approved free CI and isolated model artifacts. Direct HTTPS push lacked authentication, so GitHub connector commits have different IDs. Compare tree hashes.
+- [x] Frozen split. Ran the resume commands above. All 29 local tests, claims, blind checks and frontend build passed. Docker socket absent. Ran `.venv/bin/python -m experiments.five.split` then `.venv/bin/python -m pytest -q ml` (9 passed, one warning). From 1,024 complete tickets, zero identical normalized bodies, two near-copy links, zero conflicting labels. Excluded two IDs from assignment only. Across 934 groups, 622/100/300, no detected split or CV crossover. See experiments/five/README.md and frozen/manifest.json.
+- [x] Checked unsupported classes in ml/test_api.py, ml/api.py, services/prediction.js and services/router.js. Hints force review, unrecognised wording can escape. No eight-class claim.
+- [ ] Next fit clean base weights, select on validation alone, score once and report development-only CV. New label changes remain unapproved. Independent humans pending.
