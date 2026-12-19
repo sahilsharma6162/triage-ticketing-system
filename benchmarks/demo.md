@@ -2,6 +2,30 @@
 
 Use two isolated browser profiles and synthetic tickets. Set up a customer and an agent following the [startup instructions](../README.md). Use the default rules for a lightweight demo or enable the AI profile for actual inference. State which configuration is running.
 
+## Recording setup
+
+Use a fresh clone and a free loopback port 3000. In one terminal start an isolated demo. The default path uses local rules. Keep the generated account passwords off camera. No real customer or agent account is needed.
+
+```sh
+export COMPOSE_PROJECT_NAME="relaydemo$(openssl rand -hex 6)"
+export GEMINI_API_KEY='' AI_URL=''
+sh scripts/demo.sh
+curl -fsS --retry 30 --retry-all-errors --retry-delay 2 http://127.0.0.1:3000/ready
+```
+
+For the ML walkthrough, run the following in that terminal before seeding. Skip this block for rules. Verify the AI profile is running before attributing predictions to either model.
+
+```sh
+sh scripts/fetch-model.sh
+export AI_URL=http://ml:8000
+docker compose --profile ai up --build -d ml ollama
+docker compose exec ollama ollama pull qwen3:4b
+docker compose --profile ai up -d worker
+docker compose exec -T worker node -e "fetch('http://ml:8000/health').then(r=>r.json()).then(console.log)"
+```
+
+Run `node scripts/seed-demo.js` once. It creates two disposable accounts, promotes only the newly registered agent and submits six synthetic tickets. Check the provider column. If it reports a failed prediction, inspect the worker before recording. Open separate customer and agent browser profiles. After recording, `docker compose --profile ai stop` stops only this project and preserves its volumes.
+
 ## Live walkthrough
 
 1. **Show fast acceptance.** Open the browser network panel and submit a duplicate invoice request. The API returns 202 after saving a pending row. Its duration measures acceptance. The time until a category appears includes queueing, inference and notification delivery.

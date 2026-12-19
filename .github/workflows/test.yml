@@ -60,6 +60,7 @@ jobs:
       DB_PASSWORD: ephemeral_ci
       JWT_SECRET: ephemeral_ci_session_secret_used_only_in_disposable_runner
       GRAFANA_PASSWORD: ephemeral_ci
+      COMPOSE_PROJECT_NAME: relaydemoci
     steps:
       - uses: actions/checkout@v4
       - run: docker compose build api && docker compose --profile monitoring up -d --no-build db redis api prometheus grafana
@@ -79,6 +80,8 @@ jobs:
           npm install --prefix checks --no-save playwright
           checks/node_modules/.bin/playwright install chromium
           node checks/browser.cjs
+      - name: Exercise isolated demo data
+        run: node scripts/seed-demo.js
       - uses: actions/upload-artifact@v4
         with:
           name: browser-demo

@@ -90,3 +90,7 @@ Verified all 27 frozen IDs from the supplied HTML by parsing the embedded JSON w
 ### Dashboard checkpoint · base c1023f9
 
 Added responsive introduction and ticket workspace, live connection status, delayed chart loading with text fallback, explicit review and score states, keyboard navigation and list retry. Extended checks/browser.cjs. Ran `npm test` (15 passed), `npm run build --prefix web` (320.00 kB entry chunk and lazy chart), `node --check checks/browser.cjs` and `git diff --check`. Ran `PIP_CERT=/etc/ssl/cert.pem .venv/bin/pip install fastapi httpx pytest` and `.venv/bin/python -m pytest -q ml` (7 passed, Starlette httpx deprecation). Next verify Playwright and CI. Docker Desktop started but the sandbox denied socket access.
+
+### Local and demo verification · base ffcb67e
+
+CI 50458485474 passed API, ML and dashboard build. Playwright correctly caught duplicate “Agent activity” text in explanatory copy. Changed the copy, retained the assertion. Burst 100/100, 166.79 ms submission p95. The sandbox denies Docker socket access even after Desktop starts. Compose config passes with dummy environment. Use a clean clone and `sh scripts/verify-mac.sh` from Terminal. This starts a separate Compose project, runs tests, checks the browser flow and preserves the k6 exit status. Node 15 and Pytest 7 passed locally. Prepared demo setup in benchmarks/demo.md. Ran `sh -n scripts/verify-mac.sh`, `node --check scripts/seed-demo.js` and checked that seeding refuses a missing demo project name. Next check browser and seed CI.

@@ -12,3 +12,6 @@ private-feedback/
 
 candidate/
 experiments/__pycache__/
+
+.verify-cache/
+.verify-browsers/

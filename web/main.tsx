@@ -212,7 +212,7 @@ function App(){
     {staff&&<div className="classification"><Classification ticket={t}/></div>}
     {staff&&['open','in_progress'].includes(t.status)&&t.routing_decision!=='pending'&&
     <details className="review"><summary className="cursor-pointer text-indigo-700 text-sm">Review classification</summary>
-    <p className="text-sm mt-2">Check the original message before confirming. Your decision is recorded in agent activity.</p>
+    <p className="text-sm mt-2">Check the original message before confirming. Your decision will appear in the ticket history.</p>
     <form className="flex gap-2 flex-wrap mt-3" key={'review'+t.version} onSubmit={e=>{
       e.preventDefault();const data=Object.fromEntries(new FormData(e.currentTarget))
       run(async()=>{await api('tickets/'+t.id+'/review',{...data,version:t.version});setNotice('Review saved for ticket #'+t.id);await Promise.all([refresh(),totals()])})
