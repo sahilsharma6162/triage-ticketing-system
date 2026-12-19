@@ -141,6 +141,10 @@ function Decision({ticket:t}:{ticket:Ticket}){
 function App(){
   const [analytics,setAnalytics]=useState(false)
   const [reviewing,setReviewing]=useState(false)
+  const [edit,setEdit]=useState<{id:number,version:number,category:string,urgency:string}|null>(null)
+  function draftFor(t:Ticket){
+    return edit?.id===t.id&&edit.version===t.version?edit:{id:t.id,version:t.version,category:t.category||'',urgency:t.urgency}
+  }
   const [queued,queue]=useState<{id:number,category:string,timer:number}|null>(null)
   useEffect(()=>{
     if(!queued)return
@@ -310,7 +314,7 @@ function App(){
       run(async()=>{await api('tickets/'+t.id+'/review',{...data,version:t.version});setNotice('Review saved for ticket #'+t.id);await Promise.all([refresh(),totals()])})
       },5000)})
     }}>
-    <label className="field">Category<select name="category" aria-label="Correct category" defaultValue={t.category||''} required><option value="">Select category</option>
+    <label className="field">Category<select name="category" aria-label="Correct category" value={draftFor(t).category} onChange={e=>setEdit({...draftFor(t),category:e.target.value})} required><option value="">Select category</option>
     {['Technical Support','Billing & Payments','Account Access & Security','Feature Request','General Inquiry','Shipping & Delivery','Returns & Exchanges','Privacy & Data'].map(x=><option key={x}>{x}</option>)}</select></label>
     <label className="field">Urgency<select aria-label="Correct urgency" name="urgency" defaultValue={t.urgency}>{['low','medium','high'].map(x=><option key={x}>{x}</option>)}</select></label>
     <Button disabled={busy||!!queued}>Confirm review</Button></form></details>}
