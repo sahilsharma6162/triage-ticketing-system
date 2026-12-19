@@ -6,7 +6,23 @@ Triage is a support desk with optional ML-first triage, confidence-based routing
 
 [Queue](docs/screenshots/after/queue.png) · [Review](docs/screenshots/after/review.png) · [Mobile](docs/screenshots/after/focused.png) · [Analytics](docs/screenshots/after/analytics.png) · [Before the redesign](docs/screenshots/before/)
 
-## Benchmark results
+## Five-category candidate
+
+On 300 held-out tickets from a partly synthetic five-category fixture, DistilBERT achieved 90.33% (86.39%–93.75%) accuracy and 90.28% (86.34%–93.56%) macro F1. Automatic decisions matched 249/264 labels, 94.32% (91.42%–96.99%) accuracy at 88.00% (83.89%–91.88%) coverage. Parentheses show 95% group bootstrap intervals.
+
+The candidate uses a fresh grouped split of previously studied data. Its DistilBERT and automatic accuracy were lower than in the earlier screening. Coverage was higher. Qwen remains a suggestion for the reviewer. The released model and application thresholds are unchanged.
+
+[Full comparison, confusion matrix and cross-validation](benchmarks/five/README.md) · [Frozen IDs and hashes](experiments/five/frozen/manifest.json) · [Reproduction protocol](experiments/five/README.md)
+
+Shipping & Delivery, Returns & Exchanges and Privacy & Data have no training examples. Matching phrases force review even at high confidence. Unrecognised requests can still be misrouted. No eight-category accuracy is claimed.
+
+## Reviewer-assigned tags
+
+Staff can optionally select a subcategory when confirming or correcting a ticket. The queue filters by category and tag. Analytics counts the latest tagged decisions. [Shared taxonomy](web/taxonomy.json) defines 28 choices. The fixture has zero tagged examples in every subcategory. No subcategory model was trained.
+
+Compose runs migration 007 at API startup. For an existing non-Compose database with migrations through 006 applied, run `node scripts/migrate.js --tags-only` before starting this API. `node scripts/tag-counts.js` reports the latest reviewed examples per tag on the configured database. The [rollback](db/rollback/007_subcategories.sql) refuses to discard populated tags. Include an optional valid subcategory in approved feedback exports. Only consider separate future experiments after 50 reviewed examples per tag and a separate held-out evaluation.
+
+## Earlier evaluation · benchmark results
 
 [Generalization report](benchmarks/generalization.md) · The staff desk includes an optional incident priority estimator. Enter all six known measurements under **Estimate incident priority**. No ticket or deadline is changed automatically.
 

@@ -26,3 +26,11 @@ HF_HUB_OFFLINE=1 OMP_NUM_THREADS=2 python3 ml/replay.py models/distilbert-five-l
 [Clean release replay](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50331875501/job/155261375418) ran `HF_HUB_OFFLINE=1 OMP_NUM_THREADS=2 python ml/replay.py models/distilbert-five-labels.zip` in a fresh Linux checkout. The 200-ticket result was 0.905 accuracy and 0.903206022352968 macro F1. This replay preceded the Transformers major version upgrade.
 
 [Upgraded runtime replay](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50332489670/job/155263548447) used Transformers 5.27.1 and reproduced the same accuracy and macro F1 on all 200 holdout tickets.
+
+## Separate five-category candidate · 20 December 2026
+
+On 300 held-out tickets from a partly synthetic five-category fixture, DistilBERT achieved 90.33% (86.39%–93.75%) accuracy and 90.28% (86.34%–93.56%) macro F1. Automatic decisions matched 249/264 labels, 94.32% (91.42%–96.99%) accuracy at 88.00% (83.89%–91.88%) coverage. Parentheses show 95% group bootstrap intervals.
+
+[Training run](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50526120278) at `89da2050b80a3ad41960b3710228b4d774c5322a`. Temporary five-candidate artifact, weights SHA-256 `6e704fd76bcbe83e2b29791cbc341fd191d0b5b58d00aafdffd203d143aef30b`. The release above remains the application model. Base revision `12040accade4e8a0f71eabdb258fecc2e7e948be`. CPU, Transformers 4.57.6, scikit-learn 1.7.2. The [split card](experiments/five/README.md) fixes 622 training, 100 validation and 300 test cases, original seed and optimizer settings. Validation chose epoch 3 and threshold 0.70. [Reliability bins, confidence intervals and supporting evidence](benchmarks/five/README.md).
+
+This internal benchmark covers five classes only. Shipping & Delivery, Returns & Exchanges and Privacy & Data rely on review hints and staff judgement. Reviewer-assigned tags never enter these metrics. No external datasets, user reviews or Claude suggestions were added.
