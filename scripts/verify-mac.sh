@@ -1,6 +1,9 @@
 #!/bin/sh
 set -eu
-test "$(git branch --show-current)" = feature/placement-triage
+case "$(git branch --show-current)" in
+  feature/placement-triage|feature/frontend-upgrade) ;;
+  *) echo "Use a clean Triage feature branch"; exit 1 ;;
+esac
 test -z "$(git status --porcelain)"
 for path in .env node_modules checks/node_modules web/node_modules auth/node_modules .venv; do
   if test -e "$path"; then echo 'Use a fresh clone for isolated verification.'; exit 1; fi
@@ -21,7 +24,8 @@ npm test
 npm ci --prefix web --no-audit
 npm run build --prefix web
 python3 -m venv .venv
-PIP_CERT=/etc/ssl/cert.pem .venv/bin/pip install fastapi pytest httpx
+if [ -f /etc/ssl/cert.pem ]; then export PIP_CERT=/etc/ssl/cert.pem; fi
+.venv/bin/pip install fastapi pytest httpx
 .venv/bin/python -m pytest -q ml
 .venv/bin/python -m unittest discover -s experiments/kaggle
 docker compose exec -T api sh -ec 'cd checks && npm ci --no-audit && ./node_modules/.bin/jest --runInBand'

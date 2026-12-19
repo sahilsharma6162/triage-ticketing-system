@@ -15,3 +15,10 @@ candidate/
 
 .verify-cache/
 .verify-browsers/
+*.log
+**/*.log
+**/*.key
+**/.pytest_cache/
+**/.cache/
+**/coverage/
+**/*.safetensors

@@ -186,3 +186,7 @@ Base 70f6225 matched GitHub. Clean tree and no stash. No CLAUDE.md. Ran git bran
 - [ ] 11. Deployment on hold.
 
 70f6225 · Added checks/inference.py. Run TIME_INFERENCE=1 sh scripts/verify-ai.sh or sh scripts/time-inference.sh PROJECT on the existing isolated project. One warm-up pass and three sequential passes over 16 synthetic regression inputs. Median and nearest-rank p95 math checked with Python ranges. Timers wrap actual calls in a separate process. No model or worker code edits. Next inspect Linux and Mac results and full-history plus directory Gitleaks checks.
+
+a82c21f · Stage 3 form readiness verified with .venv/bin/python checks/verify_blind.py. Initial comparison with raw fixture IDs was invalid. The scorer hashes pairs of title and description. All 27 hash IDs, source text pairs and export control passed. No decisions created. When human files arrive use python3 benchmarks/score_review.py private-feedback/reviews.json with an optional second independent path.
+Stage 4 · Gitleaks job 155798991633 passed history and directory checks. MIT license present. Added log, private key, model and cache exclusions. git check-ignore demo.log .env.test models/x .cache/a .venv/x private-feedback/blind.json matched all six. Generator disposition pending.
+Stage 6 · scripts/verify-mac.sh rejected the current feature branch. Fixed the branch guard and made the CA path conditional. sh -n scripts/verify-mac.sh passed. Next run the README path on a fresh Linux checkout via [clean-check] and inspect timing CI.
