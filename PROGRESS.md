@@ -6,7 +6,7 @@ Base commit 2cb63f31e1a156bdf9beafa9051d86cb58fbc97f. The previous local copy wa
 
 - [ ] 1. Independent human evaluation. Form ready, 27 distinct IDs and only text fields plus ID. No human files received.
 - [x] 2. Separate the prior AI comparison and add per-class review recall and optional reviewer agreement.
-- [ ] 3. Dashboard polish and browser checks
+- [x] 3. Dashboard polish and browser checks
 - [ ] 4. Local Mac stack verification
 - [ ] 5. Demo seed and recording plan
 - [ ] 6. README and resume
@@ -94,3 +94,7 @@ Added responsive introduction and ticket workspace, live connection status, dela
 ### Local and demo verification · base ffcb67e
 
 CI 50458485474 passed API, ML and dashboard build. Playwright correctly caught duplicate “Agent activity” text in explanatory copy. Changed the copy, retained the assertion. Burst 100/100, 166.79 ms submission p95. The sandbox denies Docker socket access even after Desktop starts. Compose config passes with dummy environment. Use a clean clone and `sh scripts/verify-mac.sh` from Terminal. This starts a separate Compose project, runs tests, checks the browser flow and preserves the k6 exit status. Node 15 and Pytest 7 passed locally. Prepared demo setup in benchmarks/demo.md. Ran `sh -n scripts/verify-mac.sh`, `node --check scripts/seed-demo.js` and checked that seeding refuses a missing demo project name. Next check browser and seed CI.
+
+### Browser pass and demo response fix · base 51d1936
+
+Playwright passed in 50458695957 including mobile, keyboard focus, retry, real-time status and human review. Seed failed because registration returns HTTP 201 plain text. Handle that explicitly without loosening ticket response parsing. Ran `node --check scripts/seed-demo.js`, `npm test` and `.venv/bin/python -m pytest -q ml`. Mac verification awaits Terminal output from mac-check19 at 51d1936. Next recheck seed CI and finalize docs.

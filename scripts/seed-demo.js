@@ -18,6 +18,7 @@ async function request(path,body,token){
     body:body?JSON.stringify(body):undefined
   });
   if(!res.ok)throw Error(path+' returned '+res.status);
+  if(path==='/auth/register'&&res.status===201)return res.text();
   return res.json();
 }
 
