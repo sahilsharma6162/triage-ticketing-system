@@ -6,11 +6,14 @@ const app = express();
 require("./auth/ops")(app);
 app.use(express.json({limit:'128kb',inflate:false}));
 
-// Log requests
-app.use((req, res, next) => {
-  console.log(`[HTTP] ${req.method} ${req.path}`);
-  next();
-});
+if (process.env.LOG_REQUESTS === '1') {
+  app.use((req, res, next) => {
+    res.once('finish', () => {
+      console.log('[HTTP]', req.method, req.route?.path || 'unmatched', res.statusCode);
+    });
+    next();
+  });
+}
 
 // Health check endpoint
 app.get('/health', (req, res) => {
