@@ -153,3 +153,17 @@ From a clean feature-branch clone with Docker Desktop running, Node 22, Python 3
 GitHub Actions exercises PostgreSQL 16, Redis, session rotation, queue failure recovery, Jest and Supertest, web compilation, FastAPI, Compose, k6 and a browser workflow. The training and inference workflows target the feature branch separately. Inference and screened evaluation download the pinned release. A separate approval is required before publishing any new checkpoint.
 
 [Private AWS deployment files](deploy/aws/README.md) are provided for review. No cloud deployment is enabled. Before public use, add TLS, restrict diagnostics, review privacy and data retention, configure backups, calibrate on independent labels and validate capacity. The current system is a single-organization demo.
+
+## Local verification
+
+On 19 December 2026, a Docker Desktop run on a MacBook Air M4 passed both synthetic workflow probes. DistilBERT routed “Extra charge” automatically. “Late parcel” went to staff with a Qwen3:4B suggestion. Undo left no review row. The correction survived refresh, reached PostgreSQL and appeared in the customer session. Prometheus scraped the API and Grafana responded. This verifies integration, not classification accuracy.
+
+Repeat from the repository root with Docker Compose 2.24.4 or later, Node 22, Python 3, curl, unzip, shasum and OpenSSL. Use free loopback ports 3100 and 3101 and allow space for the public model downloads.
+
+```sh
+npm install --prefix checks --no-save playwright
+checks/node_modules/.bin/playwright install chromium
+sh scripts/verify-ai.sh
+```
+
+The script creates an isolated project with temporary configuration. Keep its printed project name to repeat the timing check or stop its containers. Do not share raw logs or local configuration. The separate rules-only Mac submission benchmark is documented above.

@@ -169,3 +169,20 @@ All four jobs passed in 50489475227. Run 50489475189 used node checks/capture.cj
 Snapshot performance output was zero without a navigation timing sample. Reproduce on an isolated Linux runner using the capture job in .github/workflows/desk.yml with STAGE=after. Run docker compose up -d --build, wait for /ready, node scripts/seed-demo.js, npm install --prefix checks --no-save playwright axe-core lighthouse, checks/node_modules/.bin/playwright install chromium, node checks/capture.cjs after. Run node checks/browser.cjs on the separate disposable stack from test.yml after the k6 fixtures. No real customer inputs.
 
 [Full AI integration](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50489897840/job/155790033812) passed on Linux at 6e29534 with sh scripts/verify-ai.sh. Two synthetic probes validated DistilBERT automatic routing and Qwen review. Undo left zero review rows. Refresh retained the edit, PostgreSQL stored the correction and the customer view received the update. These are workflow checks, not accuracy data. Later urgency draft change tested by the standard Playwright suite at 37e75ab. Dark chart labels visually rechecked. Next verify this optional AI stack on the Mac when host access permits. The earlier Mac rules run is separate. Human scoring waits for independent exports. Deployment remains on hold.
+
+## Finish checklist · 19 December 2026
+
+Base 70f6225 matched GitHub. Clean tree and no stash. No CLAUDE.md. Ran git branch --show-current, git status, git stash list and git log --oneline -20. npm test 15 passed, .venv/bin/python -m pytest -q ml 7 passed with one warning, .venv/bin/python -m unittest discover -s experiments/kaggle 4 passed, npm run build --prefix web passed. CI 50490292359 passed all four jobs. Docker socket denied here.
+- [x] 1. Local verification. Earlier pending entry superseded by the Mac log from sh scripts/verify-ai.sh using an existing Playwright install via NODE_PATH and PLAYWRIGHT_BROWSERS_PATH. Both routing paths, monitoring, Undo, correction, feedback and customer update passed. Reproduction in README.
+- [ ] 2. Inference timings next.
+- [ ] 3. Human review awaits independent exports.
+- [ ] 4. Hygiene.
+- [ ] 5. Consistency.
+- [ ] 6. Fresh checkout.
+- [x] 7. Frontend already complete, see 37e75ab above.
+- [ ] 8. Portfolio.
+- [ ] 9. Interview.
+- [ ] 10. Freeze and review PR.
+- [ ] 11. Deployment on hold.
+
+70f6225 · Added checks/inference.py. Run TIME_INFERENCE=1 sh scripts/verify-ai.sh or sh scripts/time-inference.sh PROJECT on the existing isolated project. One warm-up pass and three sequential passes over 16 synthetic regression inputs. Median and nearest-rank p95 math checked with Python ranges. Timers wrap actual calls in a separate process. No model or worker code edits. Next inspect Linux and Mac results and full-history plus directory Gitleaks checks.

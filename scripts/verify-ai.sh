@@ -23,3 +23,6 @@ ready().catch(e=>{console.error(e);process.exitCode=1})
 JS
 curl -fsS http://127.0.0.1:3101/api/health
 node checks/ai.cjs
+if [ "${TIME_INFERENCE:-0}" = 1 ]; then
+  sh scripts/time-inference.sh "$COMPOSE_PROJECT_NAME"
+fi

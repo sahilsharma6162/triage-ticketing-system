@@ -47,4 +47,14 @@ jobs:
       - run: |
           npm install --prefix checks --no-save playwright
           checks/node_modules/.bin/playwright install chromium
-          sh scripts/verify-ai.sh
+          TIME_INFERENCE=1 sh scripts/verify-ai.sh
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          docker run --rm -v "$PWD:/repo:ro" -w /repo ghcr.io/gitleaks/gitleaks:v8.24.3 git --redact --log-opts=--all .
+          docker run --rm -v "$PWD:/repo:ro" -w /repo ghcr.io/gitleaks/gitleaks:v8.24.3 dir --redact .
