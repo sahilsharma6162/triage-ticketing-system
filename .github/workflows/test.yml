@@ -47,6 +47,7 @@ jobs:
       - run: python -m pytest -q ml
       - run: python -m unittest discover -s experiments/kaggle
       - run: python checks/claims.py
+      - run: python checks/data_card.py
       - run: python -m unittest discover -s benchmarks -p 'test_score_review.py'
   dashboard:
     runs-on: ubuntu-latest

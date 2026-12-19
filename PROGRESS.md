@@ -1,5 +1,9 @@
 # Triage progress · 19 December 2026
 
+## Pre-merge source and privacy check · 20 December 2026
+
+Full Gitleaks job 155916052156 at 630d419 verified both branch refs including 613a48f. A non-shallow all-ref scan covered 91 commits. No leaks in history or directory. Ran git log --oneline -- data/test-tickets.json and compared the three fixture revisions. Owner confirmed authorship or generation, fictional contact references and an explicit MIT grant for this fixture. See DATA_CARD.md. Report titles replaced with scenario IDs, and inquiry row headings limited to IDs. Run python3 checks/data_card.py and python3 checks/claims.py. No raw fixture changes. Next repeat CI and full-history checks on updated heads. No release, merge or deployment at this checkpoint.
+
 ## 19 December · Placement checklist
 
 Last tested code commit 5b3ed8de09c0b489b73ae3f504417ecb33735652. Run `git log -1 --oneline` for the latest documentation checkpoint. Only independent human decisions remain in scope. No AWS activity. Next collect one or two independent exports using the offline form and run the scorer below. Before recording stop the separate verification project to free port 3000.
@@ -342,3 +346,5 @@ Local results were 15 Node, 7 Pytest (one warning), 4 Kaggle and 3 dummy scoring
 ## Merge preflight · 20 December 2026
 
 Base abc0d1b. PR #1 at 613a48f and PR #2 at abc0d1b passed all four PR checks in 50497772460 and 50528079673. Local history diverged so use isolated checkouts of the remote heads. Expanded the existing Gitleaks job to both branches. Require a complete checkout and both refs before git --redact --log-opts=--all and dir --redact. No local Docker socket. Next verify scan and resolve fixture provenance. No merge or release yet.
+
+20 December · 630d419. PR #1 clarification head 4b6aa7d. Verified original fixture SHA, 1,025 IDs, 1,024 complete rows, 8 JSON benchmark reports, 8 ID-only files and 300 binary route decisions with python3 checks/data_card.py. Ran python3 checks/claims.py and python -m pytest -q ml on both worktrees (7 and 15 tests passed, one warning each). Owner confirmed all three contact-like references are fictional and granted MIT explicitly. No full-text replacement needed. Final v2 notes include the weights, split manifest, split digests and CV evidence. Priorities are release approval, exact-head Gitleaks and four green PR jobs before any merge.
