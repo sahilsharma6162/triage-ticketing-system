@@ -1,8 +1,10 @@
-# Relay · Smart Ticket Triage & Dashboard
+# Triage · Support desk
 
-Relay is a support desk with optional ML-first triage, confidence-based routing and LLM-assisted human review. The default demo uses local rules. Enable the AI profile for DistilBERT and Qwen3:4B. It accepts a ticket before classification finishes, sends uncertain cases to staff, and records the final decision. Customers can track their own tickets. Agents and administrators can correct predictions and follow a ticket through resolution.
+Triage is a support desk with optional ML-first triage, confidence-based routing and LLM-assisted human review. The default demo uses local rules. Enable the AI profile for DistilBERT and Qwen3:4B. It accepts a ticket before classification finishes, sends uncertain cases to staff, and records the final decision. Customers can track their own tickets. Agents and administrators can correct predictions and follow a ticket through resolution.
 
 [Model card](MODEL_CARD.md) · [Security audit](SECURITY_AUDIT.md) · [Demo script](benchmarks/demo.md) · [Interview Q&A](benchmarks/interview.md) · [Hybrid routing checks](benchmarks/hybrid.md)
+
+[Queue](docs/screenshots/after/queue.png) · [Review](docs/screenshots/after/review.png) · [Mobile](docs/screenshots/after/focused.png) · [Analytics](docs/screenshots/after/analytics.png) · [Before the redesign](docs/screenshots/before/)
 
 ## Benchmark results
 
@@ -40,7 +42,14 @@ Use Docker with Compose v2. Run from a fresh checkout. This creates a private co
 sh scripts/demo.sh
 ```
 
-Open [Relay](http://127.0.0.1:3000) and [Swagger UI](http://127.0.0.1:3000/docs/). The default configuration needs no AI key. Use synthetic tickets only. Docker initializes an empty volume automatically. **Never run db/schema.sql against an existing database. It drops the tickets table.** Back up existing data and run `docker compose exec api node scripts/migrate.js` for additive migrations. Keep the database password stable across restarts.
+Open [Triage](http://127.0.0.1:3000) and [Swagger UI](http://127.0.0.1:3000/docs/). The default configuration needs no AI key. Use synthetic tickets only. Docker initializes an empty volume automatically. **Never run db/schema.sql against an existing database. It drops the tickets table.** Back up existing data and run `docker compose exec api node scripts/migrate.js` for additive migrations. Keep the database password stable across restarts.
+
+### Using the workspace
+
+- **Queue** — Focus a ticket and use ↑ or ↓ to move, Enter to expand and Escape to close. SLA time uses the creation date and current urgency. The decision panel shows documented defaults because runtime thresholds are absent from the ticket response.
+- **Review** — Check the original message and edit the proposed category or urgency. Within the form, Alt+C focuses category and Alt+Enter confirms. Undo or Alt+Z cancels during the five-second delay. Keep the page open until the save is confirmed. The server checks the ticket version.
+- **Analytics** — Counts reflect current ticket states across accessible pages. A staff decision replaces the previous route. The confidence distribution excludes unavailable scores and completed reviews. SLA escalation counts reflect recorded flags. A paginated read can span updates.
+- **Demo** — Open [the labelled workspace](http://127.0.0.1:3000/?demo=synthetic) only on an isolated synthetic stack. The query parameter adds a visible label. It does not change the data source.
 
 ### Three-minute demo
 

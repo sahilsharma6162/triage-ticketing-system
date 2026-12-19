@@ -154,3 +154,18 @@ All four jobs passed in 50489475227. Run 50489475189 used node checks/capture.cj
 95f8116 · Integration 155788555016 verified ML readiness, monitoring, DistilBERT auto and Qwen manual routing. Undo wrote zero rows. The correction then saved the original suggestion instead of the edited category. Preserve the draft by ticket ID and version and check the selection before and after Undo and explicit refresh. Run sh scripts/verify-ai.sh on an isolated runner. Next verify the database and live update.
 
 6e29534 · 95f8116 passed the four suites in 50489780946 and capture 50489780812. Lighthouse accessibility now 100 for all four, other categories unchanged. Preserve urgency as well as category and verify both fields after cancellation in checks/browser.cjs. npm run build --prefix web and node --check checks/browser.cjs passed. Next confirm integration 50489897840 and archive fresh evidence.
+
+### Step 5 · 37e75ab
+[Standard checks](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50490000705) passed all four jobs, including six Jest/Supertest tests, both k6 checks with 100 of 100 successful per run, and Playwright correction, Undo and live update. Local npm test 15, .venv/bin/python -m pytest -q ml 7 with one warning, .venv/bin/python -m unittest discover -s experiments/kaggle 4. npm run build --prefix web passed.
+[Browser evidence](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50490000706) passed. Twelve labelled synthetic screenshots under docs/screenshots/after. No horizontal overflow or automated axe violations in the sampled states at 360 or 1440 CSS pixels. This does not establish full WCAG compliance. Review the 360px controls and dark chart by eye.
+
+| Lighthouse mode | Performance | Accessibility | Best practices | SEO |
+|---|---:|---:|---:|---:|
+| Landing navigation | 100 | 100 | 96 | 90 |
+| Queue and detail snapshot | — | 100 | 100 | 75 |
+| Review snapshot | — | 100 | 100 | 75 |
+| Analytics snapshot | — | 100 | 100 | 75 |
+
+Snapshot performance output was zero without a navigation timing sample. Reproduce on an isolated Linux runner using the capture job in .github/workflows/desk.yml with STAGE=after. Run docker compose up -d --build, wait for /ready, node scripts/seed-demo.js, npm install --prefix checks --no-save playwright axe-core lighthouse, checks/node_modules/.bin/playwright install chromium, node checks/capture.cjs after. Run node checks/browser.cjs on the separate disposable stack from test.yml after the k6 fixtures. No real customer inputs.
+
+[Full AI integration](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50489897840/job/155790033812) passed on Linux at 6e29534 with sh scripts/verify-ai.sh. Two synthetic probes validated DistilBERT automatic routing and Qwen review. Undo left zero review rows. Refresh retained the edit, PostgreSQL stored the correction and the customer view received the update. These are workflow checks, not accuracy data. Later urgency draft change tested by the standard Playwright suite at 37e75ab. Dark chart labels visually rechecked. Next verify this optional AI stack on the Mac when host access permits. The earlier Mac rules run is separate. Human scoring waits for independent exports. Deployment remains on hold.

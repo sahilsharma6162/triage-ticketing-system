@@ -1,6 +1,6 @@
-# Relay demonstration and engineering questions
+# Triage demonstration and engineering questions
 
-Use two isolated browser profiles and synthetic tickets. Set up a customer and an agent following the [startup instructions](../README.md). Use the default rules for a lightweight demo or enable the AI profile for actual inference. State which configuration is running.
+Open [the labelled desk](http://127.0.0.1:3000/?demo=synthetic) in two isolated browser profiles. Use synthetic tickets only. Set up a customer and an agent following the [startup instructions](../README.md). Use the default rules for a lightweight demo or enable the AI profile for actual inference. State which configuration is running.
 
 ## Recording setup
 
