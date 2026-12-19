@@ -235,3 +235,72 @@ f582d2b · Task 3 verified via REPLAY_INQUIRY=1 sh scripts/verify-ai.sh at c587a
 Task 4 read-only PR review used git diff --name-only 0935dca...HEAD, git ls-tree -rl HEAD, git diff --check 0935dca...HEAD and git grep for personal paths, breakpoints and evaluation wording. No tracked private environment, weights, logs or dependencies found. MIT license present. Scans passed at f582d2b. See benchmarks/premerge.md. Review PR #1 only. Next verify final head and wait for explicit merge authorization.
 
 f582d2b · Both standard runs passed (50497510207 PR and 50497505484 push). PR k6 burst 117.62 ms and push 102.64 ms p95. sh scripts/verify-mac.sh in 50497505488 passed including 6 Jest/Supertest, browser and a slightly slower 169.56 ms p95 fresh-checkout burst. Each burst accepted 100/100. Existing 200 ms limit unchanged. Local npm test 15, .venv/bin/python -m pytest -q ml 7 with one warning, .venv/bin/python -m unittest discover -s experiments/kaggle 4, python3 -m unittest discover -s benchmarks 3 dummy cases, python3 checks/claims.py, .venv/bin/python checks/verify_blind.py, npm run build --prefix web and git diff --check passed. No Mac CPU result or human exports available.
+
+## Evaluation expansion
+
+19 December 2026 · Base and last verified code commit `613a48f55fd41d1e74490abdcfc4a6dd59a06fe8` on feature/frontend-upgrade. The preceding log ends at f582d2b. The next commit recorded the inquiry and pre-merge reports. No CLAUDE.md present. Clean base, empty stash. New local branch feature/larger-eval. No push, PR edit, model change or data change.
+
+- [x] 1. Read-only data inventory. Totals reported before branching. Counts below precede any new deduplication.
+- [ ] 2–9. Paused before cleaning. Decide whether to source licensed public data for all eight categories (recommended), use grouped cross-validation on five, or accept a smaller five-category holdout. Obtain specific source and licence approval before downloading. No new independent human labels available.
+
+| Category | Local raw | Local complete | Tobi proxy | Bitext supplement | Bitext challenge |
+|---|---:|---:|---:|---:|---:|
+| Technical Support | 205 | 205 | 5,019 | 0 | 0 |
+| Billing & Payments | 205 | 205 | 1,568 | 741 | 853 |
+| Account Access & Security | 205 | 205 | 4,157 | 987 | 989 |
+| Feature Request | 205 | 205 | 1,595 | 0 | 0 |
+| General Inquiry | 205 | 204 | 525 | 975 | 969 |
+| Shipping & Delivery | 0 | 0 | 12 | 2,577 | 743 |
+| Returns & Exchanges | 0 | 0 | 914 | 0 | 0 |
+| Privacy & Data | 0 | 0 | 269 | 0 | 0 |
+| Total | 1,025 | 1,024 | 14,059 | 5,280 | 3,554 |
+
+Local fixture is partly synthetic with no separate dataset licence identified. Three workspace copies have identical SHA-256 matching MODEL_CARD.md. test_1008 lacks a description. All complete rows already participated in the earlier evaluation workflow (824 training, 200 holdout including the screened 195). A 750-row holdout leaves 274 before validation or deduplication. No fresh eight-category benchmark is possible locally. The 27 blinded rows are a subset. AI answers are excluded. The repository's 16 authored regression cases (two per class) are test code only. Six unlabelled demo prompts are excluded.
+
+External counts are historical aggregates only. No raw external CSVs found. Licences as recorded in experiments/NOTICE.txt and benchmarks/grouped.json. Do not add overlapping targets or treat proxy mappings as independent labels.
+
+- Tobi Bueck customer-support-tickets, CC BY-NC 4.0. Of 48,587 source rows, 18,825 have usable priority labels (7,196 high, 7,770 medium, 3,859 low). The category subset uses queue and tag heuristics. Bitext customer support, CDLA-Sharing-1.0, contributed 8,834 selected intent mappings across two earlier partitions. Both sources need provenance and overlap checks.
+- Kaggle suraj520/customer-support-ticket-dataset v1, CC0. 8,469 raw, 8,228 usable native types (1,702 refund requests, 1,691 technical issues, 1,599 product inquiries, 1,600 billing inquiries, 1,636 cancellation requests). Separate priority target on 8,238 rows (4,115 high, 2,128 medium, 1,995 low). No approved eight-class mapping.
+- Kaggle albertobircoci/support-ticket-priority-dataset-50k v1, CC0. Structured priority only (7,500 high, 17,500 medium, 25,000 low).
+
+Resume and inventory commands from the project root on this workstation
+
+```sh
+git branch --show-current
+git status
+git stash list
+git log --oneline -20
+git ls-files data benchmarks experiments
+find .. -type d \( -name node_modules -o -name .git -o -name .venv -o -name dist \) -prune -o -type f \( -name '*.csv' -o -name '*.parquet' -o -name '*.zip' -o -name '*.jsonl' -o -name '*.json' -o -name '*.gz' \) -print
+shasum -a 256 ../*/data/test-tickets.json
+python3 ml/audit.py
+python3 - <<'PY'
+import json
+from collections import Counter
+def read(name):
+    with open(name+'.json') as f:
+        return json.load(f)
+rows=read('data/test-tickets')
+print(len(set(x['id'] for x in rows)), Counter(x['expectedCategory'] for x in rows), [x['id'] for x in rows if not (x.get('description') or '').strip()])
+print(Counter(x['expected'] for x in read('benchmarks/hybrid-regression')['cases']))
+n=read('benchmarks/noncommercial')
+s=n['augmented']['supplement']
+print(n['usable']+sum(n['excluded'].values()), n['urgency']['counts'], n['categories']['counts'], s['added'])
+print({k:v['support'] for k,v in s['challenge'].items() if isinstance(v,dict)})
+g=read('benchmarks/grouped')['grouped']
+for k in ['tickets','impact']:
+    print(g[k]['ref'],g[k]['license'],g[k]['raw'])
+for task in [g['tickets']['ticket_type'],g['tickets']['priority'],g['impact']]:
+    print(task['n'],task['classes'])
+PY
+npm test
+.venv/bin/python -m pytest -q ml
+.venv/bin/python -m unittest discover -s experiments/kaggle
+.venv/bin/python -m unittest discover -s benchmarks -p 'test_score_review.py'
+npm run build --prefix web
+python3 checks/claims.py
+.venv/bin/python checks/verify_blind.py
+docker info --format '{{.ServerVersion}}'
+```
+
+Local results were 15 Node, 7 Pytest (one warning), 4 Kaggle and 3 dummy scoring tests passed. Dashboard built, claims and 27 blinded records verified. Docker socket missing. Integration and browser suites were not rerun locally. Existing [four CI jobs](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50497772460) passed at 613a48f. Next action is the data decision above.
