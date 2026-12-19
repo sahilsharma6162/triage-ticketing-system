@@ -83,18 +83,6 @@ test('browser policy, malformed input and customer permissions',async()=>{
   for(const path of ['queue','tickets/1/history','reports/triage'])
     await request(server).get('/api/'+path).auth(token,{type:'bearer'}).expect(403);
 });
-test('auth requests are rate limited before password verification',async()=>{
-  for(let i=0;i<31;i++){
-    const response=await request(server).post('/api/auth/login').send({});
-    if(response.status===429){
-      expect(response.headers['retry-after']).toBeDefined();
-      return;
-    }
-    expect(response.status).toBe(400);
-  }
-  throw Error('Missing auth rate limit');
-});
-
 test('review validates tag pairs and the queue filters by both fields',async()=>{
   const email=randomUUID()+'@example.org',password=randomUUID();
   await request(server).post('/api/auth/register').send({email,password}).expect(201);
@@ -109,4 +97,16 @@ test('review validates tag pairs and the queue filters by both fields',async()=>
   await get('Invoice').expect(400);
   expect((await get('Outage').expect(200)).body.tickets.some(t=>t.id===id)).toBe(true);
   expect((await get('Bug').expect(200)).body.tickets.some(t=>t.id===id)).toBe(false);
+});
+
+test('auth requests are rate limited before password verification',async()=>{
+  for(let i=0;i<31;i++){
+    const response=await request(server).post('/api/auth/login').send({});
+    if(response.status===429){
+      expect(response.headers['retry-after']).toBeDefined();
+      return;
+    }
+    expect(response.status).toBe(400);
+  }
+  throw Error('Missing auth rate limit');
 });
