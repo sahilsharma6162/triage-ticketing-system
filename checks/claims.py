@@ -30,6 +30,8 @@ for path, figures in {
     'benchmarks/interview.md': base + routing + [priority],
     'benchmarks/resume.md': routing,
     'web/main.tsx': routing,
+    'benchmarks/portfolio.md': routing,
+    'RELEASE_NOTES.md': base + routing + [priority],
 }.items():
     body = Path(path).read_text()
     for value in figures:

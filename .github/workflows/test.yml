@@ -45,6 +45,8 @@ jobs:
           python-version: '3.11'
       - run: pip install fastapi httpx pytest
       - run: python -m pytest -q ml
+      - run: python -m unittest discover -s experiments/kaggle
+      - run: python checks/claims.py
   dashboard:
     runs-on: ubuntu-latest
     steps:
