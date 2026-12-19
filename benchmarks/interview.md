@@ -32,6 +32,8 @@ The partly synthetic repository fixture had 1,024 complete tickets. Training use
 
 Screening for template overlap after training excluded five cases. Of 195 remaining, 168 were automatically routed. The automatic subset achieved 94.64% accuracy at 86.15% coverage, with nine errors. DistilBERT alone gave the same answers on that subset. Across all 195, DistilBERT achieved 90.77% and hybrid suggestions achieved 89.23%. Independent human decisions are required for a final workflow score. Post-hoc screening and generated text limit generalization.
 
+**AI-assisted review simulation (Claude-suggested labels).** Claude supplied the 27 deferred labels. No human labeled these cases in this simulation. Claude is outside the product. Qwen3:4B is the product’s advisory model. The simulation matched 20/27 deferred references (74.07%) and 179/195 overall (91.79%) after adding 159 automatic matches. DistilBERT alone matched 177/195 (90.77%). The displayed rates differ by 1.02 percentage points, just two tickets out of 195. The results are comparable. This difference provides no statistically meaningful evidence of a gain.
+
 ## How does priority work?
 
 Ticket urgency uses rules. A separate staff tool takes six measured incident attributes. Logistic regression achieved 87.16% accuracy across 50,000 Kaggle incidents with companies held out across five folds. It provides advice without changing the ticket. High, medium and low SLA deadlines are 4, 24 and 72 hours from creation. A worker checks for overdue open cases every minute.

@@ -34,6 +34,10 @@ The [noncommercial evaluation](experiments/README.md) covers 18,825 priority-lab
 
 The screened set removes five potential template overlaps from the 200-ticket holdout after training. The 27 deferred cases require independent human decisions before end-to-end accuracy can be reported. The incident model uses structured fields unavailable from text alone.
 
+**AI-assisted review simulation (Claude-suggested labels).** Claude supplied the 27 deferred labels. No human labeled these cases in this simulation. Claude is outside the product. Qwen3:4B is the product’s advisory model. The simulation matched 20/27 deferred references (74.07%) and 179/195 overall (91.79%) after adding 159 automatic matches. DistilBERT alone matched 177/195 (90.77%). The displayed rates differ by 1.02 percentage points, just two tickets out of 195. The results are comparable. This difference provides no statistically meaningful evidence of a gain.
+
+**Limitations.** The screened set has only 195 cases and the review bucket has 27. Claude matched 5/10 General Inquiry cases. Billing & Payments had just one deferred case, which Claude missed. Independent human evaluation remains pending. [Evaluation details](benchmarks/hybrid.md)
+
 ## Background inference latency
 
 [Linux Docker job 155798991883](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50492805476/job/155798991883) ran on x86-64 with two OpenMP threads. The classifier used CPU. Ollama reported nonzero VRAM allocation, so the Qwen timings cannot be assumed to represent a CPU-only Mac.

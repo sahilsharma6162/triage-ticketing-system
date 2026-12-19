@@ -85,9 +85,9 @@ Prepared a 150-second script and evidence-scoped bullets in benchmarks/demo.md a
 
 Upgraded hybrid run 50332489733 job 155263549334 matched paired counts exactly. Updated benchmarks/hybrid.md with latency increases and full comparison. Verified setup in an isolated shell with synthetic openssl and docker stubs, including mode 0600 and preserving an existing config. Simulated 27 browser form selections and checked export structure in memory using Node, without recording any human decisions. Check the form manually in a browser.
 
-## Supplemental AI comparison
+## AI-assisted review simulation (Claude-suggested labels)
 
-Verified all 27 frozen IDs from the supplied HTML by parsing the embedded JSON without executing scripts. Ran `python3 benchmarks/score_review.py private-feedback/claude.json` (input SHA-256 367fd6f0efb28de051c3c80af9023545d29dfd5132fd752eee93be0c59716245). Claude matched 20/27. Combining those predictions with 159 automatic matches gives 179/195 in an offline simulation only. Files remain local. Next obtain blinded human decisions from a different reviewer who has not seen the predictions or reference labels.
+Verified all 27 frozen IDs from the supplied HTML by parsing the embedded JSON without executing scripts. Ran `python3 benchmarks/score_review.py private-feedback/claude.json` (input SHA-256 367fd6f0efb28de051c3c80af9023545d29dfd5132fd752eee93be0c59716245). Claude matched 20/27. Combining those predictions with 159 automatic matches gives 179/195 in an AI-assisted review simulation (Claude-suggested labels) only. Files remain local. Next obtain blinded human decisions from a different reviewer who has not seen the predictions or reference labels.
 
 ### Dashboard checkpoint · base c1023f9
 
@@ -210,3 +210,15 @@ The [four standard jobs](https://github.com/sahilsharma6162/triage-ticketing-sys
 - TIME_INFERENCE=1 sh scripts/verify-ai.sh passed both routes and feedback. Same synthetic timing method as a82c21f. The Linux repeat was slower. DistilBERT n=48 median/p95 24.99/43.04 ms, Ollama n=24 2340.55/2549.09 ms, automatic path n=24 23.43/41.85 ms and review path n=24 2371.63/2575.18 ms.
 - node checks/capture.cjs after with the desk workflow passed 12 axe scans. Lighthouse accessibility was 100 on landing, queue/detail, review and analytics. Both Gitleaks scans reported no findings.
 - PR #1 targets main for owner review. Pending items are independent reviewer exports, optional Mac CPU timing and owner review. Do not merge, tag or deploy without approval. Run git log -1 --oneline for the documentation checkpoint.
+
+## Closeout · 19 December · base 212c89b
+
+Resumed on feature/frontend-upgrade with git branch --show-current, git status, git stash list and git log --oneline -20. No stash, no CLAUDE.md. npm test passed 15. .venv/bin/python -m pytest -q ml passed 7 with one warning. .venv/bin/python -m unittest discover -s experiments/kaggle passed 4. npm run build --prefix web, python3 checks/claims.py and .venv/bin/python checks/verify_blind.py passed.
+- [x] 1. AI-assisted review simulation (Claude-suggested labels). Humans supplied no labels for this comparison. Claude is outside the product. git grep -inE 'Claude|91[.]79|179/195|94[.]64' -- '*.md' web verified scope. 179/195 and 177/195 are comparable. Displayed gap 1.02 points, two tickets.
+- [ ] 2. Prepare independent reviews. Wait for human files before scoring.
+- [ ] 3. Inspect General Inquiry disagreements without relabeling.
+- [ ] 4. Check PR #1 and prepare merge summary.
+- [ ] 5. Merge and release actions blocked on explicit approvals.
+- [ ] 6. Optional CPU timing.
+- [ ] 7. Demo recording checklist.
+- [ ] 8. Deployment on hold.
