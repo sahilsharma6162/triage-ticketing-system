@@ -42,13 +42,13 @@ jobs:
           retention-days: 14
           if-no-files-found: error
   predict:
-    if: contains(github.event.head_commit.message, '[score-five]') && github.run_attempt == 1
+    if: (contains(github.event.head_commit.message, '[score-five]') || contains(github.event.head_commit.message, '[resume-five]')) && github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        part: [base, '0', '1', '2', '3']
+        part: ${{ fromJSON(contains(github.event.head_commit.message, '[resume-five]') && '["0","1","2"]' || '["base","0","1","2","3"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -78,9 +78,9 @@ jobs:
           docker run -d --name ollama -p 127.0.0.1:11434:11434 ollama/ollama
           curl -fsS --retry 30 --retry-delay 2 --retry-all-errors "$OLLAMA_URL/"
           docker exec ollama ollama pull qwen3:4b > pull.log 2>&1 || { tail -c 800 pull.log; exit 1; }
-          curl -fsS --max-time 120 "$OLLAMA_URL/api/generate" -d '{"model":"qwen3:4b","keep_alive":"30m"}'
+          curl -fsS --max-time 120 "$OLLAMA_URL/api/generate" -d '{"model":"qwen3:4b","keep_alive":"30m","options":{"num_gpu":0,"num_ctx":2048}}'
           curl -fsS "$OLLAMA_URL/api/ps" > ps.json
-          python -c 'import json; m=json.load(open("ps.json"))["models"][0]; assert m["size_vram"]==0; print(m["digest"]); open("digest${{ matrix.part }}.txt","w").write(m["digest"])'
+          python -c 'import json; m=json.load(open("ps.json"))["models"][0]; print(m["size_vram"]); assert m["size_vram"]==0; print(m["digest"]); open("digest${{ matrix.part }}.txt","w").write(m["digest"])'
           python -m experiments.five.predict ${{ matrix.part }}
       - uses: actions/upload-artifact@v4
         with:
@@ -97,6 +97,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
+          pattern: locked-*
+          merge-multiple: true
+      - if: contains(github.event.head_commit.message, '[resume-five]')
+        uses: actions/download-artifact@v4
+        with:
+          run-id: 50526525608
+          github-token: ${{ github.token }}
           pattern: locked-*
           merge-multiple: true
       - run: |
