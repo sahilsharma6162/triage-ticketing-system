@@ -10,6 +10,7 @@ def normalize(value):
 
 
 def prepare(base, reviewed):
+    taxonomy = json.loads((Path(__file__).resolve().parents[1]/'web/taxonomy.json').read_text())
     records = [r for r in base if r.get('title','').strip() and r.get('description','').strip()]
     seen = {normalize(r['title']) for r in records}
     texts = {normalize(r['description']) for r in records}
@@ -19,7 +20,9 @@ def prepare(base, reviewed):
         title = r.get('title')
         description = r.get('description')
         label = r.get('expectedCategory')
+        tag = r.get('subcategory')
         if (r.get('approvedForTraining') is not True or label not in LABELS or label not in existing
+                or (tag is not None and (not isinstance(tag,str) or tag not in taxonomy[label]))
                 or not isinstance(title,str) or not isinstance(description,str)
                 or not title.strip() or not description.strip()):
             counts['excluded'] += 1
@@ -32,6 +35,8 @@ def prepare(base, reviewed):
             counts['reserved'] += 1
             continue
         records.append({'title':title.strip(),'description':description.strip(),'expectedCategory':label})
+        if tag is not None:
+            records[-1]['subcategory'] = tag
         seen.add(normalize(title))
         texts.add(normalize(description))
         counts['added'] += 1

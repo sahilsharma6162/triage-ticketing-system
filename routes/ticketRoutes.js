@@ -40,7 +40,7 @@ router.get('/reports/desk',async(req,res)=>{
   res.json(rows);
 });
 router.get('/queue', async (req,res) => {
-  const { rows } = await db.query('SELECT *,due_at<now() AS overdue FROM open_queue ORDER BY due_at,id LIMIT 100');
+  const { rows } = await db.query('SELECT q.*,t.subcategory,q.due_at<now() AS overdue FROM open_queue q JOIN tickets t ON t.id=q.id ORDER BY q.due_at,q.id LIMIT 100');
   res.json(rows);
 });
 router.post('/tickets/bulk', async (req, res) => {

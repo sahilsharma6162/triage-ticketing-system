@@ -12,14 +12,15 @@ async function createTicket(req, res) {
 }
 
 async function getTickets(req, res) {
-  const { category, routing_decision, min_confidence, limit='50', before, q, status, urgency } = req.query;
+  const { category, subcategory, routing_decision, min_confidence, limit='50', before, q, status, urgency } = req.query;
   if (Object.values(req.query).some(v=>typeof v!=='string'||v.length>255||v.includes('\0'))) return res.sendStatus(400);
   if (!/^\d+$/.test(limit) || +limit<1 || +limit>100) return res.sendStatus(400);
+  if (subcategory!==undefined && !require('../services/tags').valid(category,subcategory)) return res.sendStatus(400);
   const where = ['true'];
   const args = [];
   const bind = value => '$'+args.push(value);
   if (req.user.role==='customer') where.push('customer_id='+bind(req.user.id));
-  for (const [field,value] of Object.entries({category,routing_decision,status,urgency})) {
+  for (const [field,value] of Object.entries({category,subcategory,routing_decision,status,urgency})) {
     if(value) where.push(field+'='+bind(value));
   }
   if (min_confidence!==undefined) {

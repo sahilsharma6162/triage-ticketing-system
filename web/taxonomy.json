@@ -1,0 +1,10 @@
+{
+  "Technical Support": {"Outage":"Service-wide downtime","Bug":"An isolated malfunction","Other":"Another technical problem"},
+  "Billing & Payments": {"Charge":"A disputed payment","Invoice":"A billing document","Refund":"A repayment request","Other":"Another billing issue"},
+  "Account Access & Security": {"Sign-in":"Access recovery","Compromise":"Suspected misuse","Ownership":"A transfer of account control","Other":"Another account issue"},
+  "Feature Request": {"New capability":"Missing functionality","Enhancement":"A change to an existing feature","Other":"Another product request"},
+  "General Inquiry": {"Hours":"Availability","Contact":"Reaching a team","Documentation":"Finding guides","Other":"Another information request"},
+  "Shipping & Delivery": {"Tracking":"Shipment status","Address":"A destination change","Other":"Another delivery issue"},
+  "Returns & Exchanges": {"Return":"Sending goods back without replacement","Exchange":"Requesting a replacement","Other":"Another return issue"},
+  "Privacy & Data": {"Erasure":"Deleting personal data","Export":"Obtaining a data copy","Consent":"Changing permissions","Other":"Another data rights issue"}
+}

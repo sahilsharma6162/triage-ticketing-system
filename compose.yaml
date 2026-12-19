@@ -20,6 +20,7 @@ services:
       retries: 20
   api:
     build: .
+    command: ["sh","-c","node scripts/migrate.js --tags-only && exec node server.js"]
     depends_on:
       db:
         condition: service_healthy
