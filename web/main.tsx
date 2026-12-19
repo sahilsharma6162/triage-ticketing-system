@@ -57,11 +57,11 @@ function Breakdown({buckets}:{buckets:Bucket[]}){
     let active=true
     let chart:Chart|undefined
     import('chart.js/auto').then(({default:BarChart})=>{
-      if(active&&ref.current)chart=new BarChart(ref.current,{type:'bar',data:{labels:buckets.map(b=>b.category),datasets:[{data:buckets.map(b=>b.total),backgroundColor:'#5145ce',borderRadius:4}]},options:{animation:false,indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{precision:0}}}}})
+      if(active&&ref.current)chart=new BarChart(ref.current,{type:'bar',data:{labels:buckets.map(b=>b.category.split(/ (?=& )| (?=Support$|Request$|Inquiry$)/)),datasets:[{data:buckets.map(b=>b.total),backgroundColor:'#5145ce',borderRadius:4}]},options:{animation:false,indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{precision:0}},y:{ticks:{autoSkip:false,font:{size:11}}}}}})
     }).catch(()=>{if(active)setUnavailable(true)})
     return ()=>{active=false;chart?.destroy()}
   },[buckets])
-  return <div className="panel"><h2>All tickets by category</h2><div className="h-56">{!unavailable&&<canvas ref={ref} aria-hidden="true"/>}<ul className={unavailable?"overflow-auto h-full":"sr-only"}>{buckets.map(b=><li key={b.category}>{b.category} {b.total}</li>)}</ul></div></div>
+  return <div className="panel"><h2>All tickets by category</h2><div className="relative" style={{height:Math.max(224,buckets.length*48)}}>{!unavailable&&<canvas ref={ref} aria-hidden="true"/>}<ul className={unavailable?"overflow-auto h-full":"sr-only"}>{buckets.map(b=><li key={b.category}>{b.category} {b.total}</li>)}</ul></div></div>
 }
 
 function ImpactAdvisor(){

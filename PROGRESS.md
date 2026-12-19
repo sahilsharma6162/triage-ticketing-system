@@ -8,7 +8,7 @@ Base commit 2cb63f31e1a156bdf9beafa9051d86cb58fbc97f. The previous local copy wa
 - [x] 2. Separate the prior AI comparison and add per-class review recall and optional reviewer agreement.
 - [x] 3. Dashboard polish and browser checks
 - [ ] 4. Local Mac stack verification
-- [ ] 5. Demo seed and recording plan
+- [x] 5. Demo seed and recording plan
 - [ ] 6. README and resume
 - [ ] 7. Interview guide
 - [ ] 8. Deployment on hold
@@ -98,3 +98,11 @@ CI 50458485474 passed API, ML and dashboard build. Playwright correctly caught d
 ### Browser pass and demo response fix · base 51d1936
 
 Playwright passed in 50458695957 including mobile, keyboard focus, retry, real-time status and human review. Seed failed because registration returns HTTP 201 plain text. Handle that explicitly without loosening ticket response parsing. Ran `node --check scripts/seed-demo.js`, `npm test` and `.venv/bin/python -m pytest -q ml`. Mac verification awaits Terminal output from mac-check19 at 51d1936. Next recheck seed CI and finalize docs.
+
+### Mac run started · 4c3e18f
+
+The local log confirms arm64 and a clean 51d1936 verification clone. This build includes the final dashboard. The follow-up 4c3e18f only changes the seed registration response and progress. Reproduce from a new clone with `sh scripts/verify-mac.sh`. Track the log separately from GitHub Linux. Pending independent human review and final test output.
+
+### Seed confirmed and layout inspection · base 4c3e18f
+
+All four jobs passed in 50458917007. Six synthetic tickets from `node scripts/seed-demo.js` produced four automatic and two manual routes in the rules profile. 100/100 submissions passed, burst p95 156.61 ms. Desktop artifact showed the left edge of a long category label clipped. Wrap multiword chart labels and scale height with row count. Ran `npm run build --prefix web`, `npm test` and `git diff --check`. Next inspect the fresh artifact. Mac PostgreSQL startup still pending.
