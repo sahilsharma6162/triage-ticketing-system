@@ -121,3 +121,11 @@ Updated README, benchmarks/resume.md and benchmarks/interview.md. Checked relati
 
 Base e3490e6. Step 1 audit. TypeScript and Vite production build passed. Read-only app inspection next.
 Read-only audit harness uses a disposable stack with project-local synthetic accounts. Run `node scripts/seed-demo.js` then `node checks/capture.cjs before` in the environment defined in desk.yml. Docker socket and browser launch unavailable to this local sandbox. Existing browser regression suite runs in parallel on Linux. No application files changed.
+
+### Step 1 · base 77d13d7
+
+The old landing page explains generic support but omits the routing workflow and benchmark scope. Desk totals, chart, new ticket form and long ticket cards compete for space. Full messages and edit forms repeat down the queue. No SLA countdown, per-ticket explanation, dedicated review workspace, analytics breakdown or dark palette. Native controls are reachable but there is no directional ticket navigation. A loading paragraph, error retry and plain empty message exist. History failures require closing and reopening. Review scores are absent for Qwen and must stay absent. The ticket API has no active threshold and no original score on the review path. Previous corrections must stay in the history table. Do not infer review reasons from the zero sentinel.
+Baseline CI 50460287764 passed all four jobs. Capture 50460287891 produced nine PNGs including narrow screens. On mobile the composer precedes the queue. Pale control borders and small tracked uppercase labels make scanning harder. Contrast requires automated retest.
+
+### Step 2 · approved design
+Paper #F5F6F1/#0F1C1D, surface #FFFFFF/#182B2B, ink #172D2B/#F1F5EB, muted #506560/#B2C9C2, route #006A56/#64E4BF, attention #974000/#FFB177. System sans with mono timers and IDs. Type 12/14/16/20/28/48 and gaps 4/8/12/16/24/32. Compact ruled queue stacking on phones, expandable decision trace, focused review with cancellable save, scoped analytics, split landing with benchmark sources. Approved before implementation. Next build queue and verify keyboard behaviour.
