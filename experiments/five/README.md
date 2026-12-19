@@ -18,3 +18,7 @@ Also connect equal normalized titles or first ten body words before allocating w
 ## Three unsupported classes
 
 Shipping & Delivery, Returns & Exchanges and Privacy & Data have zero training examples. In ml/api.py a match in ml/review_rules.json vetoes automatic routing even at high confidence. With Ollama, Qwen3:4B offers a suggestion. Otherwise the rule supplies a manual hint. services/prediction.js and services/router.js keep both review providers at zero confidence and in the manual queue. Unmatched wording can still be confidently misrouted to a trained class. The rule and mocked Qwen tests in ml/test_api.py check behavior only. There is no eight-class accuracy estimate.
+
+## Locked before fitting
+
+Start from the public uncased base at the revision in fit.py. Same seed, AdamW learning rate 3e-5, 16 per batch, 128 tokens, clipping at 1.0, three epochs. Choose highest validation macro F1 (earliest tie). For the selected epoch, scan thresholds 0.70–1.00 by 0.01 after review hints. Maximize coverage subject to 95% empirical accuracy and ≥30 decisions (lowest cutoff on ties). Otherwise use 1.01 to defer all. This is a selection target with sampling uncertainty. Report top-label validation reliability in ten equal-width bins and count-weighted absolute calibration error. No test-driven adjustment. For five-fold CV, independently train the fixed three-epoch base recipe without any confidence cutoff or epoch search. Report unweighted mean and sample SD across folds.

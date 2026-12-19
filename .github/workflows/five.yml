@@ -1,0 +1,43 @@
+name: Five-category experiment
+on:
+  push:
+    branches: [feature/larger-eval]
+permissions:
+  contents: read
+  actions: read
+env:
+  OMP_NUM_THREADS: '2'
+  HF_HUB_DISABLE_XET: '1'
+  PYTHONPATH: ml
+jobs:
+  fit:
+    if: contains(github.event.head_commit.message, '[fit-five]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install transformers==4.57.6 scikit-learn==1.7.2 pytest
+      - run: python -m pytest -q ml/test_five.py
+      - run: python -u -m experiments.five.fit fit
+      - id: selected
+        run: |
+          cd candidate/five
+          epoch=$(python -c 'import json;print(json.load(open("selection.json"))["epoch"])')
+          echo "model=epoch$epoch" >> "$GITHUB_OUTPUT"
+          sha256sum "epoch$epoch/model.safetensors" selection.json > SHA256SUMS
+          cat SHA256SUMS
+          pip freeze > environment.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: five-candidate
+          path: |
+            candidate/five/${{ steps.selected.outputs.model }}
+            candidate/five/selection.json
+            candidate/five/SHA256SUMS
+            candidate/five/environment.txt
+          retention-days: 14
+          if-no-files-found: error

@@ -40,3 +40,12 @@ def test_leakage_guard():
     assert len(clusters({'a':a,'b':b})[1])==1
     with pytest.raises(ValueError):
         clusters({'a':a,'b':dict(b,expectedCategory='conflict')})
+
+
+def test_validation_policy_and_calibration():
+    from experiments.five.fit import select, calibration
+    rows = [(.95,True,False)]*30+[(.8,False,False)]*2
+    assert select(rows)==.81
+    assert select([(.99,True,True)]*40)==1.01
+    assert select([(.99,True,False)]*29)==1.01
+    assert calibration([(1.,True,False),(.5,False,True)])['ece']==.25
