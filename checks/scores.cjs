@@ -2,7 +2,7 @@ const {chromium}=require('playwright')
 const puppeteer=require('puppeteer-core')
 module.exports=async function scores(url,person){
   const {startFlow}=await import('lighthouse')
-  const browser=await puppeteer.launch({executablePath:chromium.executablePath(),headless:true})
+  const browser=await puppeteer.launch({executablePath:chromium.executablePath(),headless:true,args:process.env.GITHUB_ACTIONS===true?[--no-sandbox]:[]})
   try{
     const page=await browser.newPage()
     const flow=await startFlow(page,{configContext:{settingsOverrides:{formFactor:'desktop',screenEmulation:{disabled:true}}}})

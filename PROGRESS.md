@@ -138,3 +138,10 @@ Detail and review from fcdd4bc. Model and router defaults are references only. R
 Analytics and landing from e8ee3bf. Queue CI 50460822106 passed 4 jobs. npm run build --prefix web passed. Counts reflect current state, including only recorded escalations. Landing uses README screened results. Next run browser evidence and AI integration.
 
 eee969b · Step 5. node --check checks/capture.cjs and node --check checks/scores.cjs passed. Run node checks/capture.cjs after via desk.yml. Navigation on landing, snapshots for authenticated screens. Next inspect violations.
+
+82ca440 · 50460946393 failed on duplicated Agent activity text. Changed copy, kept strict assertion. npm run build --prefix web, sh scripts/fetch-model.sh, sh -n scripts/verify-ai.sh and node --check checks/ai.cjs passed. Run sh scripts/verify-ai.sh with checks Playwright installed. M4 execution requested, free Linux run planned, workflow still local at recovery.
+
+### Recovery · 82ca440
+Local and GitHub HEAD matched. Stash empty. Three modified and three untracked files approved for completion. No CLAUDE.md. Human labels still absent. CI 50461113271 passed Jest/Supertest 6 but stopped at stale Relay title check. Capture 50461113251 found label mismatch, transient opacity contrast and Linux sandbox launch failure. Updated the exact HTML title assertion, account label, hover treatment and isolated runner launch. Unchanged Playwright history assertion.
+Local npm test passed 15, .venv/bin/python -m pytest -q ml passed 7 with one warning, .venv/bin/python -m unittest discover -s experiments/kaggle passed 4. Local PostgreSQL init denied shared memory, Chromium denied Mach bootstrap and Docker socket denied. Use Linux checks for those tests.
+Next run node checks/capture.cjs after and sh scripts/verify-ai.sh via desk.yml with temporary Playwright, axe-core and Lighthouse. Compose config lists eight services. Mac live AI run unverified.

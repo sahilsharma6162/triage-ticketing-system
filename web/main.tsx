@@ -129,7 +129,7 @@ function Decision({ticket:t}:{ticket:Ticket}){
     {!pending&&<p>{human?'Final category':qwen?'AI suggestion · Qwen3:4B':auto?'Predicted category':'Proposed category'} · {t.category||'Unavailable'}</p>}
     {measured&&<><div className="track"><span style={{width:score*100+'%'}}/><i style={{left:ml?'90%':'70%'}}/></div>
     <p>{ml?'Model score':'Heuristic'} {(score*100).toFixed(1)}% · {ml?'90% model':'70% router'} default. The active threshold is unavailable.</p></>}
-    <p>{human?'A staff member confirmed the category. See agent activity for changes.':
+    <p>{human?'A staff member confirmed the category. Open the history below for changes.':
       pending?'The worker has not returned a result yet.':
       auto?'The score met the routing policy.':
       qwen||t.provider==='manual-review'?'The automatic path was skipped. A policy flag or insufficient confidence can trigger review. The original score is unavailable.':
@@ -255,7 +255,7 @@ function App(){
   const staff=user.role!=='customer'
   const visible=loading||listError?[]:tickets
   const active=selected===-1?-1:visible.find(t=>t.id===selected)?.id??visible[0]?.id
-  return <><a href="#tickets" className="skip">Skip to tickets</a><header className="border-b border-slate-200 bg-white"><div className="max-w-6xl mx-auto p-5 flex justify-between">{brand}{theme}<button aria-label="Sign out" className="flex items-center gap-3 text-sm capitalize" onClick={async()=>{try{await api('auth/logout',{})}finally{session=null;location.reload()}}}>{user.role} #{user.id}<LogOut size={17}/></button></div></header>
+  return <><a href="#tickets" className="skip">Skip to tickets</a><header className="border-b border-slate-200 bg-white"><div className="max-w-6xl mx-auto p-5 flex justify-between">{brand}{theme}<button aria-label={user.role+' #'+user.id+' · Sign out'} className="flex items-center gap-3 text-sm capitalize" onClick={async()=>{try{await api('auth/logout',{})}finally{session=null;location.reload()}}}>{user.role} #{user.id}<LogOut size={17}/></button></div></header>
   <main className="max-w-6xl mx-auto p-5 space-y-6"><div className="flex flex-wrap justify-between items-center gap-3"><div><h1>{staff?'Support queue':'My tickets'}</h1></div>
   <div className="flex items-center gap-3"><span className={connected?'live':'poll'}>{connected?'Live updates':'Polling every 30s'}</span>
   <Button variant="outline" disabled={loading} onClick={()=>{setError('');setLoading(true);refresh();totals()}}>Refresh</Button></div></div>{warning}

@@ -33,3 +33,18 @@ jobs:
         with:
           name: desk-evidence
           path: docs/screenshots/${{ env.STAGE }}/
+  integration:
+    if: contains(github.event.head_commit.message, '[ai-check]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm install --prefix checks --no-save playwright
+          checks/node_modules/.bin/playwright install chromium
+          sh scripts/verify-ai.sh

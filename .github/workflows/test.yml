@@ -67,7 +67,7 @@ jobs:
       - run: docker compose up -d --build worker
       - run: |
           curl -fsS --retry 15 --retry-all-errors --retry-delay 2 http://127.0.0.1:3000/ready
-          curl -fsS http://127.0.0.1:3000/ | grep 'Relay'
+          curl -fsS http://127.0.0.1:3000/ | grep -F '<title>Triage · Support desk</title>'
           curl -fsS --retry 15 --retry-all-errors --retry-delay 2 http://127.0.0.1:3001/api/health
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/metrics)" = 404
           docker compose exec -T worker node -e "fetch('http://api:9464/metrics').then(r=>r.text()).then(body=>{if(!body.includes('relay_pending')) process.exit(1)})"
