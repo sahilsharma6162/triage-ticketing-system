@@ -2,6 +2,8 @@
 
 Open [the labelled desk](http://127.0.0.1:3000/?demo=synthetic) in two isolated browser profiles. Use synthetic tickets only. Set up a customer and an agent following the [startup instructions](../README.md). Use the default rules for a lightweight demo or enable the AI profile for actual inference. State which configuration is running.
 
+[One-page recording checklist](recording.md)
+
 ## Recording setup
 
 Use a fresh clone and a free loopback port 3000. In one terminal start an isolated demo. The default path uses local rules. Keep the generated account passwords off camera. No real customer or agent account is needed.
@@ -74,10 +76,10 @@ Submission p95 measures when the client gets an acknowledgment. Model timing cov
 
 **0:20–0:50 · Customer window.** Submit “Extra charge” with “My card was billed twice for this month.” “The API stores the ticket before returning 202. Redis carries the ticket ID, and a BullMQ worker loads the text from PostgreSQL. That lets the customer continue while the classifier runs.” Show the actual route and confidence. If deferred, explain the observed reason.
 
-**0:50–1:20 · Review path.** Submit “Missing parcel” with “My invoice was paid but the package never arrived.” “This ticket mentions payment and shipping. Shipping falls outside the five categories DistilBERT learned. The worker asks Qwen for a suggestion and leaves the decision to an agent.”
+**0:50–1:20 · Review path.** Show the seeded “Suggestion” ticket after confirming the AI profile and route as described in the checklist. “This request did not meet the automatic confidence threshold. Qwen suggests a category. A person decides.” If the actual route differs, narrate the observed route instead.
 
-**1:20–1:55 · Agent window.** Search for the parcel ticket. Select Shipping & Delivery and confirm urgency. Show the five-second Undo window, then wait for confirmation before changing status. “I can check the suggestion against what the customer wrote. The system records who decided, the prior category and the ticket version.” Expand activity and move the case to in progress.
+**1:20–1:55 · Agent window.** Check the request against the suggestion. Demonstrate correcting a selection to Feature Request and confirm urgency. If Qwen already suggested the right label, describe this as a correction to a staged input. Show the five-second Undo window, then wait for confirmation before changing status. “I can check the suggestion against what the customer wrote. The system records who decided, the prior category and the ticket version.” Return to Queue, reopen the ticket, expand activity and move the case to in progress.
 
 **1:55–2:15 · Both windows.** “The customer view changed without a manual refresh. Socket.IO signals an update, then each dashboard fetches the tickets that user is allowed to see.” Show the queue summary and the customer view.
 
-**2:15–2:30 · Evaluation.** “On a screened set of 195 partly synthetic tickets, 168 were automatically routed. Of those, 159 matched their labels. The other 27 went to review. We still need real review outcomes to measure the whole workflow.”
+**2:15–2:30 · Analytics.** Open Analytics and distinguish the live counts from the offline evaluation. “On a screened set of 195 partly synthetic tickets, 168 were automatically routed. Of those, 159 matched their labels. The other 27 went to review. We still need real review outcomes to measure the whole workflow.”
