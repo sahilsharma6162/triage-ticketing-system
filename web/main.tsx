@@ -105,7 +105,28 @@ function Classification({ticket:t}:{ticket:Ticket}){
   return <span className="score">{name} <meter aria-label={name} min={0} max={1} value={score}/>{(score*100).toFixed(1)}%</span>
 }
 
+function deadline(t:Ticket,now:number){
+  if(!['open','in_progress'].includes(t.status))return t.escalated_at?'SLA breached':'SLA inactive'
+  const hours=t.urgency==='high'?4:t.urgency==='medium'?24:72
+  const minutes=Math.ceil((Date.parse(t.created_at)+hours*3600000-now)/60000)
+  if(!Number.isFinite(minutes))return 'SLA unavailable'
+  if(t.escalated_at)return 'SLA breached'
+  return minutes<=0?'SLA due':Math.floor(minutes/60)+'h '+minutes%60+'m left'
+}
+
 function App(){
+  const [now,setNow]=useState(Date.now)
+  const [selected,select]=useState<number|null>(null)
+  const [dark,setDark]=useState(()=>localStorage.getItem('theme')==='dark')
+  useEffect(()=>{
+    document.documentElement.dataset.theme=dark?'dark':'light'
+    localStorage.setItem('theme',dark?'dark':'light')
+  },[dark])
+  useEffect(()=>{
+    const timer=setInterval(()=>setNow(Date.now()),15000)
+    return ()=>clearInterval(timer)
+  },[])
+  const theme=<button type="button" className="theme" aria-pressed={dark} onClick={()=>setDark(!dark)}>Dark mode</button>
   const [user,setUser]=useState<User|null>(null),[tickets,setTickets]=useState<Ticket[]>([])
   const [error,setError]=useState(''),[register,setRegister]=useState(false),[busy,setBusy]=useState(false)
   const [query,setQuery]=useState(''),[filter,setFilter]=useState('All')
@@ -176,7 +197,7 @@ function App(){
     return ()=>{clearInterval(timer);clearTimeout(pending);socket.removeAllListeners();socket.disconnect()}
   },[user])
   const count=(field:'total'|'active'|'review'|'breached')=>buckets.reduce((sum,b)=>sum+b[field],0)
-  const brand=<div className="flex items-center gap-2 font-bold text-xl tracking-tight"><Layers className="text-indigo-600"/>Relay</div>
+  const brand=<div className="flex items-center gap-2 font-bold text-xl tracking-tight"><Layers className="text-indigo-600"/>Triage</div>
   const warning=error&&<p role="alert" className="text-red-700 text-sm my-3">{error}</p>
   if(!user)return <main className="welcome">
   <section>{brand}<div className="intro"><p className="eyebrow">Support desk</p>
@@ -189,11 +210,12 @@ function App(){
   <label className="field">Email<input autoComplete="email" aria-label="Email" name="email" type="email" placeholder="you@example.com" required/></label>
   <label className="field">Password<input autoComplete={register?'new-password':'current-password'} aria-label="Password"  name="password" type="password" placeholder="Password · 10+ characters" minLength={10} required/></label>
   {warning}<Button disabled={busy}>{register?'Register':'Continue'}</Button>
-  <button type="button" className="text-sm text-indigo-700" onClick={()=>setRegister(!register)}>{register?'Already registered? Sign in':'Create a customer account'}</button></form></main>
+  <button type="button" className="text-sm text-indigo-700" onClick={()=>setRegister(!register)}>{register?'Already registered? Sign in':'Create a customer account'}</button>{theme}</form></main>
   const staff=user.role!=='customer'
   const visible=loading||listError?[]:tickets
-  return <><a href="#tickets" className="skip">Skip to tickets</a><header className="border-b border-slate-200 bg-white"><div className="max-w-6xl mx-auto p-5 flex justify-between">{brand}<button aria-label="Sign out" className="flex items-center gap-3 text-sm capitalize" onClick={async()=>{try{await api('auth/logout',{})}finally{session=null;location.reload()}}}>{user.role} #{user.id}<LogOut size={17}/></button></div></header>
-  <main className="max-w-6xl mx-auto p-5 space-y-6"><div className="flex flex-wrap justify-between items-center gap-3"><div><p className="eyebrow">{staff?'Agent workspace':'Customer workspace'}</p><h1>{staff?'Support queue':'My tickets'}</h1></div>
+  const active=selected===-1?-1:visible.find(t=>t.id===selected)?.id??visible[0]?.id
+  return <><a href="#tickets" className="skip">Skip to tickets</a><header className="border-b border-slate-200 bg-white"><div className="max-w-6xl mx-auto p-5 flex justify-between">{brand}{theme}<button aria-label="Sign out" className="flex items-center gap-3 text-sm capitalize" onClick={async()=>{try{await api('auth/logout',{})}finally{session=null;location.reload()}}}>{user.role} #{user.id}<LogOut size={17}/></button></div></header>
+  <main className="max-w-6xl mx-auto p-5 space-y-6"><div className="flex flex-wrap justify-between items-center gap-3"><div><h1>{staff?'Support queue':'My tickets'}</h1></div>
   <div className="flex items-center gap-3"><span className={connected?'live':'poll'}>{connected?'Live updates':'Polling every 30s'}</span>
   <Button variant="outline" disabled={loading} onClick={()=>{setError('');setLoading(true);refresh();totals()}}>Refresh</Button></div></div>{warning}
   {staff&&reportError&&<p role="alert">Queue totals unavailable. Select Refresh to retry.</p>}
@@ -205,11 +227,27 @@ function App(){
   {listError&&!loading&&<p role="alert" className="panel">Could not load tickets. <button className="underline" onClick={()=>{setLoading(true);refresh()}}>Try again</button></p>}
   {loading&&<p role="status" className="panel">Loading tickets…</p>}
   {!loading&&!listError&&!visible.length&&<p className="panel text-slate-500">No tickets in this view.</p>}
-  {visible.map(t=><article key={t.id} data-route={t.routing_decision} className="panel space-y-3 break-words">
-    <div className="flex gap-3 flex-wrap label"><span>#{t.id}</span>{t.escalated_at&&<span className="text-red-700">SLA breached</span>}<span className="text-indigo-700">{t.status.replace('_',' ')}</span><Badge variant={t.urgency==='high'?'danger':t.urgency==='medium'?'warning':'muted'}>{t.urgency}</Badge><span>{t.routing_decision.replace('_',' ')}</span></div>
-    <h2>{t.title}</h2><p className="text-sm text-slate-600">{t.description}</p>
-    <p className="text-sm text-slate-500">{t.category||'Awaiting classification'} · {new Date(t.created_at).toLocaleString()}</p>
-    {staff&&<div className="classification"><Classification ticket={t}/></div>}
+  {visible.length>0&&<p className="hint">↑ ↓ Move between tickets · Enter toggles details · Esc closes</p>}
+  <div className="rows">{visible.map((t,index)=><article key={t.id} data-route={t.routing_decision} onKeyDown={e=>{
+    if(e.key==='Escape'){
+      select(-1)
+      e.currentTarget.querySelector('button')?.focus()
+    }
+  }}>
+    <button className="row" aria-expanded={active===t.id} onClick={()=>select(active===t.id?-1:t.id)} onKeyDown={e=>{
+      if(!['ArrowDown','ArrowUp'].includes(e.key))return
+      e.preventDefault()
+      const rows=e.currentTarget.closest('.rows')!.querySelectorAll<HTMLButtonElement>('.row')
+      rows[index+(e.key==='ArrowDown'?1:-1)]?.focus()
+    }}>
+      <span><strong>{t.title}</strong><small><code>#{t.id}</code> · {t.provider==='qwen-review'&&t.routing_decision==='manual_review'?'AI suggestion · ':''}{t.category||'Awaiting classification'}</small></span>
+      <span><Badge variant={t.urgency==='high'?'danger':t.urgency==='medium'?'warning':'muted'}>{t.urgency}</Badge><small><code>{deadline(t,now)}</code></small></span>
+      <span><span>{t.status.replace('_',' ')}</span><small className="decision">{t.routing_decision.replace('_',' ')}</small></span>
+      {staff&&<Classification ticket={t}/>}
+    </button>
+    {active===t.id&&<div className="detail space-y-3">
+    <p className="text-sm text-slate-600">{t.description}</p>
+    <small>{new Date(t.created_at).toLocaleString()}</small>
     {staff&&['open','in_progress'].includes(t.status)&&t.routing_decision!=='pending'&&
     <details className="review"><summary className="cursor-pointer text-indigo-700 text-sm">Review classification</summary>
     <p className="text-sm mt-2">Check the original message before confirming. Your decision will appear in the ticket history.</p>
@@ -230,13 +268,13 @@ function App(){
     <select name="status" aria-label="Status">{[t.status,...(t.status==='open'?['in_progress']:t.status==='in_progress'?['resolved']:['closed','in_progress'])].map(x=><option key={x}>{x}</option>)}</select>
     <Button disabled={busy}>Update</Button></form>}
     {staff&&<History ticket={t}/>}
-  </article>)}
+  </div>}</article>)}</div>
   {(pages.length>0||next!==null)&&<nav className="flex items-center justify-between text-sm" aria-label="Ticket pages">
     <Button variant="outline" disabled={!pages.length||loading} onClick={()=>setPages(p=>p.slice(0,-1))}>Newer</Button>
     <span>Page {pages.length+1}</span>
     <Button variant="outline" disabled={next===null||loading} onClick={()=>{if(next!==null)setPages([...pages,next])}}>Older</Button>
   </nav>}</section>
-  <aside className="space-y-4 row-start-1 min-w-0 md:row-start-1 md:col-start-2">
+  <aside className={(staff?"":"row-start-1 ")+"space-y-4 min-w-0 md:row-start-1 md:col-start-2"}>
   <form className="panel grid grid-cols-1 gap-3" onSubmit={e=>{e.preventDefault();const form=e.currentTarget;const fields=Object.fromEntries(new FormData(form));run(async()=>{
     const payload=JSON.stringify(fields)
     if(draft.current?.payload!==payload) draft.current={payload,key:crypto.randomUUID()}

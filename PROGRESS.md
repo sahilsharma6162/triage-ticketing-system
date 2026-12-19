@@ -129,3 +129,6 @@ Baseline CI 50460287764 passed all four jobs. Capture 50460287891 produced nine 
 
 ### Step 2 · approved design
 Paper #F5F6F1/#0F1C1D, surface #FFFFFF/#182B2B, ink #172D2B/#F1F5EB, muted #506560/#B2C9C2, route #006A56/#64E4BF, attention #974000/#FFB177. System sans with mono timers and IDs. Type 12/14/16/20/28/48 and gaps 4/8/12/16/24/32. Compact ruled queue stacking on phones, expandable decision trace, focused review with cancellable save, scoped analytics, split landing with benchmark sources. Approved before implementation. Next build queue and verify keyboard behaviour.
+
+### Step 3 · a54bc12
+Queue, theme, current urgency SLA countdown per migration 005 and keyboard navigation built. `npm run build --prefix web` passed. Next verify in Chromium and explain routing.
