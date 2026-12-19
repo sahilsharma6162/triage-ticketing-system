@@ -338,3 +338,7 @@ Local results were 15 Node, 7 Pytest (one warning), 4 Kaggle and 3 dummy scoring
 - [x] Unsupported categories and optional tags verified. Latest tag per ticket only. Zero tagged fixture examples across 28 options. No subcategory training.
 - [x] Form 50527646417 passed. Run python -m experiments.five.review benchmarks/five/routes.txt and share only the HTML. Two reviewers still needed. Run python -m experiments.five.review benchmarks/five/routes.txt private-feedback/a.json private-feedback/b.json only after verifying independent provenance.
 - [x] Updated README, model card, interview guide and resume draft. Added python checks/claims.py assertions for the new metrics and CV. Next verify final CI and review the PR against feature/frontend-upgrade. No merge, tag or deployment. Option A remains separate and subject to prior licence, source and label mapping approval.
+
+## Merge preflight · 20 December 2026
+
+Base abc0d1b. PR #1 at 613a48f and PR #2 at abc0d1b passed all four PR checks in 50497772460 and 50528079673. Local history diverged so use isolated checkouts of the remote heads. Expanded the existing Gitleaks job to both branches. Require a complete checkout and both refs before git --redact --log-opts=--all and dir --redact. No local Docker socket. Next verify scan and resolve fixture provenance. No merge or release yet.
