@@ -65,7 +65,13 @@ test('optional reviewer tags survive correction and guard rollback',async t=>{
   await assert.rejects(db.query("UPDATE tickets SET category='Technical Support',subcategory='Invoice'"),/ticket_tag/);
   assert.equal((await submit('Outage')).ticket.subcategory,'Outage');
   assert.deepEqual((await db.query('SELECT corrected_category,subcategory FROM reviews')).rows,[{corrected_category:'Technical Support',subcategory:'Outage'}]);
+  const {report}=require('../scripts/tag-counts');
+  const counts=await report(db);
+  assert.equal(counts.length,Object.values(require('../web/taxonomy.json')).reduce((n,x)=>n+Object.keys(x).length,0));
+  assert.deepEqual(counts.filter(r=>r.reviewed),[{category:'Technical Support',subcategory:'Outage',reviewed:1}]);
+  assert.equal((await require('../services/review').review(db,actor,1,{...input,version:1,subcategory:'Bug'})).status,200);
+  assert.deepEqual((await report(db)).filter(r=>r.reviewed),[{category:'Technical Support',subcategory:'Bug',reviewed:1}]);
   await assert.rejects(down(),/Rollback blocked/);
   await db.exec('ROLLBACK');
-  assert.equal((await db.query('SELECT subcategory FROM tickets')).rows[0].subcategory,'Outage');
+  assert.equal((await db.query('SELECT subcategory FROM tickets')).rows[0].subcategory,'Bug');
 });

@@ -153,3 +153,27 @@ jobs:
               scores = [x[key] for x in rows]
               print(key, scores, mean(scores), stdev(scores))
           PY
+  blind:
+    if: contains(github.event.head_commit.message, '[blind-five]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m experiments.five.review benchmarks/five/routes.txt
+          python - <<'PY'
+          from experiments.five.review import draw, verify, corpus, render
+          from pathlib import Path
+          rows,key=draw(verify()['test'],Path('benchmarks/five/routes.txt').read_text().strip(),corpus())
+          assert len(key)==len(rows)==136 and sum(v[1]=='0' for v in key.values())==36
+          assert all(set(r)=={'id','title','description'} for r in rows)
+          assert Path('private-feedback/five-review.html').read_text()==render(rows)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blind-five
+          path: private-feedback/five-review.html
+          retention-days: 30
+          if-no-files-found: error
