@@ -1,5 +1,9 @@
 # Triage progress · 19 December 2026
 
+## Pre-merge source and privacy check · 20 December 2026
+
+Full Gitleaks job 155916052156 at 630d419 verified both branch refs including 613a48f. A non-shallow all-ref scan covered 91 commits. No leaks in history or directory. Ran git log --oneline -- data/test-tickets.json and compared the three fixture revisions. Owner confirmed authorship or generation, fictional contact references and an explicit MIT grant for this fixture. See DATA_CARD.md. Report titles replaced with scenario IDs, and inquiry row headings limited to IDs. Run python3 checks/data_card.py and python3 checks/claims.py. No raw fixture changes. Next repeat CI and full-history checks on updated heads. No release, merge or deployment at this checkpoint.
+
 ## 19 December · Placement checklist
 
 Last tested code commit 5b3ed8de09c0b489b73ae3f504417ecb33735652. Run `git log -1 --oneline` for the latest documentation checkpoint. Only independent human decisions remain in scope. No AWS activity. Next collect one or two independent exports using the offline form and run the scorer below. Before recording stop the separate verification project to free port 3000.

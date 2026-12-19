@@ -37,7 +37,7 @@ def run():
         assert not (auto and i>=5),title
         if not auto:
             assert data['provider']=='qwen-review' and data['confidence']==0
-        outcomes.append(dict(title=title,expected=LABELS[i],actual=data['category'],provider=data['provider']))
+        outcomes.append(dict(case_id=f"scenario-{len(outcomes)+1:02}",expected=LABELS[i],actual=data['category'],provider=data['provider']))
     assert len(set(r['provider'] for r in outcomes))==2
     summary=dict(routes=dict(Counter(r['provider'] for r in outcomes)),matches=sum(r['expected']==r['actual'] for r in outcomes),cases=outcomes)
     print('hybrid',json.dumps(summary))

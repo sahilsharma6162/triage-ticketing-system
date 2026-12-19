@@ -6,100 +6,100 @@
   "matches": 16,
   "cases": [
     {
-      "title": "Blank screen",
       "expected": "Technical Support",
       "actual": "Technical Support",
-      "provider": "distilbert"
+      "provider": "distilbert",
+      "case_id": "scenario-01"
     },
     {
-      "title": "Export error",
       "expected": "Technical Support",
       "actual": "Technical Support",
-      "provider": "distilbert"
+      "provider": "distilbert",
+      "case_id": "scenario-02"
     },
     {
-      "title": "Extra charge",
       "expected": "Billing & Payments",
       "actual": "Billing & Payments",
-      "provider": "distilbert"
+      "provider": "distilbert",
+      "case_id": "scenario-03"
     },
     {
-      "title": "Invoice",
       "expected": "Billing & Payments",
       "actual": "Billing & Payments",
-      "provider": "distilbert"
+      "provider": "distilbert",
+      "case_id": "scenario-04"
     },
     {
-      "title": "Sign in",
       "expected": "Account Access & Security",
       "actual": "Account Access & Security",
-      "provider": "distilbert"
+      "provider": "distilbert",
+      "case_id": "scenario-05"
     },
     {
-      "title": "Suspicious activity",
       "expected": "Account Access & Security",
       "actual": "Account Access & Security",
-      "provider": "distilbert"
+      "provider": "distilbert",
+      "case_id": "scenario-06"
     },
     {
-      "title": "New feature",
       "expected": "Feature Request",
       "actual": "Feature Request",
-      "provider": "qwen-review"
+      "provider": "qwen-review",
+      "case_id": "scenario-07"
     },
     {
-      "title": "Suggestion",
       "expected": "Feature Request",
       "actual": "Feature Request",
-      "provider": "qwen-review"
+      "provider": "qwen-review",
+      "case_id": "scenario-08"
     },
     {
-      "title": "Opening times",
       "expected": "General Inquiry",
       "actual": "General Inquiry",
-      "provider": "distilbert"
+      "provider": "distilbert",
+      "case_id": "scenario-09"
     },
     {
-      "title": "Company information",
       "expected": "General Inquiry",
       "actual": "General Inquiry",
-      "provider": "distilbert"
+      "provider": "distilbert",
+      "case_id": "scenario-10"
     },
     {
-      "title": "Late parcel",
       "expected": "Shipping & Delivery",
       "actual": "Shipping & Delivery",
-      "provider": "qwen-review"
+      "provider": "qwen-review",
+      "case_id": "scenario-11"
     },
     {
-      "title": "Logistics",
       "expected": "Shipping & Delivery",
       "actual": "Shipping & Delivery",
-      "provider": "qwen-review"
+      "provider": "qwen-review",
+      "case_id": "scenario-12"
     },
     {
-      "title": "Incorrect fit",
       "expected": "Returns & Exchanges",
       "actual": "Returns & Exchanges",
-      "provider": "qwen-review"
+      "provider": "qwen-review",
+      "case_id": "scenario-13"
     },
     {
-      "title": "Unwanted purchase",
       "expected": "Returns & Exchanges",
       "actual": "Returns & Exchanges",
-      "provider": "qwen-review"
+      "provider": "qwen-review",
+      "case_id": "scenario-14"
     },
     {
-      "title": "Personal records",
       "expected": "Privacy & Data",
       "actual": "Privacy & Data",
-      "provider": "qwen-review"
+      "provider": "qwen-review",
+      "case_id": "scenario-15"
     },
     {
-      "title": "GDPR",
       "expected": "Privacy & Data",
       "actual": "Privacy & Data",
-      "provider": "qwen-review"
+      "provider": "qwen-review",
+      "case_id": "scenario-16"
     }
   ]
 }

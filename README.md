@@ -2,6 +2,10 @@
 
 Triage is a support desk with optional ML-first triage, confidence-based routing and LLM-assisted human review. The default demo uses local rules. Enable the AI profile for DistilBERT and Qwen3:4B. It accepts a ticket before classification finishes, sends uncertain cases to staff, and records the final decision. Customers can track their own tickets. Agents and administrators can correct predictions and follow a ticket through resolution.
 
+**Project status.** Triage is not deployed. Independent human evaluation has not yet been performed. DistilBERT has five trained categories (Technical Support, Billing & Payments, Account Access & Security, Feature Request and General Inquiry). Shipping & Delivery, Returns & Exchanges and Privacy & Data are defined for staff review but have no training data.
+
+The internal, partly synthetic benchmark uses 1,025 project-authored or generated ticket examples, explicitly licensed by their owner under the MIT licence. Of these, 1,024 have complete text. See the [data card](DATA_CARD.md) for provenance and privacy checks.
+
 [Model card](MODEL_CARD.md) · [Security audit](SECURITY_AUDIT.md) · [Demo script](benchmarks/demo.md) · [Portfolio copy](benchmarks/portfolio.md) · [Interview Q&A](benchmarks/interview.md) · [Hybrid routing checks](benchmarks/hybrid.md)
 
 [Queue](docs/screenshots/after/queue.png) · [Review](docs/screenshots/after/review.png) · [Mobile](docs/screenshots/after/focused.png) · [Analytics](docs/screenshots/after/analytics.png) · [Before the redesign](docs/screenshots/before/)
