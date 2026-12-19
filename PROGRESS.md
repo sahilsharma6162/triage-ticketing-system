@@ -174,14 +174,14 @@ Snapshot performance output was zero without a navigation timing sample. Reprodu
 
 Base 70f6225 matched GitHub. Clean tree and no stash. No CLAUDE.md. Ran git branch --show-current, git status, git stash list and git log --oneline -20. npm test 15 passed, .venv/bin/python -m pytest -q ml 7 passed with one warning, .venv/bin/python -m unittest discover -s experiments/kaggle 4 passed, npm run build --prefix web passed. CI 50490292359 passed all four jobs. Docker socket denied here.
 - [x] 1. Local verification. Earlier pending entry superseded by the Mac log from sh scripts/verify-ai.sh using an existing Playwright install via NODE_PATH and PLAYWRIGHT_BROWSERS_PATH. Both routing paths, monitoring, Undo, correction, feedback and customer update passed. Reproduction in README.
-- [ ] 2. Inference timings next.
+- [x] 2. Linux inference timing complete. Optional Mac CPU comparison pending.
 - [ ] 3. Human review awaits independent exports.
 - [x] 4. Hygiene.
 - [x] 5. Consistency.
 - [x] 6. Fresh checkout.
 - [x] 7. Frontend already complete, see 37e75ab above.
-- [ ] 8. Portfolio.
-- [ ] 9. Interview.
+- [x] 8. Portfolio.
+- [x] 9. Interview.
 - [ ] 10. Freeze and review PR.
 - [ ] 11. Deployment on hold.
 
@@ -194,3 +194,8 @@ Stage 6 · scripts/verify-mac.sh rejected the current feature branch. Fixed the 
 543a891 · Stage 5. python3 checks/claims.py matched the accuracy, F1, coverage, paired comparison and priority results against distilbert.json, grouped.json and hybrid-screened.json. CI 155694488676 and local mac-check19.log confirm 100/100 and submission p95 of 163.74 ms and 65.97 ms respectively. Reviewed MODEL_CARD.md, SECURITY_AUDIT.md, README, interview, resume, demo and web/main.tsx. Clarified burst vs sustained-duration scenario, Redis report caching, final retry behaviour and Undo. Next inspect clean-check and ML timing.
 
 6a20c46 · Removed only the approved unused generator. shasum -a 256 data/test-tickets.json still matches MODEL_CARD.md. Gitleaks passed at 543a891. Fresh checkout 543a891 passed sh scripts/verify-mac.sh on Linux in [155799460316](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50492956048/job/155799460316). Docker Compose, 15 Node, 7 Pytest, 4 dataset, 6 Jest/Supertest, browser and k6 passed. This separate 100-user rules run accepted 100/100 at 120.82 ms submission p95. Historical reference runs unchanged. Stage 7 skipped as finished. Next record timing and portfolio materials.
+
+1ec4aae · Stage 8. node --check scripts/seed-demo.js passed. The seed sends six synthetic examples. git ls-files docs/screenshots/after lists 12 captures. The 0:00–2:30 script now includes Undo. Copy in benchmarks/portfolio.md is a draft only.
+Stage 9. grep -c '^### [0-9]' benchmarks/interview.md returned 10. python3 checks/claims.py passed. Next append inference measurements and prepare review notes. No human decisions received.
+
+1ec4aae · Stage 2. TIME_INFERENCE=1 sh scripts/verify-ai.sh passed on x86-64 Linux Docker at a82c21f, job 155798991883. Independently sorted SAMPLES_MS from that run. DistilBERT 48 calls, median/p95 22.60/39.74 ms. Ollama Qwen3:4B HTTP 24 calls, 1962.47/2159.42 ms. Direct and review path n=24 each, 20.82/38.14 and 1992.86/2190.20 ms. Ollama reported nonzero VRAM. No Mac inference timing log present. Run sh scripts/time-inference.sh PROJECT on that host for a separate CPU result. Next freeze checks and PR.

@@ -2,7 +2,7 @@
 
 Triage is a support desk with optional ML-first triage, confidence-based routing and LLM-assisted human review. The default demo uses local rules. Enable the AI profile for DistilBERT and Qwen3:4B. It accepts a ticket before classification finishes, sends uncertain cases to staff, and records the final decision. Customers can track their own tickets. Agents and administrators can correct predictions and follow a ticket through resolution.
 
-[Model card](MODEL_CARD.md) · [Security audit](SECURITY_AUDIT.md) · [Demo script](benchmarks/demo.md) · [Interview Q&A](benchmarks/interview.md) · [Hybrid routing checks](benchmarks/hybrid.md)
+[Model card](MODEL_CARD.md) · [Security audit](SECURITY_AUDIT.md) · [Demo script](benchmarks/demo.md) · [Portfolio copy](benchmarks/portfolio.md) · [Interview Q&A](benchmarks/interview.md) · [Hybrid routing checks](benchmarks/hybrid.md)
 
 [Queue](docs/screenshots/after/queue.png) · [Review](docs/screenshots/after/review.png) · [Mobile](docs/screenshots/after/focused.png) · [Analytics](docs/screenshots/after/analytics.png) · [Before the redesign](docs/screenshots/before/)
 
@@ -33,6 +33,21 @@ The 10-user run lasted 10 seconds. The separate burst used 100 iterations across
 The [noncommercial evaluation](experiments/README.md) covers 18,825 priority-labeled tickets and eight candidate categories. Its models remain offline because of weak minority-class results.
 
 The screened set removes five potential template overlaps from the 200-ticket holdout after training. The 27 deferred cases require independent human decisions before end-to-end accuracy can be reported. The incident model uses structured fields unavailable from text alone.
+
+## Background inference latency
+
+[Linux Docker job 155798991883](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50492805476/job/155798991883) ran on x86-64 with two OpenMP threads. The classifier used CPU. Ollama reported nonzero VRAM allocation, so the Qwen timings cannot be assumed to represent a CPU-only Mac.
+
+| Timed operation | Calls | Median | p95 |
+|---|---:|---:|---:|
+| DistilBERT pipeline, all inputs | 48 | 22.60 ms | 39.74 ms |
+| Qwen3:4B through Ollama HTTP, deferred inputs only | 24 | 1,962.47 ms | 2,159.42 ms |
+| Automatic prediction path | 24 | 20.82 ms | 38.14 ms |
+| Review prediction path including both models | 24 | 1,992.86 ms | 2,190.20 ms |
+
+The [timer](checks/inference.py) runs the actual prediction function in a separate ML container process. One warm-up pass precedes three sequential passes over [16 synthetic scenarios](ml/hybrid_check.py). Samples are repeated calls. DistilBERT runs on every input, including those later deferred. The automatic path uses only the direct subset. Percentiles use nearest rank. The Qwen timer includes HTTP and model generation. These measurements exclude queue wait, the worker-to-ML network hop, persistence and customer updates. They cannot be added to the k6 percentiles to estimate end-to-end latency.
+
+Run `TIME_INFERENCE=1 sh scripts/verify-ai.sh` with the [integration prerequisites](#local-verification) or `sh scripts/time-inference.sh PROJECT` for a running isolated project. On the MacBook Air M4, Docker runs Qwen on CPU. The Mac functional test did not measure inference.
 
 ## Repository guide
 

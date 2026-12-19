@@ -46,6 +46,12 @@ Socket.IO authenticates the session and signals changes to the relevant rooms. T
 
 The k6 burst uses 100 virtual users and 100 total synthetic submissions under one login. The reference runs accepted 100/100 requests each. Submission p95 was 163.74 ms on Linux CI and 65.97 ms on the MacBook Air M4. The runners and builds differed. It measures HTTP acceptance before queue processing. A single short burst cannot establish sustained throughput. I would measure queue age, arrival-to-decision latency, retry counts and the effect of a slow inference provider during a longer test.
 
+## How much time did classification take?
+
+I timed the DistilBERT pipeline on 48 calls in Linux Docker. Median latency was 22.60 ms and p95 was 39.74 ms. The 24 deferred calls to Qwen3:4B through Ollama took 1,962.47 ms median and 2,159.42 ms p95. The complete prediction function for those 24 cases took 1,992.86 ms median and 2,190.20 ms p95. The automatic subset of 24 took 20.82 ms median and 38.14 ms p95.
+
+These were three warm repetitions of 16 synthetic scenarios. I excluded queue and database time. The x86-64 runner reported nonzero Ollama VRAM. I would benchmark the Mac Docker CPU path separately. The 65.97 ms Mac figure measures submission only. [Method and reproduction](../README.md#background-inference-latency).
+
 ## What would you fix next?
 
 Collect independently labeled tickets for the three extra categories and track reviewer disagreement. Compare time to resolution and override rates with and without LLM suggestions. Monitor per-category error rates, especially security requests. Test recovery under prolonged Redis and database outages. The AWS template has only been linted. I have no live deployment or production traffic to claim.
@@ -55,3 +61,45 @@ Collect independently labeled tickets for the three extra categories and track r
 - [Request insertion](../services/submission.js), [worker](../auth/jobs.js), [routing](../services/router.js) and [review transaction](../services/review.js)
 - [Inference](../ml/api.py), [paired results](hybrid.md), [priority evaluation](generalization.md) and [model provenance](../MODEL_CARD.md)
 - [Authentication](../auth/index.js), [HTTP tests](../checks/http.spec.js), [browser flow](../checks/browser.cjs) and [load generator](../ops/load.js)
+
+## Mock interview
+
+### 1. Can a ticket disappear if Redis is down when the customer submits it?
+
+The API writes a pending row to PostgreSQL first. If the queue is unavailable, the dispatcher can discover the row again. I would alert on the age of the oldest pending ticket because a successful HTTP response alone cannot reveal a stalled worker.
+
+### 2. What prevents two agents from correcting the same version?
+
+The review query locks an eligible row and checks its version and assignment. It updates the category and writes the review in one SQL statement. The second stale request receives 409. The agent must reload and check the new state before trying again.
+
+### 3. Why does the service have two confidence thresholds?
+
+The model service applies a default 0.90 gate and checks for out-of-scope phrases. The Node router also serves other providers and applies its own 0.70 default. Its explicit provider check keeps Qwen suggestions in review. Lowering the router threshold alone cannot promote a Qwen suggestion.
+
+### 4. How would you choose a threshold without leaking test information?
+
+I would split by related ticket templates, keep a group-disjoint validation set and reserve a separate final test set. On validation I would plot error among accepted tickets against coverage, inspect calibration by class and agree on the cost of an incorrect route versus extra review. The current defaults are provisional.
+
+### 5. Did the LLM beat the classifier?
+
+No. Across 195 screened tickets, DistilBERT matched 177 labels (90.77%) and the hybrid suggestions matched 174 (89.23%). The difference came from the 27 deferred tickets. I would test whether showing suggestions helps people work faster without increasing mistakes.
+
+### 6. Why can’t you report the final accuracy of the system?
+
+We know that 159 of 168 automatic decisions matched the labels. We still need independent decisions for the remaining 27. The workflow score would be the sum of correct automatic and human decisions divided by 195. Agreement between reviewers would be a separate measure.
+
+### 7. What if the customer retries after a network timeout?
+
+With the same customer, idempotency key and normalized text, the API can return the existing ticket. A different payload with the same key conflicts. The browser keeps the key in memory, so after a reload it may send a new key. I would address that limitation before claiming durable client retry protection.
+
+### 8. Can a customer see another customer’s ticket by listening to live events?
+
+The server checks the socket session and sends change notifications to relevant rooms. The client fetches the ticket through the authorized API. The HTTP suite checks customer isolation. I would also test revocation with several simultaneous devices before expanding authentication options.
+
+### 9. Why does the burst test finish quickly when Qwen takes longer?
+
+k6 times the ticket submission through the HTTP acknowledgment. Inference happens after acceptance. The burst shares a login and uses the rules profile. To measure the full experience I would correlate the creation, worker start, prediction, database update and browser refresh for each ticket during sustained mixed traffic.
+
+### 10. What failure did your integration test actually catch?
+
+After Undo, a second save persisted the original suggestion instead of the agent’s correction. I keyed the draft by ticket and version. The test now checks the selected category after Undo and refresh, verifies zero rows after cancellation, then checks the saved correction and the customer update. The standard browser test also checks urgency.
