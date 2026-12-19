@@ -100,3 +100,13 @@ article[data-route=manual_review]{border-left-color:var(--attention)}
 .tabs button{padding:8px 0;border-bottom:3px solid transparent}
 .tabs [aria-pressed=true]{border-color:var(--route);color:var(--route);font-weight:600}
 .undo{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);width:min(92%,480px);background:var(--surface);box-shadow:0 4px 30px #0003;padding:16px;z-index:5;border:1px solid var(--route)}
+.distribution{display:grid;grid-template-columns:minmax(8rem,1fr) 2fr auto;align-items:center;gap:12px;font-size:.875rem;margin:12px 0}
+.distribution>div{background:var(--line)}
+.distribution>div>div{height:9px;background:var(--route)}
+.welcome{background:var(--paper);color:var(--ink)}
+.welcome section>div:first-child svg,.benchmark strong{color:var(--route)}
+.intro h1{font-size:clamp(2rem,5vw,3rem)}
+.intro h1+p,.intro p{color:var(--muted);margin:16px 0}
+.benchmark{display:flex;gap:clamp(16px,4vw,48px);padding:20px 0;border-block:1px solid var(--line);font-size:.875rem}
+.benchmark strong{display:block;letter-spacing:-.04em;font-size:clamp(1.6rem,3vw,2rem)}
+.demo{text-align:center;background:var(--ink);color:var(--surface);padding:4px;font-size:.875rem}

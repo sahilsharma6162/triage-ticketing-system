@@ -4,6 +4,7 @@ import {io} from 'socket.io-client'
 import type Chart from 'chart.js/auto'
 import {Layers,ArrowRight,LogOut} from 'lucide-react'
 import './style.css'
+import {Analytics} from './Analytics'
 import {Badge,Button} from './ui'
 
 type User={id:number,role:string}
@@ -57,7 +58,7 @@ function Breakdown({buckets}:{buckets:Bucket[]}){
     let active=true
     let chart:Chart|undefined
     import('chart.js/auto').then(({default:BarChart})=>{
-      if(active&&ref.current)chart=new BarChart(ref.current,{type:'bar',data:{labels:buckets.map(b=>b.category.split(/ (?=& )| (?=Support$|Request$|Inquiry$)/)),datasets:[{data:buckets.map(b=>b.total),backgroundColor:'#5145ce',borderRadius:4}]},options:{animation:false,indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{precision:0}},y:{ticks:{autoSkip:false,font:{size:11}}}}}})
+      if(active&&ref.current)chart=new BarChart(ref.current,{type:'bar',data:{labels:buckets.map(b=>b.category.split(/ (?=& )| (?=Support$|Request$|Inquiry$)/)),datasets:[{data:buckets.map(b=>b.total),backgroundColor:getComputedStyle(document.body).getPropertyValue('--route'),borderRadius:4}]},options:{animation:false,color:getComputedStyle(document.body).getPropertyValue('--ink'),indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{precision:0}},y:{ticks:{autoSkip:false,font:{size:11}}}}}})
     }).catch(()=>{if(active)setUnavailable(true)})
     return ()=>{active=false;chart?.destroy()}
   },[buckets])
@@ -137,6 +138,7 @@ function Decision({ticket:t}:{ticket:Ticket}){
 }
 
 function App(){
+  const [analytics,setAnalytics]=useState(false)
   const [reviewing,setReviewing]=useState(false)
   const [queued,queue]=useState<{id:number,category:string,timer:number}|null>(null)
   useEffect(()=>{
@@ -231,9 +233,13 @@ function App(){
   const brand=<div className="flex items-center gap-2 font-bold text-xl tracking-tight"><Layers className="text-indigo-600"/>Triage</div>
   const warning=error&&<p role="alert" className="text-red-700 text-sm my-3">{error}</p>
   if(!user)return <main className="welcome">
-  <section>{brand}<div className="intro"><p className="eyebrow">Support desk</p>
-    <h1>One place to ask for help.</h1><p>Describe the issue, follow its progress and see when your support team takes action.</p>
-    <div className="steps"><span>Submit a ticket</span><ArrowRight size={16}/><span>Route</span><ArrowRight size={16}/><span>Resolve</span></div>
+  <section>{brand}<div className="intro">
+    <h1>One place to ask for help.</h1><p>DistilBERT routes confident matches directly. When a ticket needs human review, Qwen3:4B suggests a category and a support agent decides.</p>
+    <div className="benchmark">
+      <div><strong>94.64%</strong>automatic accuracy</div><div><strong>86.15%</strong>coverage</div>
+    </div>
+    <p>159 correct out of 168 automatic decisions on 195 screened repository tickets. The other 27 need human review.</p>
+    <p>Across all 195, DistilBERT scored 90.77% and the hybrid suggestions scored 89.23%. These are offline results.</p>
   </div></section><form className="panel grid gap-4 w-full max-w-sm"  onSubmit={e=>{
     e.preventDefault();const body=Object.fromEntries(new FormData(e.currentTarget))
     run(async()=>{if(register)await api('auth/register',body);session=await api('auth/login',body);setUser(await api('me'))})
@@ -241,7 +247,11 @@ function App(){
   <label className="field">Email<input autoComplete="email" aria-label="Email" name="email" type="email" placeholder="you@example.com" required/></label>
   <label className="field">Password<input autoComplete={register?'new-password':'current-password'} aria-label="Password"  name="password" type="password" placeholder="Password · 10+ characters" minLength={10} required/></label>
   {warning}<Button disabled={busy}>{register?'Register':'Continue'}</Button>
-  <button type="button" className="text-sm text-indigo-700" onClick={()=>setRegister(!register)}>{register?'Already registered? Sign in':'Create a customer account'}</button>{theme}</form></main>
+  <button type="button" className="text-sm text-indigo-700" onClick={()=>setRegister(!register)}>{register?'Already registered? Sign in':'Create a customer account'}</button>{theme}
+  <div className="flex gap-4 justify-center text-sm underline">
+    <a href="https://github.com/sahilsharma6162/triage-ticketing-system/blob/feature/frontend-upgrade/README.md">README</a>
+    <a href="https://github.com/sahilsharma6162/triage-ticketing-system/blob/feature/frontend-upgrade/MODEL_CARD.md">Model card</a>
+  </div></form></main>
   const staff=user.role!=='customer'
   const visible=loading||listError?[]:tickets
   const active=selected===-1?-1:visible.find(t=>t.id===selected)?.id??visible[0]?.id
@@ -253,8 +263,9 @@ function App(){
   {staff&&!reportReady&&!reportError&&<p role="status">Loading queue totals…</p>}
   {staff&&reportReady&&!reportError&&<div aria-label="Queue totals" role="group" aria-live="polite" className="stats grid grid-cols-2 md:grid-cols-4 gap-3">{[['Active',count('active')],['Awaiting review',count('review')],['SLA breached',count('breached')],['Resolved or closed',count('total')-count('active')]].map(([name,count])=><div key={name} className="panel"><div className="label">{name}</div><p className="text-3xl font-semibold mt-2 tabular-nums">{count}</p></div>)}</div>}
   <div className="grid md:grid-cols-[minmax(0,1fr)_340px] gap-5 items-start"><section id="tickets" tabIndex={-1} aria-label="Tickets" aria-busy={loading} className="space-y-3 min-w-0">
-  {staff&&<nav className="tabs" aria-label="Workspace">{['Queue','Review'].map((name,i)=><button key={name} aria-pressed={reviewing===!!i} onClick={()=>{setReviewing(!!i);setPages([]);select(null);setNotice('')}}>{name}</button>)}</nav>}
+  {staff&&<nav className="tabs" aria-label="Workspace">{['Queue','Review','Analytics'].map((name,i)=><button key={name} aria-pressed={i===2?analytics:!analytics&&reviewing===!!i} onClick={()=>{setReviewing(i===1);setAnalytics(i===2);setPages([]);select(null);setNotice('')}}>{name}</button>)}</nav>}
   {queued&&<div role="status" className="undo">Saving #{queued.id} as {queued.category} in 5 seconds. <Button onClick={()=>{queue(null);setNotice('Review cancelled')}}>Undo (Alt+Z)</Button></div>}
+  {analytics?<Analytics load={api} revision={buckets}/>:<>
   {!reviewing&&<div className="flex gap-2"><input className="flex-1" placeholder="Search all tickets" maxLength={255} aria-label="Search" value={query} onChange={e=>{setQuery(e.target.value);setPages([])}}/><select aria-label="Filter" value={filter} onChange={e=>{setFilter(e.target.value);setPages([])}}>{['All','open','in_progress','resolved','closed','Review'].map(x=><option key={x}>{x}</option>)}</select></div>}
   {notice&&<p role="status" className="text-sm text-indigo-700">{notice}</p>}
   {listError&&!loading&&<p role="alert" className="panel">Could not load tickets. <button className="underline" onClick={()=>{setLoading(true);refresh()}}>Try again</button></p>}
@@ -316,17 +327,17 @@ function App(){
     <Button variant="outline" disabled={!pages.length||loading} onClick={()=>setPages(p=>p.slice(0,-1))}>Newer</Button>
     <span>Page {pages.length+1}</span>
     <Button variant="outline" disabled={next===null||loading} onClick={()=>{if(next!==null)setPages([...pages,next])}}>Older</Button>
-  </nav>}</section>
+  </nav>}</>}</section>
   <aside className={(staff?"":"row-start-1 ")+"space-y-4 min-w-0 md:row-start-1 md:col-start-2"}>
   <form className="panel grid grid-cols-1 gap-3" onSubmit={e=>{e.preventDefault();const form=e.currentTarget;const fields=Object.fromEntries(new FormData(form));run(async()=>{
     const payload=JSON.stringify(fields)
     if(draft.current?.payload!==payload) draft.current={payload,key:crypto.randomUUID()}
     const created=await api('tickets',fields,'POST',true,draft.current.key)
     draft.current=null
-    form.reset();setReviewing(false);select(null);setQuery('');setFilter('All');setPages([]);setNotice('Ticket #'+created.ticket.id+' submitted.');await refresh()})}}>
+    form.reset();setAnalytics(false);setReviewing(false);select(null);setQuery('');setFilter('All');setPages([]);setNotice('Ticket #'+created.ticket.id+' submitted.');await refresh()})}}>
   <h2>New ticket</h2><label className="field">Subject<input name="title" aria-label="Subject" placeholder="Subject" maxLength={255} required/></label><label className="field">Description<textarea name="description" aria-label="Description" placeholder="Describe the issue" rows={4} maxLength={4000} required/></label>
   <button className="primary flex items-center justify-between" disabled={busy}>Submit ticket<ArrowRight size={16}/></button></form>
   {staff&&<ImpactAdvisor/>}
-  {staff&&!reportError&&buckets.length>0&&<Breakdown buckets={buckets}/>}</aside></div></main></>
+  {staff&&analytics&&!reportError&&buckets.length>0&&<Breakdown key={String(dark)} buckets={buckets}/>}</aside></div></main></>
 }
-createRoot(document.getElementById('root')!).render(<App/>)
+createRoot(document.getElementById('root')!).render(<>{new URLSearchParams(location.search).get('demo')==='synthetic'&&<div className="demo">Synthetic demo data</div>}<App/></>)

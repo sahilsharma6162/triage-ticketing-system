@@ -134,3 +134,5 @@ Paper #F5F6F1/#0F1C1D, surface #FFFFFF/#182B2B, ink #172D2B/#F1F5EB, muted #5065
 Queue, theme, current urgency SLA countdown per migration 005 and keyboard navigation built. `npm run build --prefix web` passed. Next verify in Chromium and explain routing.
 
 Detail and review from fcdd4bc. Model and router defaults are references only. Review uses the existing versioned POST after five seconds with cancellable timer. npm run build --prefix web passed. Next analytics and landing.
+
+Analytics and landing from e8ee3bf. Queue CI 50460822106 passed 4 jobs. npm run build --prefix web passed. Counts reflect current state, including only recorded escalations. Landing uses README screened results. Next run browser evidence and AI integration.
