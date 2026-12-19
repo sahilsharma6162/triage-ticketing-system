@@ -1,0 +1,35 @@
+name: Desk evidence
+on:
+  push:
+    branches: [feature/frontend-upgrade]
+permissions:
+  contents: read
+jobs:
+  capture:
+    if: contains(github.event.head_commit.message, '[capture-before]') || contains(github.event.head_commit.message, '[capture-after]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      COMPOSE_PROJECT_NAME: relaydemocapture
+      DB_PASSWORD: isolated_ci
+      JWT_SECRET: disposable_session_value_for_local_ci_only
+      STAGE: ${{ contains(github.event.head_commit.message, '[capture-before]') && 'before' || 'after' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          docker compose up -d --build
+          curl -fsS --retry 30 --retry-all-errors --retry-delay 2 http://127.0.0.1:3000/ready
+          node scripts/seed-demo.js
+          npm install --prefix checks --no-save playwright
+          checks/node_modules/.bin/playwright install chromium
+          node checks/capture.cjs "$STAGE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desk-evidence
+          path: docs/screenshots/${{ env.STAGE }}/

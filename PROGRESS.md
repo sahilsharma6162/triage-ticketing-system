@@ -116,3 +116,8 @@ Mac arm64 at 51d1936 ran `sh scripts/verify-mac.sh 2>&1 | tee ../mac-check19.log
 [Latest Linux run](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50459157852/job/155694488676) passed 4/4 jobs after the demo seed fix and chart wrapping. Inspected desk.png and confirmed the full category names fit. Linux k6 used `docker run --rm --network host -i grafana/k6:latest run - < ops/load.js` and `docker run --rm --network host -e BURST=1 -i grafana/k6:latest run - < ops/load.js`. Both accepted 100/100. Ten-user p95 worsened from 37.55 to 44.95 ms. Burst p95 was 163.74 ms versus 164.55 ms previously. Timings exclude inference. No model metrics changed.
 
 Updated README, benchmarks/resume.md and benchmarks/interview.md. Checked relative links and coverage context. Rehearse the recorded flow using benchmarks/demo.md, confirm the provider and hide synthetic account passwords. No video recorded or deployment attempted.
+
+## Frontend upgrade
+
+Base e3490e6. Step 1 audit. TypeScript and Vite production build passed. Read-only app inspection next.
+Read-only audit harness uses a disposable stack with project-local synthetic accounts. Run `node scripts/seed-demo.js` then `node checks/capture.cjs before` in the environment defined in desk.yml. Docker socket and browser launch unavailable to this local sandbox. Existing browser regression suite runs in parallel on Linux. No application files changed.
