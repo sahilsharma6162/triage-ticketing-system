@@ -64,6 +64,7 @@ jobs:
       DB_PASSWORD: ephemeral_ci
       JWT_SECRET: ephemeral_ci_session_secret_used_only_in_disposable_runner
       GRAFANA_PASSWORD: ephemeral_ci
+      SUBMISSION_TIMING: '1'
       COMPOSE_PROJECT_NAME: relaydemoci
     steps:
       - uses: actions/checkout@v4

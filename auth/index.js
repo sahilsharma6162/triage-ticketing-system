@@ -45,7 +45,7 @@ async function requireUser(req,res,next) {
   try {
     claims = jwt.verify(req.get('Authorization')?.match(/^Bearer (.+)$/)?.[1],secret,{algorithms:['HS256']});
   } catch { return res.sendStatus(401); }
-  const { rows } = await db.query('SELECT u.id,u.role FROM users u JOIN sessions s ON u.id=s.user_id WHERE s.token_hash=$1 AND u.id=$2 AND s.expires_at>now()',[claims.sid,claims.sub]);
+  const { rows } = await (req.timing?.session ?? db).query('SELECT u.id,u.role FROM users u JOIN sessions s ON u.id=s.user_id WHERE s.token_hash=$1 AND u.id=$2 AND s.expires_at>now()',[claims.sid,claims.sub]);
   if (!rows.length) return res.sendStatus(401);
   req.user = rows[0];
   req.sid = claims.sid;

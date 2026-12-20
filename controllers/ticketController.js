@@ -7,7 +7,8 @@ async function createTicket(req, res) {
   if (!valid(title,255) || !valid(description,4000)) {
     return res.status(400).json({error:'Supply a subject (1–255 characters) and description (1–4000 characters).'});
   }
-  const result = await submit(db,req.user.id,title.trim(),description.trim(),req.get('Idempotency-Key'));
+  const result = await submit(req.timing?.write ?? db,req.user.id,title.trim(),description.trim(),req.get('Idempotency-Key'));
+  if (req.timing) res.set('Server-Timing',req.timing.header());
   res.status(result.status).json(result.body);
 }
 

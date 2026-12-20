@@ -3,6 +3,14 @@ const ticketRoutes = require('./routes/ticketRoutes');
 
 const app = express();
 
+if (process.env.SUBMISSION_TIMING === '1') {
+  const { submissionTiming } = require('./services/submissionTiming');
+  const { pool } = require('./config/db');
+  app.post('/api/tickets', (req, res, next) => {
+    req.timing = submissionTiming(pool);
+    next();
+  });
+}
 require("./auth/ops")(app);
 app.use(express.json({limit:'128kb',inflate:false}));
 
