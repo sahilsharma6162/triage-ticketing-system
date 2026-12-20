@@ -8,7 +8,10 @@ async function createTicket(req, res) {
     return res.status(400).json({error:'Supply a subject (1–255 characters) and description (1–4000 characters).'});
   }
   const result = await submit(req.timing?.write ?? db,req.user.id,title.trim(),description.trim(),req.get('Idempotency-Key'));
-  if (req.timing) res.set('Server-Timing',req.timing.header());
+  if (req.timing) {
+    res.set('Server-Timing',req.timing.header());
+    res.set('X-Submit-Ready',String(Date.now()));
+  }
   res.status(result.status).json(result.body);
 }
 
