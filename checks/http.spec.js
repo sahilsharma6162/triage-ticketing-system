@@ -27,6 +27,7 @@ test('authenticated notifications and customer isolation',async()=>{
     await request(server).get("/api/reports/desk").auth(two,{type:"bearer"}).expect(403);
     const received=new Promise(ok=>socket.once('change',ok));
     const submitted=await request(server).post('/api/tickets').auth(one,{type:'bearer'}).send({title:'Test',description:'Private issue'}).expect(202);
+    expect(submitted.headers['x-accept-to-handler']).toBeUndefined();
     expect(submitted.headers['server-timing']).toBeUndefined();
     expect(submitted.headers['x-submit-ready']).toBeUndefined();
     await received;

@@ -4,6 +4,7 @@ import {Trend} from 'k6/metrics';
 const phases = ['pool','session','write','handler'];
 const trends = phases.map(name => new Trend('submit_' + name, true));
 export const options={...( __ENV.BURST ? {vus:100,iterations:100}:{vus:10,duration:'10s'}),thresholds:{checks:['rate==1'],'http_req_duration{phase:submit}':['p(95)<200']}};
+const acceptToHandler = new Trend('submit_accept_to_handler', true);
 const before = new Trend('submit_before_handler', true);
 const after = new Trend('submit_after_handler', true);
 const receiving = new Trend('submit_receiving', true);
@@ -20,6 +21,8 @@ export default function(token){
   check(response,{'accepted':r=>r.status===202});
   const timing = response.headers['Server-Timing'];
   if (timing) {
+    const accepted = response.headers['X-Accept-To-Handler'];
+    if (accepted !== undefined) acceptToHandler.add(Number(accepted));
     for (const entry of timing.split(', ')) {
       const [name, ms] = entry.split(';dur=');
       const index = phases.indexOf(name);

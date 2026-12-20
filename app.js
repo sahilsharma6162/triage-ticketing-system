@@ -8,6 +8,9 @@ if (process.env.SUBMISSION_TIMING === '1') {
   const { pool } = require('./config/db');
   app.post('/api/tickets', (req, res, next) => {
     req.timing = submissionTiming(pool);
+    if (req.acceptedAt !== undefined) {
+      res.set('X-Accept-To-Handler', (performance.now() - req.acceptedAt).toFixed(2));
+    }
     next();
   });
 }
