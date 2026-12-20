@@ -10,6 +10,15 @@ const server = app.listen(PORT, process.env.HOST || '127.0.0.1', () => {
 
 const metrics = require('./auth/ops').metricsApp().listen(9464,process.env.METRICS_HOST || '127.0.0.1');
 const live = require("./auth/live")(server).catch(()=>null);
+if (process.env.SUBMISSION_TIMING === '1') {
+  // Record only the first HTTP request on a connection. Keep-alive idle time is not queuing.
+  const accepted = new WeakMap();
+  server.on('connection', socket => accepted.set(socket, performance.now()));
+  server.prependListener('request', req => {
+    req.acceptedAt = accepted.get(req.socket);
+    accepted.delete(req.socket);
+  });
+}
 // Graceful Shut-Down
 process.on('SIGTERM', gracefulShutdown);
 process.on('SIGINT', gracefulShutdown);

@@ -3,6 +3,17 @@ const ticketRoutes = require('./routes/ticketRoutes');
 
 const app = express();
 
+if (process.env.SUBMISSION_TIMING === '1') {
+  const { submissionTiming } = require('./services/submissionTiming');
+  const { pool } = require('./config/db');
+  app.post('/api/tickets', (req, res, next) => {
+    req.timing = submissionTiming(pool);
+    if (req.acceptedAt !== undefined) {
+      res.set('X-Accept-To-Handler', (performance.now() - req.acceptedAt).toFixed(2));
+    }
+    next();
+  });
+}
 require("./auth/ops")(app);
 app.use(express.json({limit:'128kb',inflate:false}));
 
@@ -25,7 +36,7 @@ app.get("/api/me",require("./auth").requireUser,(req,res)=>res.json(req.user));
 // REST Root Router registration
 const auth = require('./auth');
 app.use('/api/auth',auth.router);
-app.use('/api',auth.requireUser,ticketRoutes);
+app.use('/api',ticketRoutes);
 
 // Global Error Handler
 app.use((err, req, res, next) => {

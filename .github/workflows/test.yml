@@ -26,6 +26,15 @@ jobs:
       PGPASSWORD: test_only
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check history and tracked files before merge
+        if: github.event_name == 'pull_request'
+        run: |
+          test "$(git rev-parse --is-shallow-repository)" = false
+          docker run --rm -v "$PWD:/repo:ro" -w /repo ghcr.io/gitleaks/gitleaks:v8.24.3 git --redact --log-opts=--all .
+          docker run --rm -v "$PWD:/repo:ro" -w /repo ghcr.io/gitleaks/gitleaks:v8.24.3 dir --redact .
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -64,6 +73,7 @@ jobs:
       DB_PASSWORD: ephemeral_ci
       JWT_SECRET: ephemeral_ci_session_secret_used_only_in_disposable_runner
       GRAFANA_PASSWORD: ephemeral_ci
+      SUBMISSION_TIMING: ${{ contains(github.event.head_commit.message, '[profile-submit]') && '1' || '0' }}
       COMPOSE_PROJECT_NAME: relaydemoci
     steps:
       - uses: actions/checkout@v4
@@ -79,6 +89,23 @@ jobs:
           docker run --rm --network host -e BURST=1 -i grafana/k6:latest run - < ops/load.js
           sleep 5
           docker compose exec -T db psql -U postgres -d ticket_triage -Atc "SELECT count(*)>=200 AND bool_and(routing_decision!='pending') FROM tickets" | grep -x t
+      - name: Compare the same burst inside the Compose network
+        if: always() && env.SUBMISSION_TIMING == '1'
+        run: |
+          docker compose exec -T api node auth/benchmark-verification.js
+          docker run --rm --network relaydemoci_default -e DIRECT=1 -e BURST=1 -i grafana/k6:latest run - < ops/load.js
+      - name: Measure a separate no-database control on the same host port
+        if: always() && env.SUBMISSION_TIMING == '1'
+        run: |
+          docker run --rm --network host -i grafana/k6:latest run - <<'JS'
+          import http from 'k6/http';
+          import {check, sleep} from 'k6';
+          export const options = { vus:100, iterations:100, thresholds:{checks:['rate==1']} };
+          export default function() {
+            check(http.get('http://127.0.0.1:3000/health'), { healthy: r => r.status === 200 });
+            sleep(1);
+          }
+          JS
       - name: Mobile customer and agent review
         run: |
           npm install --prefix checks --no-save playwright

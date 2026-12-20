@@ -1,13 +1,17 @@
 const {submit} = require('../services/submission');
+const { verifiedClaims } = require('../auth');
 const db = require('../config/db');
 
 async function createTicket(req, res) {
+  const claims = verifiedClaims(req);
+  if (!claims) return res.sendStatus(401);
   const { title, description } = req.body || {};
-  const valid = (value,max) => typeof value === 'string' && value.trim() && value.length<=max && !value.includes('\0');
-  if (!valid(title,255) || !valid(description,4000)) {
-    return res.status(400).json({error:'Supply a subject (1–255 characters) and description (1–4000 characters).'});
+  const result = await submit(req.timing ?? db, claims, title, description, req.get('Idempotency-Key'));
+  if (result.status === 401) return res.sendStatus(401);
+  if (req.timing) {
+    res.set('Server-Timing',req.timing.header());
+    res.set('X-Submit-Ready',String(Date.now()));
   }
-  const result = await submit(db,req.user.id,title.trim(),description.trim(),req.get('Idempotency-Key'));
   res.status(result.status).json(result.body);
 }
 

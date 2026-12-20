@@ -2,7 +2,9 @@ const express = require('express');
 const router = express.Router();
 const ticketController = require('../controllers/ticketController');
 
+// Creation verifies the token, then checks the session in the INSERT itself.
 router.post('/tickets', ticketController.createTicket);
+router.use(require('../auth').requireUser);
 router.get('/tickets', ticketController.getTickets);
 
 const db = require('../config/db');
