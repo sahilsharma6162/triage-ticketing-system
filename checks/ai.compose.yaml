@@ -1,0 +1,8 @@
+services:
+  api:
+    ports: !override ["127.0.0.1:3100:3000"]
+  grafana:
+    ports: !override ["127.0.0.1:3101:3000"]
+  ml:
+    environment:
+      OMP_NUM_THREADS: "2"

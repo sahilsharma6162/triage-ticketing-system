@@ -1,0 +1,29 @@
+{
+  "all": {
+    "n": 195,
+    "correct": 174,
+    "median_ms": 34.98,
+    "p95_ms": 3805.69
+  },
+  "automatic": {
+    "n": 168,
+    "correct": 159,
+    "median_ms": 33.48,
+    "p95_ms": 60.4
+  },
+  "review": {
+    "n": 27,
+    "correct": 15,
+    "median_ms": 3686.21,
+    "p95_ms": 4401.19
+  },
+  "macro_f1_original_five": 0.9030840380154158,
+  "outside_original_five": 4,
+  "misses": {
+    "General Inquiry": 8,
+    "Technical Support": 7,
+    "Billing & Payments": 1,
+    "Account Access & Security": 3,
+    "Feature Request": 2
+  }
+}

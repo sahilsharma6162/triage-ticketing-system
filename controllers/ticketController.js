@@ -1,121 +1,40 @@
+const {submit} = require('../services/submission');
 const db = require('../config/db');
-const { classifyTicket } = require('../services/classifier');
-const { routeTicket } = require('../services/router');
 
-/**
- * Handle POST /api/tickets
- * Receives support ticket, runs triage, databases the ticket, routes it.
- */
-async function createTicket(req, res, next) {
-  try {
-    const { title, description } = req.body;
-
-    if (!title || typeof title !== 'string' || title.trim() === '') {
-      return res.status(400).json({ error: 'Field "title" is required and must be a non-empty string.' });
-    }
-    if (!description || typeof description !== 'string' || description.trim() === '') {
-      return res.status(400).json({ error: 'Field "description" is required and must be a non-empty string.' });
-    }
-
-    // 1. Run classifier
-    console.log(`[*] Classifying incoming ticket: "${title.substring(0, 40)}${title.length > 40 ? '...' : ''}"`);
-    const classification = await classifyTicket(title, description);
-
-    // 2. Perform Routing Decision
-    const routing = routeTicket(classification);
-
-    // 3. Save into Postgres database
-    const queryText = `
-      INSERT INTO tickets (title, description, category, confidence, routing_decision, routed_to)
-      VALUES ($1, $2, $3, $4, $5, $6)
-      RETURNING *;
-    `;
-    const params = [
-      title.trim(),
-      description.trim(),
-      classification.category,
-      classification.confidence,
-      routing.routingDecision,
-      routing.routedTo
-    ];
-
-    const result = await db.query(queryText, params);
-    const createdTicket = result.rows[0];
-
-    // 4. Respond
-    return res.status(201).json({
-      message: 'Ticket triaged and recorded successfully.',
-      ticket: {
-        id: createdTicket.id,
-        title: createdTicket.title,
-        description: createdTicket.description,
-        created_at: createdTicket.created_at
-      },
-      classification: {
-        category: createdTicket.category,
-        confidence: createdTicket.confidence,
-        reasoning: classification.reasoning,
-        provider: classification.provider
-      },
-      routing: {
-        decision: createdTicket.routing_decision,
-        routed_to: createdTicket.routed_to
-      }
-    });
-
-  } catch (error) {
-    console.error('[-] Error creating ticket:', error);
-    return next(error);
+async function createTicket(req, res) {
+  const { title, description } = req.body || {};
+  const valid = (value,max) => typeof value === 'string' && value.trim() && value.length<=max && !value.includes('\0');
+  if (!valid(title,255) || !valid(description,4000)) {
+    return res.status(400).json({error:'Supply a subject (1–255 characters) and description (1–4000 characters).'});
   }
+  const result = await submit(db,req.user.id,title.trim(),description.trim(),req.get('Idempotency-Key'));
+  res.status(result.status).json(result.body);
 }
 
-/**
- * Handle GET /api/tickets
- * Query filters: category, routing_decision, min_confidence, limit
- */
-async function getTickets(req, res, next) {
-  try {
-    const { category, routing_decision, min_confidence, limit } = req.query;
-
-    let queryTemplate = 'SELECT * FROM tickets WHERE 1=1';
-    const params = [];
-    let paramCounter = 1;
-
-    if (category) {
-      queryTemplate += ` AND category = $${paramCounter++}`;
-      params.push(category);
-    }
-
-    if (routing_decision) {
-      queryTemplate += ` AND routing_decision = $${paramCounter++}`;
-      params.push(routing_decision);
-    }
-
-    if (min_confidence) {
-      queryTemplate += ` AND confidence >= $${paramCounter++}`;
-      params.push(parseFloat(min_confidence));
-    }
-
-    queryTemplate += ' ORDER BY created_at DESC';
-
-    const limitVal = parseInt(limit || '50', 10);
-    queryTemplate += ` LIMIT $${paramCounter++}`;
-    params.push(limitVal);
-
-    const result = await db.query(queryTemplate, params);
-    
-    return res.status(200).json({
-      count: result.rows.length,
-      tickets: result.rows
-    });
-
-  } catch (error) {
-    console.error('[-] Error fetching tickets:', error);
-    return next(error);
+async function getTickets(req, res) {
+  const { category, routing_decision, min_confidence, limit='50', before, q, status, urgency } = req.query;
+  if (Object.values(req.query).some(v=>typeof v!=='string'||v.length>255||v.includes('\0'))) return res.sendStatus(400);
+  if (!/^\d+$/.test(limit) || +limit<1 || +limit>100) return res.sendStatus(400);
+  const where = ['true'];
+  const args = [];
+  const bind = value => '$'+args.push(value);
+  if (req.user.role==='customer') where.push('customer_id='+bind(req.user.id));
+  for (const [field,value] of Object.entries({category,routing_decision,status,urgency})) {
+    if(value) where.push(field+'='+bind(value));
   }
+  if (min_confidence!==undefined) {
+    if (!min_confidence.trim() || !Number.isFinite(+min_confidence) || +min_confidence<0 || +min_confidence>1) return res.sendStatus(400);
+    where.push('confidence>='+bind(+min_confidence));
+  }
+  if (before!==undefined) {
+    if(!/^\d+$/.test(before) || +before<1 || +before>2147483647) return res.sendStatus(400);
+    where.push('id<'+bind(+before));
+  }
+  if (q?.trim()) where.push("strpos(lower(title || ' ' || description),lower("+bind(q.trim())+'))>0');
+  const {rows}=await db.query('SELECT * FROM tickets WHERE '+where.join(' AND ')+' ORDER BY id DESC LIMIT '+bind(+limit+1),args);
+  const tickets=rows.slice(0,+limit);
+  for (const ticket of tickets) delete ticket.submission_hash;
+  res.json({count:tickets.length,tickets,nextBefore:rows.length>+limit?tickets.at(-1).id:null});
 }
 
-module.exports = {
-  createTicket,
-  getTickets
-};
+module.exports={createTicket,getTickets};

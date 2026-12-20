@@ -3,7 +3,7 @@ require('dotenv').config();
 
 const dbHost = process.env.DB_HOST || '127.0.0.1';
 const dbPort = parseInt(process.env.DB_PORT || '5432', 10);
-const dbUser = process.env.DB_USER || 'sahilsharma6162';
+const dbUser = process.env.DB_USER || 'postgres';
 const dbPassword = process.env.DB_PASSWORD || '';
 const dbName = process.env.DB_NAME || 'ticket_triage';
 
@@ -13,17 +13,12 @@ const pool = new Pool({
   user: dbUser,
   password: dbPassword,
   database: dbName,
+  connectionTimeoutMillis: 5000,
+  statement_timeout: 15000,
 });
 
-// Verify connectivity on import
-pool.query('SELECT NOW()', (err, res) => {
-  if (err) {
-    console.error('[-] PostgreSQL Connection Error:', err.message);
-  } else {
-    console.log(`[+] PostgreSQL Connected Successfully to "${dbName}" at ${dbHost}:${dbPort}`);
-  }
-});
 
+pool.on('error',error=>console.error('Idle PostgreSQL connection failed',error.code));
 module.exports = {
   query: (text, params) => pool.query(text, params),
   pool,

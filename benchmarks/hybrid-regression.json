@@ -1,0 +1,105 @@
+{
+  "routes": {
+    "distilbert": 8,
+    "qwen-review": 8
+  },
+  "matches": 16,
+  "cases": [
+    {
+      "expected": "Technical Support",
+      "actual": "Technical Support",
+      "provider": "distilbert",
+      "case_id": "scenario-01"
+    },
+    {
+      "expected": "Technical Support",
+      "actual": "Technical Support",
+      "provider": "distilbert",
+      "case_id": "scenario-02"
+    },
+    {
+      "expected": "Billing & Payments",
+      "actual": "Billing & Payments",
+      "provider": "distilbert",
+      "case_id": "scenario-03"
+    },
+    {
+      "expected": "Billing & Payments",
+      "actual": "Billing & Payments",
+      "provider": "distilbert",
+      "case_id": "scenario-04"
+    },
+    {
+      "expected": "Account Access & Security",
+      "actual": "Account Access & Security",
+      "provider": "distilbert",
+      "case_id": "scenario-05"
+    },
+    {
+      "expected": "Account Access & Security",
+      "actual": "Account Access & Security",
+      "provider": "distilbert",
+      "case_id": "scenario-06"
+    },
+    {
+      "expected": "Feature Request",
+      "actual": "Feature Request",
+      "provider": "qwen-review",
+      "case_id": "scenario-07"
+    },
+    {
+      "expected": "Feature Request",
+      "actual": "Feature Request",
+      "provider": "qwen-review",
+      "case_id": "scenario-08"
+    },
+    {
+      "expected": "General Inquiry",
+      "actual": "General Inquiry",
+      "provider": "distilbert",
+      "case_id": "scenario-09"
+    },
+    {
+      "expected": "General Inquiry",
+      "actual": "General Inquiry",
+      "provider": "distilbert",
+      "case_id": "scenario-10"
+    },
+    {
+      "expected": "Shipping & Delivery",
+      "actual": "Shipping & Delivery",
+      "provider": "qwen-review",
+      "case_id": "scenario-11"
+    },
+    {
+      "expected": "Shipping & Delivery",
+      "actual": "Shipping & Delivery",
+      "provider": "qwen-review",
+      "case_id": "scenario-12"
+    },
+    {
+      "expected": "Returns & Exchanges",
+      "actual": "Returns & Exchanges",
+      "provider": "qwen-review",
+      "case_id": "scenario-13"
+    },
+    {
+      "expected": "Returns & Exchanges",
+      "actual": "Returns & Exchanges",
+      "provider": "qwen-review",
+      "case_id": "scenario-14"
+    },
+    {
+      "expected": "Privacy & Data",
+      "actual": "Privacy & Data",
+      "provider": "qwen-review",
+      "case_id": "scenario-15"
+    },
+    {
+      "expected": "Privacy & Data",
+      "actual": "Privacy & Data",
+      "provider": "qwen-review",
+      "case_id": "scenario-16"
+    }
+  ]
+}

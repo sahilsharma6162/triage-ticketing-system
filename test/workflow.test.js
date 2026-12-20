@@ -1,0 +1,41 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const { PGlite } = require('@electric-sql/pglite');
+const { update } = require('../services/workflow');
+test('agents claim work, reject stale versions and audit transitions', async t => {
+  const db = new PGlite();
+  t.after(() => db.close());
+  for (const path of ['schema','migrations/001_imports','migrations/002_workflow','migrations/003_jobs','migrations/004_live','migrations/005_reviews']) await db.exec(readFileSync('db/'+path+'.sql','utf8'));
+  await db.exec(`INSERT INTO users(email,password_hash,role) VALUES ('a','x','agent'),('b','x','agent');
+    INSERT INTO tickets(title,description,routing_decision,routed_to) VALUES ('a','b','manual_review','manual_queue')`);
+  const change = async (version,status,id=1,role='agent') => (await update(db,{role,id},1,{version,status,agentId:id,urgency:'high'})).status;
+  assert.equal(await change(0,'in_progress',1,'customer'),403);
+  assert.equal(await change(0,'closed'),409);
+  assert.equal(await change(0,'in_progress'),200);
+  assert.equal(await change(0,'resolved'),409);
+  assert.equal(await change(1,'resolved',2),409);
+  assert.equal((await db.query("SELECT due_at-created_at=interval '4 hours' AS ok FROM open_queue")).rows[0].ok,true);
+  assert.equal(await change(1,'resolved'),200);
+  assert.equal(await change(2,'closed'),200);
+  assert.equal(await change(3,'in_progress'),409);
+  assert.equal((await db.query('SELECT * FROM ticket_events')).rows.length,3);
+  assert.equal((await db.query('SELECT * FROM open_queue')).rows.length,0);
+});
+
+test('staff review records corrections, prevents races and escalates once',async t=>{
+  const {review,escalate}=require('../services/review');
+  const db=new PGlite();
+  t.after(()=>db.close());
+  for (const path of ['schema','migrations/001_imports','migrations/002_workflow','migrations/003_jobs','migrations/004_live','migrations/005_reviews']) await db.exec(readFileSync('db/'+path+'.sql','utf8'));
+  await db.exec(`INSERT INTO users(email,password_hash,role) VALUES ('a','x','agent');
+    INSERT INTO tickets(title,description,routing_decision,routed_to,created_at) VALUES ('a','b','manual_review','manual_queue',now()-interval '5 hours')`);
+  const input={version:0,category:'Privacy & Data',urgency:'high'};
+  const actor={id:1,role:'agent'};
+  assert.equal((await review(db,{...actor,role:'customer'},1,input)).status,403);
+  assert.equal((await review(db,actor,1,input)).status,200);
+  assert.equal((await review(db,actor,1,input)).status,409);
+  assert.equal((await db.query('SELECT * FROM reviews')).rows.length,1);
+  assert.equal((await escalate(db)).rows.length,1);
+  assert.equal((await escalate(db)).rows.length,0);
+});
