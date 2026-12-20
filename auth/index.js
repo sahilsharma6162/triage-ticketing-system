@@ -42,12 +42,17 @@ router.post('/refresh',async (req,res) => {
   respond(res,rows[0].user_id,next);
 });
 
-async function requireUser(req,res,next) {
-  let claims;
+const activeSession = require('./session');
+function verifiedClaims(req) {
   try {
-    claims = jwt.verify(req.get('Authorization')?.match(/^Bearer (.+)$/)?.[1],signingKey,{algorithms:['HS256']});
-  } catch { return res.sendStatus(401); }
-  const { rows } = await (req.timing?.session ?? db).query('SELECT u.id,u.role FROM users u JOIN sessions s ON u.id=s.user_id WHERE s.token_hash=$1 AND u.id=$2 AND s.expires_at>now()',[claims.sid,claims.sub]);
+    return jwt.verify(req.get('Authorization')?.match(/^Bearer (.+)$/)?.[1],signingKey,{algorithms:['HS256']});
+  } catch { return null; }
+}
+
+async function requireUser(req,res,next) {
+  const claims = verifiedClaims(req);
+  if (!claims) return res.sendStatus(401);
+  const { rows } = await db.query(activeSession,[claims.sid,claims.sub]);
   if (!rows.length) return res.sendStatus(401);
   req.user = rows[0];
   req.sid = claims.sid;
@@ -60,4 +65,4 @@ router.post('/logout',requireUser,async (req,res) => {
     SELECT pg_notify('session_revoked',token_hash) FROM removed`,[req.sid]);
   res.sendStatus(204);
 });
-module.exports = { router, requireUser };
+module.exports = { router, requireUser, verifiedClaims };

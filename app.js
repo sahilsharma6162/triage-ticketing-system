@@ -36,7 +36,7 @@ app.get("/api/me",require("./auth").requireUser,(req,res)=>res.json(req.user));
 // REST Root Router registration
 const auth = require('./auth');
 app.use('/api/auth',auth.router);
-app.use('/api',auth.requireUser,ticketRoutes);
+app.use('/api',ticketRoutes);
 
 // Global Error Handler
 app.use((err, req, res, next) => {

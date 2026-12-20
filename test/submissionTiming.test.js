@@ -14,12 +14,12 @@ test('per-request profiles separate pool acquisition and query time without logg
   }};
   const timing = submissionTiming(pool, () => clock);
   const params = ['sensitive'];
-  assert.equal(await timing.session.query('session lookup', params), params);
-  await timing.write.query('insert', params);
-  await timing.write.query('replay lookup', params);
+  assert.equal(await timing.query('session lookup', params), params);
+  await timing.query('insert', params);
+  await timing.query('replay lookup', params);
   assert.equal(releases, 3);
-  assert.equal(timing.header(), 'pool;dur=9.00, session;dur=5.00, write;dur=10.00, handler;dur=24.00');
-  assert.equal(submissionTiming(pool, () => clock).header(), 'pool;dur=0.00, session;dur=0.00, write;dur=0.00, handler;dur=0.00');
+  assert.equal(timing.header(), 'pool;dur=9.00, sql;dur=15.00, handler;dur=24.00');
+  assert.equal(submissionTiming(pool, () => clock).header(), 'pool;dur=0.00, sql;dur=0.00, handler;dur=0.00');
 });
 
 test('profiling forwards query errors and discards a failed connection', async () => {
@@ -28,6 +28,6 @@ test('profiling forwards query errors and discards a failed connection', async (
   const timing = submissionTiming({ async connect() {
     return { async query() { throw failure; }, release(err) { releases.push(err); } };
   }});
-  await assert.rejects(timing.session.query('select'), failure);
+  await assert.rejects(timing.query('select'), failure);
   assert.deepEqual(releases, [failure]);
 });

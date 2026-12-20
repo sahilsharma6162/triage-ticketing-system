@@ -26,6 +26,8 @@ test('authenticated notifications and customer isolation',async()=>{
     await request(server).post('/api/priority/estimate').auth(one,{type:'bearer'}).send({}).expect(403);
     await request(server).get("/api/reports/desk").auth(two,{type:"bearer"}).expect(403);
     const received=new Promise(ok=>socket.once('change',ok));
+    await request(server).post('/api/tickets').send({title:'No',description:'Token'}).expect(401);
+    await request(server).post('/api/tickets').auth(one,{type:'bearer'}).send({}).expect(400);
     const submitted=await request(server).post('/api/tickets').auth(one,{type:'bearer'}).send({title:'Test',description:'Private issue'}).expect(202);
     expect(submitted.headers['x-accept-to-handler']).toBeUndefined();
     expect(submitted.headers['server-timing']).toBeUndefined();
@@ -40,6 +42,7 @@ test('authenticated notifications and customer isolation',async()=>{
     await request(server).get('/api/me').auth(one,{type:'bearer'}).expect(401);
     await request(server).post('/api/tickets').auth(one,{type:'bearer'})
       .send({title:'Revoked',description:'Must not be submitted'}).expect(401);
+    await request(server).post('/api/tickets').auth(one,{type:'bearer'}).send({}).expect(401);
   }finally{socket.disconnect()}
 },20000);
 test('readiness, metrics and docs',async()=>{

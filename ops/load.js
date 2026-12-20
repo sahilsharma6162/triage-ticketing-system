@@ -1,7 +1,7 @@
 import http from 'k6/http';
 import {check,sleep} from 'k6';
 import {Trend} from 'k6/metrics';
-const phases = ['pool','session','write','handler'];
+const phases = ['pool','sql','handler'];
 const trends = phases.map(name => new Trend('submit_' + name, true));
 export const options={...( __ENV.BURST ? {vus:100,iterations:100}:{vus:10,duration:'10s'}),thresholds:{checks:['rate==1'],'http_req_duration{phase:submit}':['p(95)<200']}};
 const acceptToHandler = new Trend('submit_accept_to_handler', true);
