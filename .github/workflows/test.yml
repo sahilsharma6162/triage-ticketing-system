@@ -83,6 +83,7 @@ jobs:
       - name: Compare the same burst inside the Compose network
         if: always() && github.ref == 'refs/heads/feature/submission-performance'
         run: |
+          docker compose exec -T api node auth/benchmark-verification.js
           docker run --rm --network relaydemoci_default -e DIRECT=1 -e BURST=1 -i grafana/k6:latest run - < ops/load.js
       - name: Mobile customer and agent review
         run: |

@@ -1,14 +1,16 @@
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcrypt');
-const { randomBytes, createHash } = require('node:crypto');
+const { randomBytes, createHash, createSecretKey } = require('node:crypto');
 const db = require('../config/db');
 const router = require('express').Router();
 const secret = process.env.JWT_SECRET;
 if (!secret || Buffer.byteLength(secret) < 32) throw Error('Set JWT_SECRET to a random secret of at least 32 bytes');
+// Parse the HS256 key once. Signature, expiry and live session checks still run per request.
+const signingKey = createSecretKey(Buffer.from(secret));
 const digest = s => createHash('sha256').update(s).digest('hex');
 const token = () => randomBytes(32).toString('hex');
 function respond(res, id, refreshToken) {
-  const accessToken = jwt.sign({ sub: String(id), sid: digest(refreshToken) },secret,{ expiresIn:'15m', algorithm:'HS256' });
+  const accessToken = jwt.sign({ sub: String(id), sid: digest(refreshToken) },signingKey,{ expiresIn:'15m', algorithm:'HS256' });
   res.set('Cache-Control','no-store').json({ accessToken, refreshToken });
 }
 
@@ -43,7 +45,7 @@ router.post('/refresh',async (req,res) => {
 async function requireUser(req,res,next) {
   let claims;
   try {
-    claims = jwt.verify(req.get('Authorization')?.match(/^Bearer (.+)$/)?.[1],secret,{algorithms:['HS256']});
+    claims = jwt.verify(req.get('Authorization')?.match(/^Bearer (.+)$/)?.[1],signingKey,{algorithms:['HS256']});
   } catch { return res.sendStatus(401); }
   const { rows } = await (req.timing?.session ?? db).query('SELECT u.id,u.role FROM users u JOIN sessions s ON u.id=s.user_id WHERE s.token_hash=$1 AND u.id=$2 AND s.expires_at>now()',[claims.sid,claims.sub]);
   if (!rows.length) return res.sendStatus(401);

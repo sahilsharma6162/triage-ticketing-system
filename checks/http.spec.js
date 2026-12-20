@@ -27,6 +27,8 @@ test('authenticated notifications and customer isolation',async()=>{
     await request(server).get("/api/reports/desk").auth(two,{type:"bearer"}).expect(403);
     const received=new Promise(ok=>socket.once('change',ok));
     const submitted=await request(server).post('/api/tickets').auth(one,{type:'bearer'}).send({title:'Test',description:'Private issue'}).expect(202);
+    expect(submitted.headers['server-timing']).toBeUndefined();
+    expect(submitted.headers['x-submit-ready']).toBeUndefined();
     await received;
     const other=await request(server).get('/api/tickets').auth(two,{type:'bearer'}).expect(200);
     expect(other.body.tickets).toHaveLength(0);
@@ -35,6 +37,8 @@ test('authenticated notifications and customer isolation',async()=>{
     await request(server).post('/api/auth/logout').auth(one,{type:'bearer'}).expect(204);
     expect(await disconnected).toBe('io server disconnect');
     await request(server).get('/api/me').auth(one,{type:'bearer'}).expect(401);
+    await request(server).post('/api/tickets').auth(one,{type:'bearer'})
+      .send({title:'Revoked',description:'Must not be submitted'}).expect(401);
   }finally{socket.disconnect()}
 },20000);
 test('readiness, metrics and docs',async()=>{
