@@ -91,6 +91,22 @@ test('browser policy, malformed input and customer permissions',async()=>{
   for(const path of ['queue','tickets/1/history','reports/triage'])
     await request(server).get('/api/'+path).auth(token,{type:'bearer'}).expect(403);
 });
+test('review validates tag pairs and the queue filters by both fields',async()=>{
+  const email=randomUUID()+'@example.org',password=randomUUID();
+  await request(server).post('/api/auth/register').send({email,password}).expect(201);
+  await db.query("UPDATE users SET role='agent' WHERE email=$1",[email]);
+  const token=(await request(server).post('/api/auth/login').send({email,password}).expect(200)).body.accessToken;
+  const {rows:[{id}]}=await db.query("INSERT INTO tickets(title,description,routing_decision,routed_to) VALUES('Test','Test','manual_review','manual_queue') RETURNING id");
+  const review=subcategory=>request(server).post('/api/tickets/'+id+'/review').auth(token,{type:'bearer'}).send({version:0,category:'Technical Support',urgency:'high',subcategory});
+  await review('Invoice').expect(400);
+  const result=await review('Outage').expect(200);
+  expect(result.body.ticket.subcategory).toBe('Outage');
+  const get=subcategory=>request(server).get('/api/tickets').auth(token,{type:'bearer'}).query({category:'Technical Support',subcategory});
+  await get('Invoice').expect(400);
+  expect((await get('Outage').expect(200)).body.tickets.some(t=>t.id===id)).toBe(true);
+  expect((await get('Bug').expect(200)).body.tickets.some(t=>t.id===id)).toBe(false);
+});
+
 test('auth requests are rate limited before password verification',async()=>{
   for(let i=0;i<31;i++){
     const response=await request(server).post('/api/auth/login').send({});

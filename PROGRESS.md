@@ -259,3 +259,114 @@ f582d2b · Task 3 verified via REPLAY_INQUIRY=1 sh scripts/verify-ai.sh at c587a
 Task 4 read-only PR review used git diff --name-only 0935dca...HEAD, git ls-tree -rl HEAD, git diff --check 0935dca...HEAD and git grep for personal paths, breakpoints and evaluation wording. No tracked private environment, weights, logs or dependencies found. MIT license present. Scans passed at f582d2b. See benchmarks/premerge.md. Review PR #1 only. Next verify final head and wait for explicit merge authorization.
 
 f582d2b · Both standard runs passed (50497510207 PR and 50497505484 push). PR k6 burst 117.62 ms and push 102.64 ms p95. sh scripts/verify-mac.sh in 50497505488 passed including 6 Jest/Supertest, browser and a slightly slower 169.56 ms p95 fresh-checkout burst. Each burst accepted 100/100. Existing 200 ms limit unchanged. Local npm test 15, .venv/bin/python -m pytest -q ml 7 with one warning, .venv/bin/python -m unittest discover -s experiments/kaggle 4, python3 -m unittest discover -s benchmarks 3 dummy cases, python3 checks/claims.py, .venv/bin/python checks/verify_blind.py, npm run build --prefix web and git diff --check passed. No Mac CPU result or human exports available.
+
+## Evaluation expansion
+
+19 December 2026 · Base and last verified code commit `613a48f55fd41d1e74490abdcfc4a6dd59a06fe8` on feature/frontend-upgrade. The preceding log ends at f582d2b. The next commit recorded the inquiry and pre-merge reports. No CLAUDE.md present. Clean base, empty stash. New local branch feature/larger-eval. No push, PR edit, model change or data change.
+
+- [x] 1. Read-only data inventory. Totals reported before branching. Counts below precede any new deduplication.
+- [ ] 2–9. Paused before cleaning. Decide whether to source licensed public data for all eight categories (recommended), use grouped cross-validation on five, or accept a smaller five-category holdout. Obtain specific source and licence approval before downloading. No new independent human labels available.
+
+| Category | Local raw | Local complete | Tobi proxy | Bitext supplement | Bitext challenge |
+|---|---:|---:|---:|---:|---:|
+| Technical Support | 205 | 205 | 5,019 | 0 | 0 |
+| Billing & Payments | 205 | 205 | 1,568 | 741 | 853 |
+| Account Access & Security | 205 | 205 | 4,157 | 987 | 989 |
+| Feature Request | 205 | 205 | 1,595 | 0 | 0 |
+| General Inquiry | 205 | 204 | 525 | 975 | 969 |
+| Shipping & Delivery | 0 | 0 | 12 | 2,577 | 743 |
+| Returns & Exchanges | 0 | 0 | 914 | 0 | 0 |
+| Privacy & Data | 0 | 0 | 269 | 0 | 0 |
+| Total | 1,025 | 1,024 | 14,059 | 5,280 | 3,554 |
+
+Local fixture is partly synthetic with no separate dataset licence identified. Three workspace copies have identical SHA-256 matching MODEL_CARD.md. test_1008 lacks a description. All complete rows already participated in the earlier evaluation workflow (824 training, 200 holdout including the screened 195). A 750-row holdout leaves 274 before validation or deduplication. No fresh eight-category benchmark is possible locally. The 27 blinded rows are a subset. AI answers are excluded. The repository's 16 authored regression cases (two per class) are test code only. Six unlabelled demo prompts are excluded.
+
+External counts are historical aggregates only. No raw external CSVs found. Licences as recorded in experiments/NOTICE.txt and benchmarks/grouped.json. Do not add overlapping targets or treat proxy mappings as independent labels.
+
+- Tobi Bueck customer-support-tickets, CC BY-NC 4.0. Of 48,587 source rows, 18,825 have usable priority labels (7,196 high, 7,770 medium, 3,859 low). The category subset uses queue and tag heuristics. Bitext customer support, CDLA-Sharing-1.0, contributed 8,834 selected intent mappings across two earlier partitions. Both sources need provenance and overlap checks.
+- Kaggle suraj520/customer-support-ticket-dataset v1, CC0. 8,469 raw, 8,228 usable native types (1,702 refund requests, 1,691 technical issues, 1,599 product inquiries, 1,600 billing inquiries, 1,636 cancellation requests). Separate priority target on 8,238 rows (4,115 high, 2,128 medium, 1,995 low). No approved eight-class mapping.
+- Kaggle albertobircoci/support-ticket-priority-dataset-50k v1, CC0. Structured priority only (7,500 high, 17,500 medium, 25,000 low).
+
+Resume and inventory commands from the project root on this workstation
+
+```sh
+git branch --show-current
+git status
+git stash list
+git log --oneline -20
+git ls-files data benchmarks experiments
+find .. -type d \( -name node_modules -o -name .git -o -name .venv -o -name dist \) -prune -o -type f \( -name '*.csv' -o -name '*.parquet' -o -name '*.zip' -o -name '*.jsonl' -o -name '*.json' -o -name '*.gz' \) -print
+shasum -a 256 ../*/data/test-tickets.json
+python3 ml/audit.py
+python3 - <<'PY'
+import json
+from collections import Counter
+def read(name):
+    with open(name+'.json') as f:
+        return json.load(f)
+rows=read('data/test-tickets')
+print(len(set(x['id'] for x in rows)), Counter(x['expectedCategory'] for x in rows), [x['id'] for x in rows if not (x.get('description') or '').strip()])
+print(Counter(x['expected'] for x in read('benchmarks/hybrid-regression')['cases']))
+n=read('benchmarks/noncommercial')
+s=n['augmented']['supplement']
+print(n['usable']+sum(n['excluded'].values()), n['urgency']['counts'], n['categories']['counts'], s['added'])
+print({k:v['support'] for k,v in s['challenge'].items() if isinstance(v,dict)})
+g=read('benchmarks/grouped')['grouped']
+for k in ['tickets','impact']:
+    print(g[k]['ref'],g[k]['license'],g[k]['raw'])
+for task in [g['tickets']['ticket_type'],g['tickets']['priority'],g['impact']]:
+    print(task['n'],task['classes'])
+PY
+npm test
+.venv/bin/python -m pytest -q ml
+.venv/bin/python -m unittest discover -s experiments/kaggle
+.venv/bin/python -m unittest discover -s benchmarks -p 'test_score_review.py'
+npm run build --prefix web
+python3 checks/claims.py
+.venv/bin/python checks/verify_blind.py
+docker info --format '{{.ServerVersion}}'
+```
+
+Local results were 15 Node, 7 Pytest (one warning), 4 Kaggle and 3 dummy scoring tests passed. Dashboard built, claims and 27 blinded records verified. Docker socket missing. Integration and browser suites were not rerun locally. Existing [four CI jobs](https://github.com/sahilsharma6162/triage-ticketing-system/actions/runs/50497772460) passed at 613a48f. Next action is the data decision above.
+
+### 20 December · five-category decision · base c77a0af (GitHub e865836)
+
+- [x] Inventory decision superseded by C + B. No external data. Approved free CI and isolated model artifacts. Direct HTTPS push lacked authentication, so GitHub connector commits have different IDs. Compare tree hashes.
+- [x] Frozen split. Ran the resume commands above. All 29 local tests, claims, blind checks and frontend build passed. Docker socket absent. Ran `.venv/bin/python -m experiments.five.split` then `.venv/bin/python -m pytest -q ml` (9 passed, one warning). From 1,024 complete tickets, zero identical normalized bodies, two near-copy links, zero conflicting labels. Excluded two IDs from assignment only. Across 934 groups, 622/100/300, no detected split or CV crossover. See experiments/five/README.md and frozen/manifest.json.
+- [x] Checked unsupported classes in ml/test_api.py, ml/api.py, services/prediction.js and services/router.js. Hints force review, unrecognised wording can escape. No eight-class claim.
+- [ ] Next fit clean base weights, select on validation alone, score once and report development-only CV. New label changes remain unapproved. Independent humans pending.
+
+20 December · fa886a6 (GitHub d4e9945). Locked the candidate recipe in experiments/five/README.md. Ran `.venv/bin/python -m pytest -q ml` (10 passed, one warning). Next run `OMP_NUM_THREADS=2 HF_HUB_DISABLE_XET=1 python -u -m experiments.five.fit fit` on free CPU CI using .github/workflows/five.yml, then check selection.json and the candidate digest before scoring. No external datasets or test performance inspected.
+
+20 December · 61e03a6 (GitHub 89da205). CI 50526120172 passed. Fit started in 50526120278. Ran `.venv/bin/python -m experiments.five.audit` and `grep -c '^## ' private-feedback/training-audit.md` (250, 50 per category, training only). The ignored sample includes five General Inquiry boundary cases listed in the split card. Guidance proposed, no label edits. Added isolated batch predictions and grouped bootstrap scoring with dummy tests. `.venv/bin/python -m pytest -q ml` passed 11 with one warning. Next verify candidate selection and submit one scoring workflow. Commands are in .github/workflows/five.yml.
+
+- [x] Candidate fit 50526120278 at GitHub 89da205 succeeded. Validation n=100 selected epoch 3, 94.00% accuracy, 93.97% macro F1, ECE 0.037382, cutoff 0.70. Weights SHA-256 6e704fd76bcbe83e2b29791cbc341fd191d0b5b58d00aafdffd203d143aef30b. Temporary five-candidate artifact only. Owner approved guidance only, labels frozen.
+- [ ] Test once via `python -m experiments.five.predict base`, Qwen parts 0–3 in separate CPU jobs, then `python -m experiments.five.score`. Five CV jobs follow scoring with `python -m experiments.five.fit K` for K=0..4. See workflow for exact runtime configuration. Local `.venv/bin/python -m pytest -q ml` passed 14 including dummy-only blind export format, agreement, prediction alignment, bootstrap and audit isolation. Blind form generation awaits the route mask.
+
+20 December · 285b99c (GitHub f0b0073). 50526525608 preserved locked-base. Qwen 0, 1 and 2 failed the zero-VRAM assertion on preload before reading test tickets. Part 3 was still running. No scores read, no tuning. Resume only 0–2 with num_gpu=0 at warmup and generation and verify CPU after each call. The scorer requires all IDs plus matching digests and reuses the earlier completed artifacts. Ran `.venv/bin/python -m pytest -q ml` (14 passed) and parsed YAML using Ruby. Owner approved reviewer tags for all eight product categories, outside the five-class evaluation.
+
+20 December · a9632cb (GitHub 84b8054). CPU retries in 50526818308. Independent product task, approved taxonomy stored once in web/taxonomy.json. Added nullable review and ticket tags, pair validation, filter and feedback preservation. Compose starts the API with `node scripts/migrate.js --tags-only`. Rollback db/rollback/007_subcategories.sql refuses populated tags. Only disposable PGlite exercised here. Ran `npm test` (16 passed, including migration up twice, down, reapply, invalid pairs and rollback guard), `.venv/bin/python -m pytest -q ml` (15 passed, one warning) and `git diff --check`. Next run Supertest in CI, add review controls, breakdown and browser test. No human labels or subcategory model.
+
+20 December · e07d650 (GitHub 7029a5e). Qwen part 3 and locked-base succeeded on the first attempt, retries running for 0–2. Dashboard uses web/taxonomy.json for optional selection and a paired queue filter. Changing category clears a stale tag and Undo preserves the draft. Analytics counts current tagged human-reviewed tickets across accessible pages. Ran `npm run build --prefix web`, `node --check checks/browser.cjs` and `git diff --check`. Next verify the expanded Playwright flow in free CI. No production data queried.
+
+20 December · 48e09ff (GitHub 1ded716). Job 155904773744 reported 6 passed and 1 failed. The new Supertest case registered after the existing test deliberately exhausted the authentication quota. Moved the quota test to the end without changing any assertions or limits. Documented the optional fields in OpenAPI. `node --check checks/http.spec.js`, `python3 -m json.tool ops/openapi.json >/dev/null`, `npm test` and `git diff --check` passed. Next verify the HTTP suite on a fresh CI server.
+
+20 December · GitHub bdcc1b1. All four standard jobs passed in 50527237777 including expanded Supertest and Playwright. Added node scripts/tag-counts.js for an authorized application database, counting the latest review per ticket. npm test passed 16 including correction replacement on the Mac. Ran node -e "console.log(require('./data/test-tickets.json').filter(t=>t.subcategory!=null).length,Object.values(require('./web/taxonomy.json')).flatMap(Object.keys).length)" (0 tagged rows, 28 options). No live database read or training. Mac connection lost after local 5c9c8a3. Continued on GitHub from bdcc1b1 with the tag count changes reproduced through the connector.
+
+- [x] Locked inference and scoring. 50526525608 supplied base and part 3. Jobs 0–2 in 50526818308 passed the explicit CPU guard. Score job 155906191882 joined 300 distinct IDs and verified matching Qwen digests. Saved REPORT and ROUTES from its log and VALIDATION from job 155902036274. DistilBERT 271/300, automatic 249/264 at 264/300 coverage, combined suggestions 275/300. Lower base and automatic accuracy than earlier screening. No human decisions. Run python -m experiments.five.review benchmarks/five/routes.txt for the separate 136-case form. Next verify the blind artifact and CV outputs.
+
+20 December · GitHub bede33b. The latest five-class decision replaces the earlier eight-class data gate. Standard jobs 50527646446 all passed, including 16 Node, 7 Jest/Supertest, ML, dashboard, container and Playwright checks.
+
+- [x] C · locked five-category holdout, selection, baselines, Qwen and 2,000 paired cluster resamples. See benchmarks/five/README.md for commands, intervals, lower results and exclusions. 300 test cases across 277 groups, 36 deferred. A new internal split is not independent production data.
+- [x] B · supporting CV 50526818308, job 155907731977. Commands in .github/workflows/five.yml. Across 722 development tickets only, accuracy 89.77% ± 4.21 pp and macro F1 89.58% ± 4.29 pp (sample SD). No threshold tuned in the folds.
+- [x] Unsupported categories and optional tags verified. Latest tag per ticket only. Zero tagged fixture examples across 28 options. No subcategory training.
+- [x] Form 50527646417 passed. Run python -m experiments.five.review benchmarks/five/routes.txt and share only the HTML. Two reviewers still needed. Run python -m experiments.five.review benchmarks/five/routes.txt private-feedback/a.json private-feedback/b.json only after verifying independent provenance.
+- [x] Updated README, model card, interview guide and resume draft. Added python checks/claims.py assertions for the new metrics and CV. Next verify final CI and review the PR against feature/frontend-upgrade. No merge, tag or deployment. Option A remains separate and subject to prior licence, source and label mapping approval.
+
+## Merge preflight · 20 December 2026
+
+Base abc0d1b. PR #1 at 613a48f and PR #2 at abc0d1b passed all four PR checks in 50497772460 and 50528079673. Local history diverged so use isolated checkouts of the remote heads. Expanded the existing Gitleaks job to both branches. Require a complete checkout and both refs before git --redact --log-opts=--all and dir --redact. No local Docker socket. Next verify scan and resolve fixture provenance. No merge or release yet.
+
+20 December · 630d419. PR #1 clarification head 4b6aa7d. Verified original fixture SHA, 1,025 IDs, 1,024 complete rows, 8 JSON benchmark reports, 8 ID-only files and 300 binary route decisions with python3 checks/data_card.py. Ran python3 checks/claims.py and python -m pytest -q ml on both worktrees (7 and 15 tests passed, one warning each). Owner confirmed all three contact-like references are fictional and granted MIT explicitly. No full-text replacement needed. Final v2 notes include the weights, split manifest, split digests and CV evidence. Priorities are release approval, exact-head Gitleaks and four green PR jobs before any merge.
+
+20 December · 6bc4348. Gitleaks job 155917747459 verified 4b6aa7d and 6bc4348 with 93 commits and directory scan clean. git diff --check passed. Local git merge-tree --write-tree 4b6aa7d 6bc4348 matched the candidate tree. No merge performed. Owner approved distilbert-v2 as a prerelease tagged specifically at 89da205. Verified notes digest with shasum -a 256 DISTILBERT_V2.md and all nine manifest/split digests. Publish only artifact 17325775060 after both archive and weights verify, then verify the release download. No changes to v1. Next verify publication, updated Gitleaks and both PR checks.

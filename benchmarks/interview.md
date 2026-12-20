@@ -18,13 +18,19 @@ Yes. A crash after inference can cause another call. Deterministic job IDs reduc
 
 ## Why DistilBERT first? Why keep Qwen?
 
-DistilBERT predicts five trained categories. A high score with no review hint can route directly. Qwen3:4B can suggest three additional categories, shipping, returns and privacy. A staff member must confirm or change its suggestion. On the 27 deferred examples DistilBERT matched 18 labels and Qwen matched 15. I keep the LLM advisory because this experiment showed no overall accuracy gain. I'd test whether it saves agents time using blinded, randomized review sessions.
+DistilBERT predicts five trained categories. A high score with no review hint can route directly. Qwen3:4B can suggest three additional categories, shipping, returns and privacy. A staff member must confirm or change its suggestion. In the earlier evaluation, on the 27 deferred examples DistilBERT matched 18 labels and Qwen matched 15. The direction reversed on the new sample. Neither experiment measures human performance. I'd test whether it saves agents time using blinded, randomized review sessions.
 
 ## Where do the thresholds come from?
 
 The ML service defaults to 0.90. Shipping, returns and privacy phrases can override high scores. The Node router independently checks a default 0.70 cutoff and blocks manual and Qwen providers. A zero on those providers signals review. It carries no probability information. The rules-only path uses heuristic scores.
 
-These thresholds are provisional. A softmax score does not establish a calibrated probability. I would reserve a group-disjoint validation split, inspect reliability by class, fit temperature scaling there and choose a threshold based on mistakes versus reviewer workload. Then I would evaluate once on a separate test set.
+The defaults remain provisional. The new candidate selected the best epoch by validation macro F1, then maximized coverage while requiring at least 30 automatic cases and 95% observed validation accuracy. The 100 validation tickets selected 0.70 after review rules. Validation ECE was 0.0374, but calibration in sparse bins is uncertain. The automatic test result fell below the validation target.
+
+## How did the new evaluation change your conclusion?
+
+On 300 held-out tickets from a partly synthetic five-category fixture, DistilBERT achieved 90.33% (86.39%–93.75%) accuracy and 90.28% (86.34%–93.56%) macro F1. Automatic decisions matched 249/264 labels, 94.32% (91.42%–96.99%) accuracy at 88.00% (83.89%–91.88%) coverage. Parentheses show 95% group bootstrap intervals.
+
+On the same 36 deferred tickets, Qwen matched 26 (72.22% (55.00%–86.84%)) and DistilBERT matched 22 (61.11% (43.33%–79.17%)). The combination across all 300 matched 275 (91.67% (88.16%–94.75%)). These are 95% bootstrap intervals. I would keep the human decision because the comparison reversed across samples and the review bucket is small. I would next audit confusion between Technical Support and Account Access on fresh data. Shipping, returns and privacy have zero training cases, so unmatched phrasing can still slip past the review rules. [Full results](five/README.md).
 
 ## What does your accuracy claim cover?
 

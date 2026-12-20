@@ -1,0 +1,91 @@
+{
+  "clusters": 934,
+  "counts": {
+    "fold0": {
+      "Account Access & Security": 29,
+      "Billing & Payments": 29,
+      "Feature Request": 29,
+      "General Inquiry": 29,
+      "Technical Support": 29
+    },
+    "fold1": {
+      "Account Access & Security": 29,
+      "Billing & Payments": 29,
+      "Feature Request": 29,
+      "General Inquiry": 29,
+      "Technical Support": 29
+    },
+    "fold2": {
+      "Account Access & Security": 29,
+      "Billing & Payments": 29,
+      "Feature Request": 29,
+      "General Inquiry": 29,
+      "Technical Support": 29
+    },
+    "fold3": {
+      "Account Access & Security": 29,
+      "Billing & Payments": 28,
+      "Feature Request": 29,
+      "General Inquiry": 29,
+      "Technical Support": 29
+    },
+    "fold4": {
+      "Account Access & Security": 29,
+      "Billing & Payments": 28,
+      "Feature Request": 29,
+      "General Inquiry": 28,
+      "Technical Support": 29
+    },
+    "test": {
+      "Account Access & Security": 60,
+      "Billing & Payments": 60,
+      "Feature Request": 60,
+      "General Inquiry": 60,
+      "Technical Support": 60
+    },
+    "train": {
+      "Account Access & Security": 125,
+      "Billing & Payments": 123,
+      "Feature Request": 125,
+      "General Inquiry": 124,
+      "Technical Support": 125
+    },
+    "validation": {
+      "Account Access & Security": 20,
+      "Billing & Payments": 20,
+      "Feature Request": 20,
+      "General Inquiry": 20,
+      "Technical Support": 20
+    }
+  },
+  "excluded_incomplete": [
+    "test_1008"
+  ],
+  "excluded_to_representative": {
+    "test_0306": "test_0266",
+    "test_0386": "test_0266"
+  },
+  "fold_seed": 43,
+  "near_links": [
+    [
+      "test_0266",
+      "test_0306"
+    ],
+    [
+      "test_0306",
+      "test_0386"
+    ]
+  ],
+  "seed": 42,
+  "sha256": {
+    "fold0.txt": "31383f7eabff3abe6f9e3a8e0c9ddf684a608fa8f1ee193408906f698cf5af35",
+    "fold1.txt": "c49ffdbb8dd1bd03ff141ee598780d335993a53f2f46c33f917787ee3a3716c7",
+    "fold2.txt": "6b75335c6d93cbf768ae80c53ac1a663d25bb1102af6df259fd4861f5524f489",
+    "fold3.txt": "8585c157d7a811a0759c905e4186f74f41561daff0e56369dff70e72967a2341",
+    "fold4.txt": "076b4540b0fc63699885ad76015798905b0dfc9ba530db022ae281533b6e9aba",
+    "test.txt": "5d4db24f6c081a938a0596965fedfd19d50dbc2ad40732752bda60be35c7515e",
+    "train.txt": "058ae69e9c8c8c885adcb016255e1839c194f4511cf1ce0aa93db7d4e6cda518",
+    "validation.txt": "b987570c19d5a865e9028c71200eb66feeb80ae1e0d76a23099e3205627fd875"
+  },
+  "source_sha256": "3f118100a9cd97c4a291ded36f61eee7b49436f956ec6391a586dfc22795bec9"
+}

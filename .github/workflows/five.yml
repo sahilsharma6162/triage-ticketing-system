@@ -1,0 +1,179 @@
+name: Five-category experiment
+on:
+  push:
+    branches: [feature/larger-eval]
+permissions:
+  contents: read
+  actions: read
+env:
+  OMP_NUM_THREADS: '2'
+  HF_HUB_DISABLE_XET: '1'
+  PYTHONPATH: ml
+jobs:
+  fit:
+    if: contains(github.event.head_commit.message, '[fit-five]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install transformers==4.57.6 scikit-learn==1.7.2 pytest
+      - run: python -m pytest -q ml/test_five.py
+      - run: python -u -m experiments.five.fit fit
+      - id: selected
+        run: |
+          cd candidate/five
+          epoch=$(python -c 'import json;print(json.load(open("selection.json"))["epoch"])')
+          echo "model=epoch$epoch" >> "$GITHUB_OUTPUT"
+          sha256sum "epoch$epoch/model.safetensors" selection.json > SHA256SUMS
+          cat SHA256SUMS
+          pip freeze > environment.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: five-candidate
+          path: |
+            candidate/five/${{ steps.selected.outputs.model }}
+            candidate/five/selection.json
+            candidate/five/SHA256SUMS
+            candidate/five/environment.txt
+          retention-days: 14
+          if-no-files-found: error
+  predict:
+    if: (contains(github.event.head_commit.message, '[score-five]') || contains(github.event.head_commit.message, '[resume-five]')) && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(contains(github.event.head_commit.message, '[resume-five]') && '["0","1","2"]' || '["base","0","1","2","3"]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m experiments.five.split
+      - if: matrix.part == 'base'
+        uses: actions/download-artifact@v4
+        with:
+          run-id: 50526120278
+          github-token: ${{ github.token }}
+          name: five-candidate
+          path: candidate/five
+      - if: matrix.part == 'base'
+        run: |
+          (cd candidate/five && sha256sum -c SHA256SUMS)
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install transformers==4.57.6 scikit-learn==1.7.2
+          HF_HUB_OFFLINE=1 python -m experiments.five.predict base
+      - if: matrix.part != 'base'
+        env:
+          MODEL_DIR: /tmp/empty-model-dir
+          OLLAMA_URL: http://127.0.0.1:11434
+          OLLAMA_MODEL: qwen3:4b
+        run: |
+          pip install fastapi httpx
+          docker run -d --name ollama -p 127.0.0.1:11434:11434 ollama/ollama
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors "$OLLAMA_URL/"
+          docker exec ollama ollama pull qwen3:4b > pull.log 2>&1 || { tail -c 800 pull.log; exit 1; }
+          curl -fsS --max-time 120 "$OLLAMA_URL/api/generate" -d '{"model":"qwen3:4b","keep_alive":"30m","options":{"num_gpu":0,"num_ctx":2048}}'
+          curl -fsS "$OLLAMA_URL/api/ps" > ps.json
+          python -c 'import json; m=json.load(open("ps.json"))["models"][0]; print(m["size_vram"]); assert m["size_vram"]==0; print(m["digest"]); open("digest${{ matrix.part }}.txt","w").write(m["digest"])'
+          python -m experiments.five.predict ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: locked-${{ matrix.part }}
+          path: |
+            *.jsonl
+            digest*.txt
+          if-no-files-found: error
+          retention-days: 14
+  score:
+    needs: predict
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: locked-*
+          merge-multiple: true
+      - if: contains(github.event.head_commit.message, '[resume-five]')
+        uses: actions/download-artifact@v4
+        with:
+          run-id: 50526525608
+          github-token: ${{ github.token }}
+          pattern: locked-*
+          merge-multiple: true
+      - run: |
+          python -c 'from pathlib import Path; d=list(Path().glob("digest*.txt")); assert len(d)==4 and len({p.read_text() for p in d})==1'
+          python -m experiments.five.score
+      - uses: actions/upload-artifact@v4
+        with:
+          name: five-report
+          path: report.json
+          retention-days: 14
+  cv:
+    needs: score
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        fold: [0,1,2,3,4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install transformers==4.57.6 scikit-learn==1.7.2
+      - run: python -u -m experiments.five.fit ${{ matrix.fold }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fold-${{ matrix.fold }}
+          path: fold*.json
+          retention-days: 14
+  summary:
+    needs: cv
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fold-*
+          merge-multiple: true
+      - run: |
+          python - <<'PY'
+          from statistics import mean,stdev
+          import json
+          rows = [json.load(open(f'fold{i}.json')) for i in range(5)]
+          assert sum(x['n'] for x in rows)==722
+          for key in ['accuracy','macro_f1']:
+              scores = [x[key] for x in rows]
+              print(key, scores, mean(scores), stdev(scores))
+          PY
+  blind:
+    if: contains(github.event.head_commit.message, '[blind-five]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m experiments.five.review benchmarks/five/routes.txt
+          python - <<'PY'
+          from experiments.five.review import draw, verify, corpus, render
+          from pathlib import Path
+          rows,key=draw(verify()['test'],Path('benchmarks/five/routes.txt').read_text().strip(),corpus())
+          assert len(key)==len(rows)==136 and sum(v[1]=='0' for v in key.values())==36
+          assert all(set(r)=={'id','title','description'} for r in rows)
+          assert Path('private-feedback/five-review.html').read_text()==render(rows)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blind-five
+          path: private-feedback/five-review.html
+          retention-days: 30
+          if-no-files-found: error

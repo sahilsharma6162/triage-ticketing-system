@@ -1,0 +1,67 @@
+{
+  "epoch": 3,
+  "threshold": 0.7,
+  "calibration": {
+    "bins": [
+      {
+        "lower": 0.4,
+        "n": 2,
+        "confidence": 0.48185159265995026,
+        "accuracy": 0.5
+      },
+      {
+        "lower": 0.5,
+        "n": 1,
+        "confidence": 0.5744078755378723,
+        "accuracy": 1
+      },
+      {
+        "lower": 0.6,
+        "n": 3,
+        "confidence": 0.662265400091807,
+        "accuracy": 0.6666666666666666
+      },
+      {
+        "lower": 0.7,
+        "n": 3,
+        "confidence": 0.76103276014328,
+        "accuracy": 1
+      },
+      {
+        "lower": 0.8,
+        "n": 12,
+        "confidence": 0.8460411876440048,
+        "accuracy": 0.8333333333333334
+      },
+      {
+        "lower": 0.9,
+        "n": 79,
+        "confidence": 0.9443836596947682,
+        "accuracy": 0.9746835443037974
+      }
+    ],
+    "ece": 0.03738179594278332
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "accuracy": 0.78,
+      "macro_f1": 0.7576617735994283,
+      "n": 100
+    },
+    {
+      "epoch": 2,
+      "accuracy": 0.87,
+      "macro_f1": 0.8652355487649604,
+      "n": 100
+    },
+    {
+      "epoch": 3,
+      "accuracy": 0.94,
+      "macro_f1": 0.9397248280175109,
+      "n": 100
+    }
+  ],
+  "base": "distilbert/distilbert-base-uncased",
+  "revision": "12040accade4e8a0f71eabdb258fecc2e7e948be"
+}

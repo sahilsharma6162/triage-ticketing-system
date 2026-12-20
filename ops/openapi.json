@@ -219,6 +219,12 @@
             }
           },
           {
+            "name": "subcategory",
+            "in": "query",
+            "description": "Optional reviewer tag. Supply its corresponding category.",
+            "schema": {"type":"string"}
+          },
+          {
             "name": "category",
             "in": "query",
             "required": false,
@@ -496,6 +502,11 @@
                   "category": {
                     "type": "string",
                     "example": "Billing & Payments"
+                  },
+                  "subcategory": {
+                    "type": "string",
+                    "nullable": true,
+                    "description": "Optional reviewer tag from web/taxonomy.json for this category. Null or omitted clears the tag."
                   },
                   "urgency": {
                     "type": "string",

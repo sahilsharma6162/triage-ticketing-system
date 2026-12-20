@@ -1,7 +1,7 @@
 name: Desk evidence
 on:
   push:
-    branches: [feature/frontend-upgrade]
+    branches: [feature/frontend-upgrade, feature/larger-eval]
 permissions:
   contents: read
 jobs:
@@ -56,6 +56,9 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - run: |
+          test "$(git rev-parse --is-shallow-repository)" = false
+          git rev-parse --verify refs/remotes/origin/feature/frontend-upgrade
+          git rev-parse --verify refs/remotes/origin/feature/larger-eval
           docker run --rm -v "$PWD:/repo:ro" -w /repo ghcr.io/gitleaks/gitleaks:v8.24.3 git --redact --log-opts=--all .
           docker run --rm -v "$PWD:/repo:ro" -w /repo ghcr.io/gitleaks/gitleaks:v8.24.3 dir --redact .
   clean-clone:

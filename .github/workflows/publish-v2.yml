@@ -1,0 +1,56 @@
+name: Preserve approved v2 candidate
+on:
+  push:
+    branches: [feature/larger-eval]
+    paths: [.github/workflows/publish-v2.yml]
+permissions: {}
+jobs:
+  publish:
+    if: github.repository == 'sahilsharma6162/triage-ticketing-system' && contains(github.event.head_commit.message, '[publish-approved-v2]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_REPO: ${{ github.repository }}
+      TRAINING: 89da2050b80a3ad41960b3710228b4d774c5322a
+      TAG: distilbert-v2
+      ZIP: distilbert-v2.zip
+      ARCHIVE: ef4bb3b5c3bb747270b59b919f61b38ef21414ecb16bc3dddec8d8b3118564f4
+      WEIGHTS: 6e704fd76bcbe83e2b29791cbc341fd191d0b5b58d00aafdffd203d143aef30b
+      NOTES: 3e46a301f198b0c03433e5fe7849534f46d4938f88f8c45a0567849bb0bab56e
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: DISTILBERT_V2.md
+          sparse-checkout-cone-mode: false
+      - name: Check approved release inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo "$NOTES  DISTILBERT_V2.md" | sha256sum -c -
+          test "$(gh api "repos/$GH_REPO/actions/runs/50526120278" --jq .head_sha)" = "$TRAINING"
+          gh api "repos/$GH_REPO/actions/artifacts/17325775060/zip" > "$ZIP"
+          echo "$ARCHIVE  $ZIP" | sha256sum -c -
+          unzip -tq "$ZIP"
+          unzip -p "$ZIP" epoch3/model.safetensors | sha256sum | grep -F "$WEIGHTS"
+      - name: Publish exactly the approved tag and verify the public download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            if gh api "repos/$GH_REPO/git/ref/tags/$TAG" >/dev/null 2>&1; then
+              test "$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq .object.sha)" = "$TRAINING"
+            else
+              gh api -X POST "repos/$GH_REPO/git/refs" -f ref="refs/tags/$TAG" -f sha="$TRAINING" --silent
+            fi
+            gh release create "$TAG" "$ZIP" --verify-tag --prerelease --latest=false --title 'distilbert-v2 · Five-category evaluation candidate' --notes-file DISTILBERT_V2.md
+          fi
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq .object.sha)" = "$TRAINING"
+          test "$(gh release view "$TAG" --json isPrerelease --jq .isPrerelease)" = true
+          gh release download "$TAG" -p "$ZIP" -D verified
+          echo "$ARCHIVE  verified/$ZIP" | sha256sum -c -

@@ -30,6 +30,8 @@ test('staff review records corrections, prevents races and escalates once',async
   for (const path of ['schema','migrations/001_imports','migrations/002_workflow','migrations/003_jobs','migrations/004_live','migrations/005_reviews']) await db.exec(readFileSync('db/'+path+'.sql','utf8'));
   await db.exec(`INSERT INTO users(email,password_hash,role) VALUES ('a','x','agent');
     INSERT INTO tickets(title,description,routing_decision,routed_to,created_at) VALUES ('a','b','manual_review','manual_queue',now()-interval '5 hours')`);
+  await db.exec(readFileSync('db/migrations/007_subcategories.sql','utf8'));
+  await require('../services/tags').sync(db);
   const input={version:0,category:'Privacy & Data',urgency:'high'};
   const actor={id:1,role:'agent'};
   assert.equal((await review(db,{...actor,role:'customer'},1,input)).status,403);
@@ -38,4 +40,38 @@ test('staff review records corrections, prevents races and escalates once',async
   assert.equal((await db.query('SELECT * FROM reviews')).rows.length,1);
   assert.equal((await escalate(db)).rows.length,1);
   assert.equal((await escalate(db)).rows.length,0);
+});
+
+test('optional reviewer tags survive correction and guard rollback',async t=>{
+  const db=new PGlite();
+  t.after(()=>db.close());
+  for(const path of ['schema','migrations/001_imports','migrations/002_workflow','migrations/003_jobs','migrations/004_live','migrations/005_reviews','migrations/006_submission']) await db.exec(readFileSync('db/'+path+'.sql','utf8'));
+  await db.exec("INSERT INTO users(email,password_hash,role) VALUES ('a','x','agent'); INSERT INTO tickets(title,description,routing_decision,routed_to) VALUES ('a','b','manual_review','manual_queue')");
+  const up=async()=>{
+    await db.exec(readFileSync('db/migrations/007_subcategories.sql','utf8'));
+    await require('../services/tags').sync(db);
+  };
+  const down=()=>db.exec(readFileSync('db/rollback/007_subcategories.sql','utf8'));
+  await up();
+  await up();
+  assert.equal((await db.query('SELECT subcategory FROM tickets')).rows[0].subcategory,null);
+  await down();
+  assert.equal((await db.query("SELECT 1 FROM information_schema.columns WHERE column_name='subcategory' AND table_name IN ('tickets','reviews')")).rows.length,0);
+  await up();
+  const actor={id:1,role:'agent'};
+  const input={version:0,category:'Technical Support',urgency:'medium'};
+  const submit=subcategory=>require('../services/review').review(db,actor,1,{...input,subcategory});
+  for(const tag of ['Invoice','constructor','',42,[]]) assert.equal((await submit(tag)).status,400);
+  await assert.rejects(db.query("UPDATE tickets SET category='Technical Support',subcategory='Invoice'"),/ticket_tag/);
+  assert.equal((await submit('Outage')).ticket.subcategory,'Outage');
+  assert.deepEqual((await db.query('SELECT corrected_category,subcategory FROM reviews')).rows,[{corrected_category:'Technical Support',subcategory:'Outage'}]);
+  const {report}=require('../scripts/tag-counts');
+  const counts=await report(db);
+  assert.equal(counts.length,Object.values(require('../web/taxonomy.json')).reduce((n,x)=>n+Object.keys(x).length,0));
+  assert.deepEqual(counts.filter(r=>r.reviewed),[{category:'Technical Support',subcategory:'Outage',reviewed:1}]);
+  assert.equal((await require('../services/review').review(db,actor,1,{...input,version:1,subcategory:'Bug'})).status,200);
+  assert.deepEqual((await report(db)).filter(r=>r.reviewed),[{category:'Technical Support',subcategory:'Bug',reviewed:1}]);
+  await assert.rejects(down(),/Rollback blocked/);
+  await db.exec('ROLLBACK');
+  assert.equal((await db.query('SELECT subcategory FROM tickets')).rows[0].subcategory,'Bug');
 });
